@@ -1,3 +1,5 @@
+using MyTelegram.Schema.Updates;
+
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Updates;
 /// <summary>
 /// Returns the difference between the current state of updates of a certain channel and transmitted.
@@ -23,49 +25,88 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Updates;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetChannelDifferenceHandler(IMessageAppService messageAppService, IQueryProcessor queryProcessor, IAckCacheService ackCacheService, //ILayeredService<IDifferenceConverter> layeredService,
- IDifferenceConverterService differenceConverterService, ILogger<GetChannelDifferenceHandler> logger) : RpcResultObjectHandler<MyTelegram.Schema.Updates.RequestGetChannelDifference, MyTelegram.Schema.Updates.IChannelDifference>
+public sealed class GetChannelDifferenceHandler(
+    IUpdateDifferenceService updateDifferenceService,
+    IMessageAppService messageAppService,
+    IQueryProcessor queryProcessor,
+    IDifferenceConverterService differenceConverterService,
+    IChannelAppService channelAppService,
+    IDialogAppService dialogAppService,
+    IDialogConverterService dialogConverterService)
+    : RpcResultObjectHandler<MyTelegram.Schema.Updates.RequestGetChannelDifference, MyTelegram.Schema.Updates.IChannelDifference>
 {
-    //private readonly IRpcResultProcessor _rpcResultProcessor;
-    private readonly ILogger<GetChannelDifferenceHandler> _logger = logger;
-    protected override async Task<MyTelegram.Schema.Updates.IChannelDifference> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Updates.RequestGetChannelDifference obj)
+    private const int DefaultLimit = 100;
+    private const int TimeoutSeconds = 30;
+
+    protected override async Task<MyTelegram.Schema.Updates.IChannelDifference> HandleCoreAsync(IRequestInput input,
+        MyTelegram.Schema.Updates.RequestGetChannelDifference obj)
     {
-        if (obj.Channel is TInputChannel inputChannel)
+        if (obj.Channel is not TInputChannel inputChannel)
         {
-            var isChannelMember = true;
-            var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(inputChannel.ChannelId, input.UserId));
-            isChannelMember = channelMemberReadModel != null;
-            if (channelMemberReadModel != null && channelMemberReadModel.Kicked)
-            {
-                RpcErrors.RpcErrors403.ChannelPublicGroupNa.ThrowRpcError();
-            }
-
-            var limit = obj.Limit == 0 ? MyTelegramConsts.DefaultPtsTotalLimit : obj.Limit;
-            limit = Math.Min(limit, MyTelegramConsts.DefaultPtsTotalLimit);
-            var pts = obj.Pts;
-            //if (pts == 1)
-            //{
-            //    pts = 0;
-            //}
-            var updatesReadModels = await queryProcessor.ProcessAsync(new GetUpdatesQuery(input.UserId, inputChannel.ChannelId, pts, 0, limit));
-            var messageIds = updatesReadModels.Where(p => p.UpdatesType == UpdatesType.NewMessages).Select(p => p.MessageId ?? 0).ToList();
-            var users = updatesReadModels.SelectMany(p => p.Users ?? []).ToList();
-            var chats = updatesReadModels.SelectMany(p => p.Chats ?? []).ToList();
-            chats.Add(inputChannel.ChannelId);
-            var dto = await messageAppService.GetChannelDifferenceAsync(new GetDifferenceInput(input.UserId, inputChannel.ChannelId, obj.Pts, obj.Limit, messageIds, users, chats));
-            var maxPts = 0;
-            if (updatesReadModels.Count > 0)
-            {
-                maxPts = updatesReadModels.Max(p => p.Pts);
-                var channelMaxGlobalSeqNo = updatesReadModels.Max(p => p.GlobalSeqNo);
-                await ackCacheService.AddRpcPtsToCacheAsync(input.ReqMsgId, 0, channelMaxGlobalSeqNo, new Peer(PeerType.Channel, inputChannel.ChannelId), true);
-            }
-
-            var allUpdateList = updatesReadModels.Where(p => p.UpdatesType == UpdatesType.Updates).SelectMany(p => p.Updates ?? []).ToList();
-            var r = await differenceConverterService.ToChannelDifferenceAsync(input, dto, isChannelMember, allUpdateList, maxPts);
-            return r;
+            RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
+            return null!;
         }
 
-        throw new NotImplementedException();
+        var channelId = inputChannel.ChannelId;
+        var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(channelId, input.UserId));
+        if (channelMemberReadModel is { Kicked: true })
+        {
+            RpcErrors.RpcErrors403.ChannelPublicGroupNa.ThrowRpcError();
+        }
+
+        await channelAppService.CheckPrivateChannelAccessAsync(input.UserId, channelId);
+        var channelReadModel = await channelAppService.GetAsync(channelId, false);
+        channelReadModel.ThrowExceptionIfChannelDeleted();
+
+        var difference = await updateDifferenceService.GetChannelDifferenceAsync(new ChannelDifferenceRequest(input.UserId,
+            channelId,
+            Math.Max(obj.Pts, 0),
+            obj.Limit <= 0 ? DefaultLimit : obj.Limit,
+            obj.Filter));
+
+        switch (difference.Kind)
+        {
+            case UpdateDifferenceKind.Empty:
+                return new TChannelDifferenceEmpty { Final = true, Pts = difference.StatePts, Timeout = TimeoutSeconds };
+            case UpdateDifferenceKind.TooLong:
+                return await CreateTooLongAsync(input, channelReadModel, difference.StatePts);
+        }
+
+        var peers = await messageAppService.GetPeersAsync(input.UserId, difference.Users, difference.Chats);
+
+        return await differenceConverterService.ToChannelDifferenceAsync(input, peers, difference.NewMessages,
+            difference.OtherUpdates, difference.StatePts, difference.Kind != UpdateDifferenceKind.Slice, TimeoutSeconds);
+    }
+
+    /// <summary>
+    /// The client drops its local channel history and continues from the dialog (with the pts of the log).
+    /// </summary>
+    private async Task<MyTelegram.Schema.Updates.IChannelDifference> CreateTooLongAsync(IRequestInput input,
+        IChannelReadModel channelReadModel, int pts)
+    {
+        var output = await dialogAppService.GetDialogsAsync(new GetDialogInput
+        {
+            OwnerId = input.UserId,
+            Limit = 1,
+            PeerIdList = [channelReadModel.ChannelId]
+        });
+        var peerDialogs = await dialogConverterService.ToPeerDialogsAsync(input, output);
+        var dialog = peerDialogs.Dialogs.OfType<TDialog>().FirstOrDefault() ?? new TDialog
+        {
+            Peer = new TPeerChannel { ChannelId = channelReadModel.ChannelId },
+            TopMessage = channelReadModel.TopMessageId,
+            NotifySettings = new TPeerNotifySettings()
+        };
+        dialog.Pts = pts;
+
+        return new TChannelDifferenceTooLong
+        {
+            Final = true,
+            Timeout = TimeoutSeconds,
+            Dialog = dialog,
+            Messages = peerDialogs.Messages,
+            Chats = peerDialogs.Chats,
+            Users = peerDialogs.Users
+        };
     }
 }

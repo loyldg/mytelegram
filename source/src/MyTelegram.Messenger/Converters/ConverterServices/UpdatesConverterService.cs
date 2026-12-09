@@ -1,11 +1,11 @@
-﻿namespace MyTelegram.Messenger.Converters.ConverterServices;
+namespace MyTelegram.Messenger.Converters.ConverterServices;
 
 public class UpdatesConverterService(
     IMessageConverterService messageConverterService,
     IChatConverterService chatConverterService,
-    IDraftMessageConverter draftMessageConverter) : IUpdatesConverterService, ITransientDependency
+    IDraftMessageConverter draftMessageConverter
+    ) : IUpdatesConverterService, ITransientDependency
 {
-
     public IUpdates ToChannelMessageUpdates(long selfUserId, SendOutboxMessageCompletedSagaEvent aggregateEvent, bool mentioned = false)
     {
         if (aggregateEvent.IsSendGroupedMessages)
@@ -14,12 +14,9 @@ public class UpdatesConverterService(
         }
 
         var item = aggregateEvent.MessageItems.First();
-        // selfUser==-1 means the updates is for channel member except sender
-        //const int selfUserId = -1;
         var message = messageConverterService
             .ToMessage(
                 selfUserId,
-                //selfUserId,
                 aggregateEvent.MessageItem,
                 mentioned: mentioned
             );
@@ -43,32 +40,15 @@ public class UpdatesConverterService(
 
     private IUpdates CreateSendGroupedChannelMessageUpdates(long selfUserId, SendOutboxMessageCompletedSagaEvent aggregateEvent)
     {
-        List<IUpdate> updateList = aggregateEvent.MessageItems.Select(p => (IUpdate)new TUpdateMessageID
+        // The updates are for the receivers (selfUserId == -1 means the channel members except the sender):
+        // updateMessageID and the read position belong to the sender only, an updateReadChannelInbox here
+        // would mark the whole history of the receiver as read
+        List<IUpdate> updateList = aggregateEvent.MessageItems.Select(item => (IUpdate)new TUpdateNewChannelMessage
         {
-            Id = p.MessageId,
-            RandomId = p.RandomId,
+            Message = messageConverterService.ToMessage(selfUserId, item),
+            Pts = item.Pts,
+            PtsCount = 1
         }).ToList();
-
-        // selfUser==-1 means the updates is for channel member except sender
-        //const int selfUserId = -1;
-        foreach (var item in aggregateEvent.MessageItems)
-        {
-            var updateReadChannelInbox = new TUpdateReadChannelInbox
-            {
-                ChannelId = item.ToPeer.PeerId,
-                MaxId = item.MessageId,
-                Pts = item.Pts,
-            };
-            var updateNewChannelMessage = new TUpdateNewChannelMessage
-            {
-                Message = messageConverterService.ToMessage(selfUserId, item),
-                Pts = item.Pts,
-                PtsCount = 1
-            };
-
-            updateList.Add(updateReadChannelInbox);
-            updateList.Add(updateNewChannelMessage);
-        }
 
         return new TUpdates
         {
@@ -78,11 +58,12 @@ public class UpdatesConverterService(
             Users = []
         };
     }
+
     public IUpdates ToChannelUpdates(IRequestWithAccessHashKeyId request, IChannelReadModel channelReadModel,
         IPhotoReadModel? photoReadModel)
     {
         var channel = chatConverterService.ToChannel(request, channelReadModel, photoReadModel, null, false);
-        if (channel is ILayeredChannel layeredChannel)
+        if (channel is TChannel layeredChannel)
         {
             layeredChannel.Left = false;
         }
@@ -179,12 +160,33 @@ public class UpdatesConverterService(
         };
     }
 
-    public IUpdates ToInboxForwardMessageUpdates(ReceiveInboxMessageCompletedSagaEvent aggregateEvent)
+
+    public IUpdates ToEditUpdates(long selfUserId, MessageItem messageItem, int pts)
     {
-        var item = aggregateEvent.MessageItem;
-        return ToInboxForwardMessageUpdates(item, item.Pts);
+        return ToEditUpdates(
+            messageItem,
+            pts,
+            selfUserId);
     }
 
+    public IUpdates ToInboxForwardMessageUpdates(ReceiveInboxMessageCompletedSagaEvent aggregateEvent)
+    {
+        // Several messages forwarded by one request are received together
+        var item = aggregateEvent.MessageItem;
+        return new TUpdates
+        {
+            Chats = [],
+            Date = item.Date,
+            Users = [],
+            Seq = 0,
+            Updates = [.. aggregateEvent.MessageItems.Select(p => (IUpdate)new TUpdateNewMessage
+            {
+                Message = messageConverterService.ToMessage(0, p),
+                Pts = p.Pts,
+                PtsCount = 1
+            })]
+        };
+    }
     public IUpdates ToUpdatePinnedMessageServiceUpdates(long selfUserId, SendOutboxMessageCompletedSagaEvent aggregateEvent)
     {
         var item = aggregateEvent.MessageItem;
@@ -200,10 +202,6 @@ public class UpdatesConverterService(
         };
     }
 
-    //public IUpdates ToUpdatePinnedMessageUpdates(UpdatePinnedMessageCompletedSagaEvent aggregateEvent)
-    //{
-    //    return ToUpdatePinnedMessageUpdates(aggregateEvent, false);
-    //}
 
     public IUpdates ToUpdatePinnedMessageUpdates(SendOutboxMessageCompletedSagaEvent aggregateEvent)
     {
@@ -213,8 +211,6 @@ public class UpdatesConverterService(
             Id = item.MessageId,
             RandomId = item.RandomId
         };
-
-        var fromPeer = item.SendAs ?? item.SenderPeer;
 
         var update = ToMessageServiceUpdate(aggregateEvent.RequestInfo.UserId, item with { SenderPeer = item.SendAs ?? item.SenderPeer });
 
@@ -240,30 +236,6 @@ public class UpdatesConverterService(
             Date = item.Date,
             Seq = 0,
             Users = []
-        };
-    }
-
-    private static TChatParticipants ToChatParticipants(long chatId,
-        IReadOnlyList<ChatMember> chatMemberList,
-        int date,
-        long creatorUid,
-        int chatVersion)
-    {
-        var participants = chatMemberList.Select(p =>
-        {
-            if (p.UserId == creatorUid)
-            {
-                return (IChatParticipant)new TChatParticipantCreator { UserId = p.UserId };
-            }
-
-            return new TChatParticipant { Date = date, InviterId = creatorUid, UserId = p.UserId };
-        }).ToList();
-
-        return new TChatParticipants
-        {
-            ChatId = chatId,
-            Participants = [.. participants],
-            Version = chatVersion
         };
     }
 
@@ -310,13 +282,11 @@ public class UpdatesConverterService(
     private IUpdates ToEditUpdates(
         MessageItem item,
         int pts,
-        long selfUserId = 0,
-        List<long>? userReactions = null,
-        long? linkedChannelId = null
+        long selfUserId = 0
     )
     {
         var message = messageConverterService
-            .ToMessage(selfUserId, item, userReactions);
+            .ToMessage(selfUserId, item);
 
         IUpdate update = item.ToPeer.PeerType switch
         {
@@ -336,27 +306,11 @@ public class UpdatesConverterService(
 
         return new TUpdates
         {
-            Updates = new TVector<IUpdate>(update, new TUpdateRecentReactions()),
+            Updates = new TVector<IUpdate>(update),
             Users = [],
             Chats = [],
             Date = DateTime.UtcNow.ToTimestamp(),
             Seq = 0
-        };
-    }
-
-    private IUpdates ToInboxForwardMessageUpdates(MessageItem item,
-        int pts)
-    {
-        var updateNewMessage =
-            new TUpdateNewMessage
-            { Message = messageConverterService.ToMessage(0, item), Pts = pts, PtsCount = 1 };
-        return new TUpdates
-        {
-            Chats = [],
-            Date = item.Date,
-            Users = [],
-            Seq = 0,
-            Updates = new TVector<IUpdate>(updateNewMessage)
         };
     }
 
@@ -382,77 +336,6 @@ public class UpdatesConverterService(
 
         return updateNewMessage;
     }
-
-    private List<IUpdate> ToSelfMessageServiceUpdates(
-        int messageId,
-        long randomId,
-        int pts,
-        Peer fromPeer,
-        Peer toPeer,
-        IMessageAction messageAction,
-        int date,
-        int? replyToMsgId)
-    {
-        var updateMessageId = new TUpdateMessageID { Id = messageId, RandomId = randomId };
-        var updateNewMessage = new TUpdateNewMessage
-        {
-            Pts = pts,
-            PtsCount = 1,
-            Message = new TMessageService
-            {
-                Action = messageAction,
-                Date = date,
-                FromId = fromPeer.ToPeer(),
-                Out = true,
-                PeerId = toPeer.ToPeer(),
-                Id = messageId,
-                ReplyTo = ToMessageReplyHeader(replyToMsgId, null)
-            }
-        };
-
-        return [updateMessageId, updateNewMessage];
-    }
-
-    //private IUpdates ToUpdatePinnedMessageUpdates(UpdatePinnedMessageCompletedSagaEvent aggregateEvent,
-    //    bool createForSelf)
-    //{
-    //    if (aggregateEvent.ToPeer.PeerType == PeerType.Channel)
-    //    {
-    //        var updatePinnedChannelMessages = new TUpdatePinnedChannelMessages
-    //        {
-    //            Pinned = aggregateEvent.Pinned,
-    //            ChannelId = aggregateEvent.ToPeer.PeerId,
-    //            Messages = new TVector<int>(aggregateEvent.MessageId),
-    //            Pts = aggregateEvent.Pts,
-    //            PtsCount = 1
-    //        };
-    //        return new TUpdateShort { Update = updatePinnedChannelMessages, Date = aggregateEvent.Date };
-    //    }
-
-    //    var toPeer = aggregateEvent.ToPeer;
-    //    if (!createForSelf)
-    //    {
-    //        toPeer = new Peer(PeerType.User, aggregateEvent.SenderPeerId);
-    //    }
-
-    //    var updatePinnedMessages = new TUpdatePinnedMessages
-    //    {
-    //        Messages = new TVector<int>(aggregateEvent.MessageId),
-    //        Pts = aggregateEvent.Pts,
-    //        Peer = toPeer.ToPeer(),
-    //        Pinned = aggregateEvent.Pinned,
-    //        PtsCount = 1
-    //    };
-    //    var updates = new TUpdates
-    //    {
-    //        Chats = [],
-    //        Date = aggregateEvent.Date,
-    //        Updates = new TVector<IUpdate>(updatePinnedMessages),
-    //        Seq = 0,
-    //        Users = []
-    //    };
-    //    return updates;
-    //}
 
     public IMessageReplyHeader? ToMessageReplyHeader(int? replyToMsgId,
         int? topMsgId)

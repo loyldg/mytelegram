@@ -3,7 +3,6 @@
 public interface IPtsReadModel : IReadModel
 {
     int Date { get; }
-    long GlobalSeqNo { get; }
     string Id { get; }
 
     long PeerId { get; }

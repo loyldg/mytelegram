@@ -22,7 +22,12 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Updates;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetDifferenceHandler(IMessageAppService messageAppService, IPtsHelper ptsHelper, IQueryProcessor queryProcessor, IAckCacheService ackCacheService, IDifferenceConverterService differenceConverterService) : RpcResultObjectHandler<RequestGetDifference, IDifference>
+public sealed class GetDifferenceHandler(
+    IUpdateDifferenceService updateDifferenceService,
+    IUpdateLogService updateLogService,
+    IMessageAppService messageAppService,
+    IQueryProcessor queryProcessor,
+    IDifferenceConverterService differenceConverterService) : RpcResultObjectHandler<RequestGetDifference, IDifference>
 {
     protected override async Task<IDifference> HandleCoreAsync(IRequestInput input, RequestGetDifference obj)
     {
@@ -35,46 +40,55 @@ internal sealed class GetDifferenceHandler(IMessageAppService messageAppService,
             };
         }
 
-        var cachedPts = ptsHelper.GetCachedPts(userId);
-        var ptsReadModel = await queryProcessor.ProcessAsync(new GetPtsByPeerIdQuery(userId));
-        var ptsForAuthKeyIdReadModel = await queryProcessor.ProcessAsync(new GetPtsByPermAuthKeyIdQuery(userId, input.PermAuthKeyId));
-        var globalSeqNo = ptsForAuthKeyIdReadModel?.GlobalSeqNo ?? 0;
-        IReadOnlyCollection<IUpdatesReadModel> userUpdates = [];
-        var joinedChannelIdList = await queryProcessor.ProcessAsync(new GetChannelIdListByMemberUserIdQuery(input.UserId));
-        var limit = obj.PtsTotalLimit ?? MyTelegramConsts.DefaultPtsTotalLimit;
-        limit = Math.Min(limit, MyTelegramConsts.DefaultPtsTotalLimit);
-        var updatesReadModels = await queryProcessor.ProcessAsync(new GetUpdatesQuery(input.UserId, input.UserId, obj.Pts, obj.Date, limit));
-        var messageIds = updatesReadModels.Where(p => p.UpdatesType == UpdatesType.NewMessages).Select(p => p.MessageId ?? 0).ToList();
-        // all channel updates
-        var channelUpdatesReadModels = await queryProcessor.ProcessAsync(new GetChannelUpdatesByGlobalSeqNoQuery(joinedChannelIdList.ToList(), globalSeqNo, limit));
-        if (channelUpdatesReadModels.Any(p => p.OnlySendToUserId.HasValue))
+        var clientPts = Math.Max(obj.Pts, 0);
+        var clientQts = Math.Max(obj.Qts, 0);
+        if (clientQts > 0 && input.PermAuthKeyId != 0)
         {
-            var tempChannelReadModels = channelUpdatesReadModels.ToList();
-            tempChannelReadModels.RemoveAll(p => p.OnlySendToUserId.HasValue && p.OnlySendToUserId != input.UserId);
-            channelUpdatesReadModels = tempChannelReadModels;
+            // Passing qts to updates.getDifference implicitly acknowledges earlier encrypted messages for this device
+            await updateLogService.RedactQtsEntriesAsync(UpdateBoxKey.ForQts(userId), input.PermAuthKeyId, clientQts);
+        }
+        var joinedChannelIdList = await queryProcessor.ProcessAsync(new GetChannelIdListByMemberUserIdQuery(userId));
+        var difference = await updateDifferenceService.GetUserDifferenceAsync(new UserDifferenceRequest(userId,
+            clientPts,
+            obj.Date,
+            obj.PtsLimit,
+            obj.PtsTotalLimit,
+            // tdesktop does not handle updates.differenceTooLong
+            input.DeviceType != DeviceType.Desktop,
+            joinedChannelIdList.ToList(),
+            obj.Qts,
+            obj.QtsLimit,
+            input.PermAuthKeyId));
+
+        if (difference.Kind == UpdateDifferenceKind.TooLong)
+        {
+            return new TDifferenceTooLong { Pts = difference.StatePts };
         }
 
-        var users = updatesReadModels.SelectMany(p => p.Users ?? []).ToList();
-        var chats = updatesReadModels.SelectMany(p => p.Chats ?? []).ToList();
-        users.AddRange(channelUpdatesReadModels.SelectMany(p => p.Users ?? []).ToList());
-        chats.AddRange(channelUpdatesReadModels.SelectMany(p => p.Chats ?? []).ToList());
-        chats.AddRange(channelUpdatesReadModels.Select(p => p.OwnerPeerId));
-        var dto = await messageAppService.GetChannelDifferenceAsync(new GetDifferenceInput(input.UserId, input.UserId, obj.Pts, limit, messageIds, users, chats));
-        var allUpdateList = updatesReadModels.Where(p => p.UpdatesType == UpdatesType.Updates).SelectMany(p => p.Updates ?? []).ToList();
-        allUpdateList.AddRange(channelUpdatesReadModels.Where(p => p.UpdatesType == UpdatesType.Updates).SelectMany(p => p.Updates ?? []));
-        allUpdateList.AddRange(userUpdates.SelectMany(p => p.Updates ?? []));
-        if (updatesReadModels.Count > 0 || channelUpdatesReadModels.Count > 0 || userUpdates.Count > 0)
+
+        if (difference.Kind == UpdateDifferenceKind.Empty)
         {
-            var maxPts = updatesReadModels.Count > 0 ? updatesReadModels.Max(p => p.Pts) : obj.Pts;
-            var channelMaxGlobalSeqNo = channelUpdatesReadModels.Count > 0 ? channelUpdatesReadModels.Max(p => p.GlobalSeqNo) : 0; //updatesReadModels.Max(p => p.GlobalSeqNo);
-            var userGlobalSeqNo = userUpdates.Count > 0 ? userUpdates.Max(p => p.GlobalSeqNo) : 0;
-            var maxGlobalSeqNo = Math.Max(channelMaxGlobalSeqNo, userGlobalSeqNo);
-            await ackCacheService.AddRpcPtsToCacheAsync(input.ReqMsgId, maxPts, maxGlobalSeqNo, new Peer(PeerType.User, input.UserId), true);
+            // The client keeps its own state
+            return new TDifferenceEmpty
+            {
+                Date = CurrentDate,
+                Seq = difference.StateSeq
+            };
         }
 
-        dto.MessageList = dto.MessageList.OrderBy(p => p.MessageId).ToList();
-        var r = await differenceConverterService.ToDifferenceAsync(input, dto, ptsReadModel, cachedPts, limit, allUpdateList, [], []);
-        //logger.LogInformation("{UserId},Layer={Layer},res:{@Res}", input.UserId, input.Layer, r);
-        return r;
+        var isSlice = difference.Kind == UpdateDifferenceKind.Slice;
+        var state = new TState
+        {
+            // Keep the client's original date on intermediate slices so the final page evaluates
+            // updateChannelTooLong against the user's true offline timestamp.
+            Date = isSlice ? obj.Date : CurrentDate,
+            Pts = difference.StatePts,
+            Seq = difference.StateSeq,
+            UnreadCount = 0
+        };
+        var peers = await messageAppService.GetPeersAsync(userId, difference.Users, difference.Chats);
+
+        return await differenceConverterService.ToDifferenceAsync(input, peers, difference.NewMessages,
+            difference.OtherUpdates, state, isSlice);
     }
 }

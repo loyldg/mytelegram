@@ -8,25 +8,26 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Updates;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetStateHandler(IPtsHelper ptsHelper) : RpcResultObjectHandler<MyTelegram.Schema.Updates.RequestGetState, MyTelegram.Schema.Updates.IState>
+public sealed class GetStateHandler(IUpdateDifferenceService updateDifferenceService)
+    : RpcResultObjectHandler<MyTelegram.Schema.Updates.RequestGetState, MyTelegram.Schema.Updates.IState>
 {
     protected override async Task<IState> HandleCoreAsync(IRequestInput input, RequestGetState obj)
     {
         if (input.UserId == 0)
         {
             RpcErrors.RpcErrors403.UserInvalid.ThrowRpcError();
-        //RpcErrors.RpcErrors401.AuthKeyInvalid.ThrowRpcError();
         }
 
-        var cacheItem = await ptsHelper.GetPtsForUserAsync(input.UserId);
-        var state = new TState
+        // The pts/qts/seq are the commit horizons of the update log: every update up to them can be returned by getDifference
+        var pts = await updateDifferenceService.GetUserPtsAsync(input.UserId);
+        var seq = await updateDifferenceService.GetUserSeqAsync(input.UserId);
+
+        return new TState
         {
             Date = CurrentDate,
-            Pts = cacheItem.Pts,
-            Qts = cacheItem.Qts,
-            Seq = 1,
-            UnreadCount = cacheItem.UnreadCount,
+            Pts = pts,
+            Seq = seq,
+            UnreadCount = 0
         };
-        return state;
     }
 }
