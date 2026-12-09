@@ -222,7 +222,10 @@ public class AppCodeAggregateTests : TestsFor<AppCodeAggregate>
             "0",
             DateTime.UtcNow.AddMinutes(expireMinutes).ToTimestamp(),
             _validPhoneCodeHash,
-            0);
+            0,
+            AppCodeType.SignInSmsCode
+            
+            );
 
         Sut.ApplyEvents(new IDomainEvent[]
         {
