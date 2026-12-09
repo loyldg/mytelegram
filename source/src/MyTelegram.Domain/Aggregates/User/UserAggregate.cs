@@ -1,5 +1,14 @@
 ﻿namespace MyTelegram.Domain.Aggregates.User;
 
+public partial class UserGlobalPrivacySettingsChangedEvent(
+    MyTelegram.RequestInfo requestInfo,
+    GlobalPrivacySettings globalPrivacySettings
+) : RequestAggregateEvent2<UserAggregate, UserId>(requestInfo)
+{
+    public GlobalPrivacySettings GlobalPrivacySettings { get; } = globalPrivacySettings;
+
+}
+
 [EnableAutoGeneration]
 public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, UserId, UserSnapshot>
 {
@@ -11,6 +20,17 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
         Register(_state);
     }
 
+    public void SetSupport(bool support)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new UserSupportHasSetEvent(support));
+    }
+
+    public void SetVerified(bool verified)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new UserVerifiedHasSetEvent(verified));
+    }
 
     public void UpdateAbout(string? about)
     {
@@ -45,8 +65,7 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
             _state.AccessHash,
             _state.PhoneNumber,
             _state.FirstName,
-            _state.LastName,
-            _state.HasPassword));
+            _state.LastName));
     }
 
     public void CreateUser(RequestInfo requestInfo,
@@ -55,8 +74,7 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
         string phoneNumber,
         string firstName,
         string? lastName = null,
-        string? userName = null,
-        bool bot = false
+        string? userName = null
     )
     {
         Specs.AggregateIsNew.ThrowDomainErrorIfNotSatisfied(this);
@@ -71,22 +89,9 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
             firstName,
             lastName,
             userName,
-            bot,
             accountTtl,
             creationTime
         ));
-    }
-
-    public void SetSupport(bool support)
-    {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        Emit(new UserSupportHasSetEvent(support));
-    }
-
-    public void SetVerified(bool verified)
-    {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        Emit(new UserVerifiedHasSetEvent(verified));
     }
 
     public void UpdateColor(RequestInfo requestInfo, PeerColor? color, bool forProfile)
@@ -95,11 +100,11 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
         Emit(new UserColorUpdatedEvent(requestInfo, _state.UserId, color, forProfile));
     }
 
-    public void UpdateGlobalPrivacySettings(RequestInfo requestInfo, GlobalPrivacySettings globalPrivacySettings)
-    {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        Emit(new UserGlobalPrivacySettingsChangedEvent(requestInfo, globalPrivacySettings));
-    }
+    //public void UpdateGlobalPrivacySettings(RequestInfo requestInfo, GlobalPrivacySettings globalPrivacySettings)
+    //{
+    //    Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+    //    Emit(new UserGlobalPrivacySettingsChangedEvent(requestInfo, globalPrivacySettings));
+    //}
 
     public void UpdateProfile(RequestInfo requestInfo,
         string? firstName,
@@ -109,6 +114,9 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
 
         firstName ??= _state.FirstName;
+        lastName ??= _state.LastName;
+        about ??= _state.About;
+
         Emit(new UserProfileUpdatedEvent(requestInfo,
             _state.UserId,
             firstName,
@@ -126,7 +134,6 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
             _state.UserId,
             photoId,
             fallback,
-            _state.IsBot,
             date
             ));
     }
@@ -167,36 +174,30 @@ public class UserAggregate : MyInMemorySnapshotAggregateRoot<UserAggregate, User
             photoId,
             fallback,
             videoEmojiMarkup,
-            date
+            date,
+            _state.UserId
             /*, hasVideo, videoStartTs*/));
     }
 
     protected override Task<UserSnapshot> CreateSnapshotAsync(CancellationToken cancellationToken)
     {
         return Task.FromResult(new UserSnapshot(_state.UserId,
-            _state.IsOnline,
             _state.AccessHash,
             _state.FirstName,
             _state.LastName,
             _state.PhoneNumber,
             _state.UserName,
-            _state.HasPassword,
             _state.Photo,
-            _state.IsBot,
             _state.IsDeleted,
-            _state.EmojiStatusDocumentId,
-            _state.EmojiStatusValidUntil,
-            _state.RecentEmojiStatus.ToList(),
             _state.PhotoId,
             _state.FallbackPhotoId,
             _state.Color,
             _state.ProfileColor,
-            _state.GlobalPrivacySettings,
             _state.Premium,
             _state.PersonalChannelId,
-            _state.Birthday,
             _state.ProfilePhotoUpdateDate,
-            _state.UserNameUpdateDate
+            _state.UserNameUpdateDate,
+            _state.About
         ));
     }
 

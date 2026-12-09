@@ -24,22 +24,11 @@ public partial class UserReadModel : ReadModelBase, IUserReadModel,
     public virtual string? About { get; private set; }
     public virtual long AccessHash { get; private set; }
     public virtual int AccountTtl { get; private set; }
-    public Birthday? Birthday { get; private set; }
-    public virtual bool Bot { get; private set; }
-    public int? BotActiveUsers { get; private set; }
-    public bool BotHasMainApp { get; private set; }
-    public int? BotInfoVersion { get; private set; }
     public PeerColor? Color { get; private set; }
     public DateTime? CreationTime { get; private set; }
-    public string? Email { get; private set; }
-    public long? EmojiStatusDocumentId { get; private set; }
-    public int? EmojiStatusValidUntil { get; private set; }
     public long? FallbackPhotoId { get; private set; }
     public virtual string FirstName { get; private set; } = null!;
-    public GlobalPrivacySettings? GlobalPrivacySettings { get; private set; }
-    public virtual bool HasPassword { get; private set; }
     public virtual string Id { get; set; } = null!;
-    public virtual bool IsOnline { get; private set; }
     public virtual string? LastName { get; private set; }
     public virtual DateTime LastUpdateDate { get; private set; }
     public long? PersonalChannelId { get; private set; }
@@ -47,29 +36,19 @@ public partial class UserReadModel : ReadModelBase, IUserReadModel,
     public virtual string PhoneNumber { get; private set; } = null!;
     public virtual int? PinnedMsgId { get; private set; }
     public virtual List<int> PinnedMsgIdList { get; protected set; } = [];
-    public bool Premium { get; private set; }
+    public bool Support { get; private set; }
     public PeerColor? ProfileColor { get; private set; }
     public virtual byte[]? ProfilePhoto { get; private set; }
+    public bool Verified { get; private set; }
     public long? ProfilePhotoId { get; private set; }
     public int? ProfilePhotoUpdateDate { get; private set; }
-    public List<long> RecentEmojiStatuses { get; private set; } = [];
-    public virtual bool SensitiveCanChange { get; private set; }
-    public virtual bool SensitiveEnabled { get; private set; }
-    public virtual bool ShowContactSignUpNotification { get; private set; }
-    public virtual bool Support { get; private set; }
     public virtual long UserId { get; set; }
-    //public string UserId { get; private set; }
     public virtual string? UserName { get; private set; }
 
     public List<string>? Usernames { get; private set; }
     public int? UserNameUpdateDate { get; private set; }
-    public virtual bool Verified { get; private set; }
-
-    //public int? Color { get; private set; }
-    //public long? BackgroundEmojiId { get; private set; }
+    public Birthday? Birthday { get; private set; }
     public virtual long? Version { get; set; }
-
-    public VideoSizeEmojiMarkup? VideoEmojiMarkup { get; private set; }
 
     public Task ApplyAsync(IReadModelContext context,
             IDomainEvent<MessageAggregate, MessageId, InboxMessagePinnedUpdatedEvent> domainEvent,
@@ -106,10 +85,7 @@ public partial class UserReadModel : ReadModelBase, IUserReadModel,
         LastName = domainEvent.AggregateEvent.LastName;
         AccessHash = domainEvent.AggregateEvent.AccessHash;
         LastUpdateDate = domainEvent.AggregateEvent.CreationTime;
-        Bot = domainEvent.AggregateEvent.Bot;
         AccountTtl = domainEvent.AggregateEvent.AccountTtl;
-        SensitiveCanChange = true;
-        ShowContactSignUpNotification = false;
         UserName = domainEvent.AggregateEvent.UserName;
         CreationTime = domainEvent.AggregateEvent.CreationTime;
         if (!string.IsNullOrEmpty(domainEvent.AggregateEvent.UserName))
@@ -205,15 +181,13 @@ public partial class UserReadModel : ReadModelBase, IUserReadModel,
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<UserAggregate, UserId, UserGlobalPrivacySettingsChangedEvent> domainEvent, CancellationToken cancellationToken)
     {
-        GlobalPrivacySettings = domainEvent.AggregateEvent.GlobalPrivacySettings;
+        //GlobalPrivacySettings = domainEvent.AggregateEvent.GlobalPrivacySettings;
 
         return Task.CompletedTask;
     }
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<UserAggregate, UserId, UserPremiumStatusChangedEvent> domainEvent, CancellationToken cancellationToken)
     {
-        Premium = domainEvent.AggregateEvent.Premium;
-
         return Task.CompletedTask;
     }
 

@@ -6,23 +6,10 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Account;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetGlobalPrivacySettingsHandler(IPrivacyAppService privacyAppService) : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestGetGlobalPrivacySettings, MyTelegram.Schema.IGlobalPrivacySettings>
+internal sealed class GetGlobalPrivacySettingsHandler : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestGetGlobalPrivacySettings, MyTelegram.Schema.IGlobalPrivacySettings>
 {
     protected override async Task<MyTelegram.Schema.IGlobalPrivacySettings> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Account.RequestGetGlobalPrivacySettings obj)
     {
-        var globalPrivacySettings = await privacyAppService.GetGlobalPrivacySettingsAsync(input.UserId);
-        if (globalPrivacySettings == null)
-        {
-            return new TGlobalPrivacySettings();
-        }
-
-        return new TGlobalPrivacySettings
-        {
-            ArchiveAndMuteNewNoncontactPeers = globalPrivacySettings.ArchiveAndMuteNewNoncontactPeers,
-            HideReadMarks = globalPrivacySettings.HideReadMarks,
-            KeepArchivedFolders = globalPrivacySettings.KeepArchivedFolders,
-            KeepArchivedUnmuted = globalPrivacySettings.KeepArchivedUnmuted,
-            NewNoncontactPeersRequirePremium = globalPrivacySettings.NewNoncontactPeersRequirePremium,
-        };
+        return new TGlobalPrivacySettings();
     }
 }

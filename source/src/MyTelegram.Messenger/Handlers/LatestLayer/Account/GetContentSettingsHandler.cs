@@ -13,8 +13,6 @@ internal sealed class GetContentSettingsHandler(IUserAppService userAppService) 
         var user = await userAppService.GetAsync(input.UserId);
         return new TContentSettings
         {
-            SensitiveCanChange = user!.SensitiveCanChange,
-            SensitiveEnabled = user.SensitiveEnabled
         };
     }
 }

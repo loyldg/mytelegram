@@ -6,6 +6,7 @@ public class PeerNotifySettingsState :
     IApply<PeerNotifySettingsUpdatedEvent2>
 {
     public MyTelegram.PeerNotifySettings PeerNotifySettings { get; private set; } = default!;
+    public IPeerNotifySettings? PeerNotifySettings2 { get; private set; }
 
     public void Apply(PeerNotifySettingsUpdatedEvent aggregateEvent)
     {
@@ -15,10 +16,11 @@ public class PeerNotifySettingsState :
     public void LoadSnapshot(PeerNotifySettingsSnapshot snapshot)
     {
         PeerNotifySettings = snapshot.PeerNotifySettings;
+        PeerNotifySettings2 = snapshot.PeerNotifySettings2;
     }
 
     public void Apply(PeerNotifySettingsUpdatedEvent2 aggregateEvent)
     {
-        
+        PeerNotifySettings2 = aggregateEvent.PeerNotifySettings;
     }
 }

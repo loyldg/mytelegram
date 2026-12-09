@@ -16,8 +16,8 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Users;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetFullUserHandler(IPeerHelper peerHelper, IQueryProcessor queryProcessor, IUserConverterService userConverterService, ILayeredService<IPeerSettingsConverter> peerSettingsLayeredService, ILayeredService<IPeerNotifySettingsConverter> peerNotifySettingsLayeredService, IBlockCacheAppService blockCacheAppService, IContactHelper contactHelper, IPeerSettingsAppService peerSettingsAppService,
-    IChatConverterService chatConverterService, IPhotoAppService photoAppService, IUserAppService userAppService, IPrivacyAppService privacyAppService) : RpcResultObjectHandler<MyTelegram.Schema.Users.RequestGetFullUser, MyTelegram.Schema.Users.IUserFull>
+internal sealed class GetFullUserHandler(IPeerHelper peerHelper, IQueryProcessor queryProcessor, IUserConverterService userConverterService, ILayeredService<IPeerSettingsConverter> peerSettingsLayeredService, ILayeredService<IPeerNotifySettingsConverter> peerNotifySettingsLayeredService, IContactHelper contactHelper, IPeerSettingsAppService peerSettingsAppService,
+    IChatConverterService chatConverterService, IPhotoAppService photoAppService, IUserAppService userAppService) : RpcResultObjectHandler<MyTelegram.Schema.Users.RequestGetFullUser, MyTelegram.Schema.Users.IUserFull>
 {
     protected override async Task<MyTelegram.Schema.Users.IUserFull> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Users.RequestGetFullUser obj)
     {
@@ -32,7 +32,6 @@ internal sealed class GetFullUserHandler(IPeerHelper peerHelper, IQueryProcessor
         }
 
         var photoReadModels = await photoAppService.GetPhotosAsync(userReadModel);
-        var privacyReadModels = await privacyAppService.GetPrivacyListAsync(targetUserId);
         var contactReadModels = await queryProcessor.ProcessAsync(new GetContactListBySelfIdAndTargetUserIdQuery(input.UserId, targetUserId));
         var myContactReadModel = contactReadModels?.FirstOrDefault(p => p.SelfUserId == selfUserId && p.TargetUserId == targetUserId);
         var targetUserContactReadModel = contactReadModels?.FirstOrDefault(p => p.SelfUserId == targetUserId && p.TargetUserId == selfUserId);
@@ -42,11 +41,10 @@ internal sealed class GetFullUserHandler(IPeerHelper peerHelper, IQueryProcessor
         var contactType = contactHelper.GetContactType(myContactReadModel, targetUserContactReadModel); // await contactAppService.GetContactTypeAsync(input.UserId, targetPeer.PeerId);
         var peerSettings = peerSettingsLayeredService.GetConverter(input.Layer).ToPeerSettings(input.UserId, targetPeer.PeerId, peerSettingReadModel, contactType);
         var peerNotifySettings = peerNotifySettingsLayeredService.GetConverter(input.Layer).ToPeerNotifySettings(peerNotifySettingReadModel?.NotifySettings ?? PeerNotifySettings.DefaultSettings);
-        var userFull = await userConverterService.ToUserFullAsync(input, userReadModel, photoReadModels, contactReadModels, privacyReadModels);
+        var userFull = await userConverterService.ToUserFullAsync(input, userReadModel, photoReadModels, contactReadModels);
         userFull.Settings = peerSettings;
         userFull.NotifySettings = peerNotifySettings;
-        userFull.Blocked = await blockCacheAppService.IsBlockedAsync(input.UserId, targetPeer.PeerId);
-        var user = await userConverterService.ToUserAsync(input, userReadModel, photoReadModels, myContactReadModel, targetUserContactReadModel, privacyReadModels);
+        var user = await userConverterService.ToUserAsync(input, userReadModel, photoReadModels, myContactReadModel, targetUserContactReadModel);
         await SetPersonalChannelAsync(input, userReadModel, userFull);
         await SetCommonChatCountAsync(input, userReadModel, userFull);
         var result = new TUserFull

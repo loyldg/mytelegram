@@ -16,7 +16,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, IPeerHelper peerHelper, IPtsHelper ptsHelper, IQueryProcessor queryProcessor, IUserConverterService userConverterService, IDialogConverterService dialogConverterService) : RpcResultObjectHandler<RequestGetPeerDialogs, IPeerDialogs>
+public sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, IPeerHelper peerHelper, IQueryProcessor queryProcessor, IUserConverterService userConverterService, IDialogConverterService dialogConverterService, IUpdateLogService updateLogService, IUpdateDifferenceService updateDifferenceService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestGetPeerDialogs, MyTelegram.Schema.Messages.IPeerDialogs>
 {
     protected override async Task<IPeerDialogs> HandleCoreAsync(IRequestInput input, RequestGetPeerDialogs obj)
     {
@@ -31,11 +31,6 @@ internal sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, 
                 case TInputDialogPeer dialogPeer:
                     {
                         var peer = peerHelper.GetPeer(dialogPeer.Peer, userId);
-                        if (peerHelper.IsEncryptedDialogPeer(peer.PeerId))
-                        {
-                            continue;
-                        }
-
                         peerList.Add(peer);
                         break;
                     }
@@ -52,16 +47,12 @@ internal sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, 
 
         var limit = peerList.Count == 0 ? 10 : peerList.Count;
         var output = await dialogAppService.GetDialogsAsync(new GetDialogInput { OwnerId = userId, Limit = limit, PeerIdList = peerList.Select(p => p.PeerId).ToList() });
-        var pts = await queryProcessor.ProcessAsync(new GetPtsByPeerIdQuery(input.UserId));
-        var cachedPts = ptsHelper.GetCachedPts(input.UserId);
-        output.PtsReadModel = pts;
-        output.CachedPts = cachedPts;
         var peerDialogs = await dialogConverterService.ToPeerDialogsAsync(input, output);
         foreach (var dialog in peerDialogs.Dialogs)
         {
             switch (dialog)
             {
-                case TDialog d:
+                case Schema.TDialog d:
                     var m = output.MessageList.FirstOrDefault(p => p.MessageId == d.TopMessage);
                     break;
                 case TDialogFolder dialogFolder:
@@ -76,19 +67,42 @@ internal sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, 
             var userIds = peerList.Where(p => p.PeerType == PeerType.User).Select(p => p.PeerId).Distinct().ToList();
             var users = await userConverterService.GetUserListAsync(input, userIds, false, false);
             var channels = output.ChannelList.ToDictionary(k => k.ChannelId, v => v);
+            var channelBoxes = peerList
+                .Where(p => p.PeerType == PeerType.Channel)
+                .Select(p => new UpdateBoxKey(UpdateBoxType.Channel, p.PeerId))
+                .Distinct()
+                .ToList();
+            var channelCommittedPts = channelBoxes.Count > 0
+                ? (await updateLogService.GetCommittedStatesAsync(channelBoxes))
+                    .ToDictionary(k => k.Box.OwnerId, v => v.CommittedPts)
+                : new Dictionary<long, int>();
+            var notifySettingsIds = peerList
+                .Select(p => PeerNotifySettingsId.Create2(userId, PeerNotifyType.Peer, p.PeerId).Value)
+                .ToList();
+            var notifySettingsMap = notifySettingsIds.Count > 0
+                ? (await queryProcessor.ProcessAsync(new GetPeerNotifySettingsListQuery(notifySettingsIds)))
+                    .ToDictionary(k => k.Id)
+                : new Dictionary<string, IPeerNotifySettingsReadModel>();
             peerDialogs.Dialogs = [..peerList.Select(p =>
             {
+                var notifyId = PeerNotifySettingsId.Create2(userId, PeerNotifyType.Peer, p.PeerId);
+                var notifySettings = notifySettingsMap.TryGetValue(notifyId.Value, out var notifyReadModel) &&
+                                     notifyReadModel.PeerNotifySettings != null
+                    ? notifyReadModel.PeerNotifySettings
+                    : new TPeerNotifySettings();
                 var d = new TDialog
                 {
                     Peer = p.ToPeer(),
-                    NotifySettings = new TPeerNotifySettings(),
+                    NotifySettings = notifySettings,
                 };
                 if (p.PeerType == PeerType.Channel)
                 {
                     if (channels.TryGetValue(p.PeerId, out var channel))
                     {
                         d.TopMessage = channel.TopMessageId;
-                        d.Pts = channel.Pts;
+                        d.Pts = channelCommittedPts.TryGetValue(p.PeerId, out var committedPts)
+                            ? committedPts
+                            : channel.Pts;
                     }
                 }
 
@@ -105,13 +119,14 @@ internal sealed class GetPeerDialogsHandler(IDialogAppService dialogAppService, 
             }
         }
 
-        var ptsCacheItem = await ptsHelper.GetPtsForUserAsync(input.UserId);
+        var statePts = await updateDifferenceService.GetUserPtsAsync(input.UserId);
+        var stateSeq = await updateDifferenceService.GetUserSeqAsync(input.UserId);
         peerDialogs.State = new TState
         {
-            Pts = ptsCacheItem.Pts,
-            Qts = ptsCacheItem.Qts,
-            UnreadCount = ptsCacheItem.UnreadCount,
-            Date = ptsCacheItem.Date
+            Pts = statePts,
+            Seq = stateSeq,
+            UnreadCount = 0,
+            Date = CurrentDate
         };
         return peerDialogs;
     }
