@@ -14,24 +14,36 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetMessagesViewsHandler(IPeerHelper peerHelper, IQueryProcessor queryProcessor, IChannelMessageViewsAppService channelMessageViewsAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestGetMessagesViews, MyTelegram.Schema.Messages.IMessageViews>
+public sealed class GetMessagesViewsHandler(
+    IPeerHelper peerHelper,
+    IQueryProcessor queryProcessor,
+    IChannelAppService channelAppService,
+    IChannelMessageViewsAppService channelMessageViewsAppService)
+    : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestGetMessagesViews, MyTelegram.Schema.Messages.IMessageViews>
 {
     protected override async Task<MyTelegram.Schema.Messages.IMessageViews> HandleCoreAsync(IRequestInput input, RequestGetMessagesViews obj)
     {
+        if (obj.Id.Count == 0)
+        {
+            return new MyTelegram.Schema.Messages.TMessageViews
+            {
+                Views = [],
+                Chats = [],
+                Users = []
+            };
+        }
+
         var peer = peerHelper.GetPeer(obj.Peer, input.UserId);
         if (peer.PeerType == PeerType.Channel)
         {
-            if (obj.Id.Max() < 0)
-            {
-                return new MyTelegram.Schema.Messages.TMessageViews
-                {
-                    Views = [.. obj.Id.Select(p => new Schema.TMessageViews { Views = 1 }).ToList()],
-                    Chats = [],
-                    Users = []
-                };
-            }
+            var channelReadModel = await channelAppService.GetAsync(peer.PeerId);
+            channelReadModel.ThrowExceptionIfChannelDeleted();
+            await channelAppService.CheckPrivateChannelAccessAsync(input.UserId, peer.PeerId);
 
-            var views = await channelMessageViewsAppService.GetMessageViewsAsync(input.UserId, input.PermAuthKeyId, peer.PeerId, obj.Id.ToList());
+            var views = await channelMessageViewsAppService.GetMessageViewsAsync(input.UserId,
+                channelReadModel,
+                obj.Id,
+                obj.Increment);
             return new MyTelegram.Schema.Messages.TMessageViews
             {
                 Chats = [],
@@ -40,8 +52,10 @@ internal sealed class GetMessagesViewsHandler(IPeerHelper peerHelper, IQueryProc
             };
         }
 
-        var boxIdList = obj.Id.Select(p => MessageId.Create(input.UserId, p).Value).ToList();
-        var messages = await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(boxIdList));
+        var boxIdList = obj.Id.Where(p => p > 0).Distinct().Select(p => MessageId.Create(input.UserId, p).Value).ToList();
+        var messages = boxIdList.Count == 0
+            ? []
+            : await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(boxIdList));
         var dict = messages.ToDictionary(k => k.MessageId, v => v);
         return new MyTelegram.Schema.Messages.TMessageViews
         {
@@ -52,7 +66,7 @@ internal sealed class GetMessagesViewsHandler(IPeerHelper peerHelper, IQueryProc
                 dict.TryGetValue(p, out var box);
                 return new Schema.TMessageViews
                 {
-                    Views = box?.Views ?? 0
+                    Views = box?.Views
                 };
             })]
         };

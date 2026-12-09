@@ -52,7 +52,6 @@ internal sealed class SearchHandler(IMessageAppService messageAppService, IToken
                 case TInputMessagesFilterEmpty:
                     break;
                 case TInputMessagesFilterGeo:
-                    messageType = MessageType.Geo;
                     break;
                 case TInputMessagesFilterGif:
                     messageType = MessageType.Photo;
@@ -63,7 +62,6 @@ internal sealed class SearchHandler(IMessageAppService messageAppService, IToken
                 case TInputMessagesFilterMyMentions:
                     break;
                 case TInputMessagesFilterPhoneCalls:
-                    messageType = MessageType.PhoneCall;
                     break;
                 case TInputMessagesFilterPhotos:
                     messageType = MessageType.Photo;
