@@ -45,9 +45,7 @@ public class MtpMessageParser(
         {
             // TCP may deliver the connection prefix in several reads; nothing is consumed until the
             // transport can be decided.
-            logger.LogDebug("[ConnectionId: {ConnectionId}] Waiting for more bytes to detect the transport, received: {Length}",
-                d.ConnectionId,
-                length);
+            logger.WaitingForTransportDetectionBytes(d.ConnectionId, length);
             return;
         }
 
@@ -57,11 +55,7 @@ public class MtpMessageParser(
                 $"Unknown MTProto transport, first bytes: {Convert.ToHexString(firstPacket[..Math.Min(length, 8)])}");
         }
 
-        logger.LogInformation("[ConnectionId: {ConnectionId}] [{ProtocolType}] protocol detected, obfuscation: {Obfuscation}, bytes: {Bytes}",
-            d.ConnectionId,
-            data.ProtocolType,
-            data.ObfuscationEnabled,
-            length);
+        logger.TransportDetected(d.ConnectionId, data.ProtocolType, data.ObfuscationEnabled, length);
 
         d.IsFirstPacketParsed = true;
         d.ObfuscationEnabled = data.ObfuscationEnabled;
@@ -104,11 +98,7 @@ public class MtpMessageParser(
         {
             if (logger.IsEnabled(LogLevel.Trace))
             {
-                logger.LogTrace(
-                    "[ConnectionId: {ConnectionId}] Partial frame, frame length: {FrameLength}, received: {Received}",
-                    clientData.ConnectionId,
-                    frameLength,
-                    buffer.Length);
+                logger.PartialFrameReceived(clientData.ConnectionId, frameLength, buffer.Length);
             }
 
             return false;
@@ -138,13 +128,7 @@ public class MtpMessageParser(
 
             if (logger.IsEnabled(LogLevel.Trace))
             {
-                logger.LogTrace(
-                    "[ConnectionId: {ConnectionId}] [{ProtocolType}] Frame received, frame length: {FrameLength}, payload length: {PayloadLength}, quick ack: {QuickAck}",
-                    clientData.ConnectionId,
-                    clientData.MtProtoType,
-                    frameLength,
-                    payload.Length,
-                    quickAckRequested);
+                logger.FrameReceived(clientData.ConnectionId, clientData.MtProtoType, frameLength, payload.Length, quickAckRequested);
             }
 
             return true;
@@ -379,9 +363,7 @@ public class MtpMessageParser(
 
         if (logger.IsEnabled(LogLevel.Trace))
         {
-            logger.LogTrace("[ConnectionId: {ConnectionId}] Padding removed: {PaddingLength} bytes",
-                d.ConnectionId,
-                span.Length - payloadLength);
+            logger.PaddingRemoved(d.ConnectionId, span.Length - payloadLength);
         }
 
         return body[..payloadLength];
@@ -414,8 +396,7 @@ public class MtpMessageParser(
             if (quickAckRequested)
             {
                 // Quick ACK is only defined for encrypted payloads.
-                logger.LogDebug("[ConnectionId: {ConnectionId}] Quick ack requested for an unencrypted payload, ignored",
-                    d.ConnectionId);
+                logger.UnencryptedQuickAckIgnored(d.ConnectionId);
             }
 
             return unencryptedMessageParser.Parse(payload);
@@ -448,19 +429,14 @@ public class MtpMessageParser(
     {
         if (quickAckRequested && logger.IsEnabled(LogLevel.Debug))
         {
-            logger.LogDebug("[ConnectionId: {ConnectionId}] [{ProtocolType}] Quick ack requested",
-                d.ConnectionId,
-                d.MtProtoType);
+            logger.QuickAckRequested(d.ConnectionId, d.MtProtoType);
         }
     }
 
     private MtpTransportException CreateInvalidFrameException(IClientData d,
         string reason)
     {
-        logger.LogWarning("[ConnectionId: {ConnectionId}] [{ProtocolType}] Invalid MTProto transport frame: {Reason}",
-            d.ConnectionId,
-            d.MtProtoType,
-            reason);
+        logger.InvalidTransportFrame(d.ConnectionId, d.MtProtoType, reason);
 
         return new MtpTransportException($"[{d.MtProtoType}] {reason}");
     }

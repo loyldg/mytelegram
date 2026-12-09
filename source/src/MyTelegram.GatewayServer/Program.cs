@@ -33,6 +33,11 @@ builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(args);
 
 builder.Services.AddMyTelegramGatewayServer();
+builder.Services.AddSingleton<IMessageQueueProcessor<EncryptedMessage>>(sp =>
+    new MessageQueueProcessor<EncryptedMessage>(
+        sp.GetRequiredService<IDataProcessor<EncryptedMessage>>(),
+        sp.GetRequiredService<ILogger<MessageQueueProcessor<EncryptedMessage>>>(),
+        maxInFlightItems: 128));
 builder.Services.Configure<MyTelegramGatewayServerOption>(builder.Configuration.GetRequiredSection("App"));
 
 #if USE_REDIS_EVENTBUS
@@ -45,7 +50,9 @@ var appConfig = builder.Configuration.GetRequiredSection("App").Get<MyTelegramGa
 
 if (appConfig == null)
 {
-    Log.Error("Get app config failed.");
+    Log.Fatal("The 'App' configuration section could not be bound. The gateway server cannot start.");
+    await Log.CloseAndFlushAsync();
+    Environment.Exit(1);
 }
 
 builder.Services.AddHostedService<EncryptedDataProcessorBackgroundService>();
@@ -63,6 +70,19 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddTransient<WebSocketMiddleware>();
 
+builder.WebHost.UseSockets(socketOptions =>
+{
+    socketOptions.CreateBoundListenSocket = endpoint =>
+    {
+        var socket = Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions.CreateDefaultBoundListenSocket(endpoint);
+        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Socket, System.Net.Sockets.SocketOptionName.KeepAlive, true);
+        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveTime, 60);
+        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveInterval, 10);
+        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveRetryCount, 3);
+        return socket;
+    };
+});
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     if (appConfig != null)
@@ -76,6 +96,9 @@ builder.WebHost.ConfigureKestrel(options =>
                     ? item.Ipv6 ? IPAddress.IPv6Any : IPAddress.Any
                     : IPAddress.Parse(item.Ip);
                 var iep = new IPEndPoint(ipAddress, item.Port);
+                var trustedProxies = item.EnableProxyProtocolV2
+                    ? ProxyProtocol.ParseTrustedProxies(item.TrustedProxies, item.Port, logger)
+                    : null;
 
                 switch (item.ServerType)
                 {
@@ -102,7 +125,7 @@ builder.WebHost.ConfigureKestrel(options =>
                                 {
                                     listenOptions.Use(async (connectionContext, next) =>
                                     {
-                                        await ProxyProtocol.ProcessAsync(connectionContext, next, logger);
+                                        await ProxyProtocol.ProcessAsync(connectionContext, next, logger, trustedProxies);
                                     });
                                 }
 
@@ -138,7 +161,7 @@ builder.WebHost.ConfigureKestrel(options =>
                                     //listenOptions.UseConnectionHandler<ProxyProtocolHandler>();
                                     listenOptions.Use(async (connectionContext, next) =>
                                     {
-                                        await ProxyProtocol.ProcessAsync(connectionContext, next, logger);
+                                        await ProxyProtocol.ProcessAsync(connectionContext, next, logger, trustedProxies);
                                     });
                                 }
 
@@ -166,10 +189,15 @@ builder.Services.AddConnections();
 var app = builder.Build();
 if (appConfig?.UseForwardedHeaders ?? false)
 {
-    app.UseForwardedHeaders(new ForwardedHeadersOptions
+    var forwardedHeadersOptions = new ForwardedHeadersOptions
     {
         ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
-    });
+    };
+    // UseForwardedHeaders is only enabled behind a reverse proxy, which is usually not on the loopback address.
+    // By default only loopback proxies are trusted and the real client IP would be ignored.
+    forwardedHeadersOptions.KnownIPNetworks.Clear();
+    forwardedHeadersOptions.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwardedHeadersOptions);
 }
 app.UseWebSockets();
 app.UseRouting();
@@ -179,4 +207,16 @@ app.UseCors();
 app.MapGet("/", () => "Only websocket requests are supported.");
 
 
-await app.RunAsync();
+try
+{
+    await app.RunAsync();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

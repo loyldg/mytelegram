@@ -73,8 +73,8 @@ public class MtpMessageEncoder(
                 break;
             case ProtocolType.PaddedIntermediate:
                 {
-                    // tlen | 0xffffffff | token | 0-8 random padding bytes (tlen is 8-16).
-                    var paddingLength = RandomNumberGenerator.GetInt32(9);
+                    // tlen | 0xffffffff | token | 0-7 random padding bytes (tlen is 8-15, must be < 16 for TDLib Transport::read).
+                    var paddingLength = RandomNumberGenerator.GetInt32(8);
                     var tlen = 8 + paddingLength;
                     BinaryPrimitives.WriteInt32LittleEndian(encodedBytes, tlen);
                     BinaryPrimitives.WriteUInt32LittleEndian(encodedBytes[4..], 0xFFFFFFFF);
@@ -85,9 +85,7 @@ public class MtpMessageEncoder(
                 }
             default:
                 // Quick ACK is not defined for the full transport.
-                logger.LogDebug("[ConnectionId: {ConnectionId}] Quick ack is not supported by transport {ProtocolType}",
-                    d.ConnectionId,
-                    d.MtProtoType);
+                logger.QuickAckNotSupported(d.ConnectionId, d.MtProtoType);
                 return 0;
         }
 
@@ -195,11 +193,7 @@ public class MtpMessageEncoder(
 
         if (logger.IsEnabled(LogLevel.Trace))
         {
-            logger.LogTrace("[ConnectionId: {ConnectionId}] [{ProtocolType}] Frame encoded, payload length: {PayloadLength}, frame length: {FrameLength}",
-                d.ConnectionId,
-                d.MtProtoType,
-                payloadLength,
-                totalLength);
+            logger.FrameEncoded(d.ConnectionId, d.MtProtoType, payloadLength, totalLength);
         }
 
         return totalLength;

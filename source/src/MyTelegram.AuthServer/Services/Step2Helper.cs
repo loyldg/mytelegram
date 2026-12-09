@@ -9,7 +9,8 @@ public class Step2Helper(
     IMyRsaHelper myRsaHelper,
     ICacheManager<AuthCacheItem> cacheManager,
     IRsaKeyProvider rsaKeyProvider,
-    IFingerprintHelper fingerprintHelper
+    IFingerprintHelper fingerprintHelper,
+    IOptionsMonitor<MyTelegramAuthServerOptions> options
 ) : Step1To3Helper, IStep2Helper, ISingletonDependency
 {
     public async Task<Step2Output> GetServerDhParamsAsync(RequestReqDHParams req)
@@ -120,9 +121,10 @@ public class Step2Helper(
             }
 
             // Legacy RSA encryption (before RSA_PAD): SHA1(data) + data + random padding, 255 bytes.
-            if (decrypted[0] == 0 && TryParsePqInnerDataOld(decrypted.AsMemory(1), out pqInnerData))
+            if (options.CurrentValue.AllowLegacyRsaEncryption &&
+                decrypted[0] == 0 && TryParsePqInnerDataOld(decrypted.AsMemory(1), out pqInnerData))
             {
-                logger.LogDebug("Legacy (non RSA_PAD) p_q_inner_data accepted");
+                logger.LegacyPqInnerDataAccepted();
                 return pqInnerData;
             }
         }
@@ -147,8 +149,9 @@ public class Step2Helper(
         {
             tPqInnerData = buffer.Read<IPQInnerData>();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.PqInnerDataDeserializationFailed(ex);
             return false;
         }
 
@@ -156,7 +159,7 @@ public class Step2Helper(
         Span<byte> calcHash = stackalloc byte[20];
         SHA1.HashData(span.Slice(20, length), calcHash);
         // The hash authenticates the data: never accept a mismatch.
-        if (!shaHash.SequenceEqual(calcHash))
+        if (!CryptographicOperations.FixedTimeEquals(shaHash, calcHash))
         {
             return false;
         }
@@ -216,13 +219,13 @@ public class Step2Helper(
             hasher.AppendData(dataWithPadding);
             hasher.GetHashAndReset(calculatedHash);
 
-            if (!hash.SequenceEqual(calculatedHash))
+            if (!CryptographicOperations.FixedTimeEquals(hash, calculatedHash))
             {
                 logger.PqInnerDataSha1HashMismatch();
                 return false;
             }
 
-            pqInnerData = tempBytes.ToTObject<IPQInnerData>();
+            pqInnerData = tempBytes.AsMemory(0, dataWithPadding.Length).ToTObject<IPQInnerData>();
 
             return true;
         }

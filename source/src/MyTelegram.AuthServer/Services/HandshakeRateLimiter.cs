@@ -16,6 +16,7 @@ public class HandshakeRateLimiter(
     ILogger<HandshakeRateLimiter> logger) : IHandshakeRateLimiter, ISingletonDependency
 {
     private const int CleanupThreshold = 100_000;
+    private const int MaxBuckets = 500_000;
     private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(10);
 
     private readonly ConcurrentDictionary<string, Bucket> _buckets = new();
@@ -31,6 +32,14 @@ public class HandshakeRateLimiter(
 
         var now = Environment.TickCount64;
         CleanupIfNeeded(now);
+
+        if (_buckets.Count >= MaxBuckets && !_buckets.ContainsKey(key))
+        {
+            // Too many distinct clients within the idle timeout (for example many IPv6 addresses):
+            // new clients are throttled instead of letting the table grow without limit.
+            // Not logged per request, it would flood the log during an attack.
+            return false;
+        }
 
         var bucket = _buckets.GetOrAdd(key, static (_, capacity) => new Bucket(capacity, Environment.TickCount64), limit.Capacity);
         lock (bucket)
@@ -53,7 +62,7 @@ public class HandshakeRateLimiter(
             {
                 // Log once per throttling period to avoid flooding the log during an attack.
                 bucket.Limited = true;
-                logger.LogWarning("Handshake rate limit exceeded, requests from {ClientKey} are dropped", key);
+                logger.HandshakeRateLimitExceeded(key);
             }
 
             return false;

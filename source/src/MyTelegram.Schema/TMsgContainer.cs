@@ -26,6 +26,13 @@ public sealed partial class TMsgContainer : IRequest<IObject>
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
         var length = buffer.ReadInt32();
+        // Each item is at least msg_id(8) + seqno(4) + bytes(4) + constructor(4)
+        if (length < 0 || length > buffer.Length / 20)
+        {
+            throw new InvalidDataException($"Invalid msg_container length {length}");
+        }
+
+        Messages = [];
         if (length > 0)
         {
             Messages = new TContainerMessage[length];

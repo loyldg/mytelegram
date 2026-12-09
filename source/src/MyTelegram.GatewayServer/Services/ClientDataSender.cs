@@ -11,30 +11,37 @@ public class ClientDataSender(
     {
         if (!clientManager.TryGetClientData(data.ConnectionId, out var d))
         {
+            data.MemoryOwner?.Dispose();
             logger.CachedClientInfoNotFound(data.ConnectionId);
             return Task.CompletedTask;
         }
 
-        // TryWrite never blocks on an unbounded channel and does not create a faulted task when the
-        // channel has been completed because the connection is closing.
-        d.UnencryptedMessageResponseQueue?.Writer.TryWrite(data);
+        if (!d.TryEnqueueOutbound(new OutboundMessageItem(data), out var isOverflow) && isOverflow)
+        {
+            logger.OutgoingQueueFull(d.ConnectionId);
+            d.Abort();
+        }
 
         return Task.CompletedTask;
     }
 
     public Task SendAsync(EncryptedMessageResponse data)
     {
+        // Route strictly by ConnectionId; falling back to another connection of the same AuthKeyId
+        // hides dead connections and causes duplicate pushes onto reconnected sockets.
         if (!clientManager.TryGetClientData(data.ConnectionId, out var d))
         {
-            if (!clientManager.TryGetClientData(data.AuthKeyId, out d))
-            {
-                logger.CachedClientInfoNotFound2(data.ConnectionId, data.AuthKeyId);
-                messageQueueProcessor.Enqueue(new ClientDisconnectedEvent(data.ConnectionId, data.AuthKeyId, 0), 0);
-                return Task.CompletedTask;
-            }
+            data.MemoryOwner?.Dispose();
+            logger.CachedClientInfoNotFound2(data.ConnectionId, data.AuthKeyId);
+            messageQueueProcessor.Enqueue(new ClientDisconnectedEvent(data.ConnectionId, data.AuthKeyId, 0), data.AuthKeyId);
+            return Task.CompletedTask;
         }
 
-        d?.EncryptedMessageResponseQueue.Writer.TryWrite(data);
+        if (!d.TryEnqueueOutbound(new OutboundMessageItem(data), out var isOverflow) && isOverflow)
+        {
+            logger.OutgoingQueueFullWithAuthKey(d.ConnectionId, data.AuthKeyId);
+            d.Abort();
+        }
 
         return Task.CompletedTask;
     }
@@ -45,23 +52,22 @@ public class ClientDataSender(
         // fallback to another connection of the same auth key.
         if (!clientManager.TryGetClientData(data.ConnectionId, out var d))
         {
-            logger.LogDebug("Quick ack {QuickAckToken:x8} dropped, the connection is closed. ConnectionId: {ConnectionId}",
-                data.QuickAckToken,
-                data.ConnectionId);
+            logger.QuickAckDropped(data.QuickAckToken, data.ConnectionId);
             return Task.CompletedTask;
         }
 
         var result = d.TransportState.QuickAck.TryAccept(data.QuickAckToken);
         if (result != QuickAckAcceptResult.Accepted)
         {
-            logger.LogDebug("Quick ack {QuickAckToken:x8} dropped: {Reason}. ConnectionId: {ConnectionId}",
-                data.QuickAckToken,
-                result,
-                data.ConnectionId);
+            logger.QuickAckRejected(data.QuickAckToken, result, data.ConnectionId);
             return Task.CompletedTask;
         }
 
-        d.QuickAckQueue.Writer.TryWrite(data.QuickAckToken);
+        if (!d.TryEnqueueOutbound(new OutboundMessageItem(data.QuickAckToken), out var isOverflow) && isOverflow)
+        {
+            logger.OutgoingQueueFull(d.ConnectionId);
+            d.Abort();
+        }
 
         return Task.CompletedTask;
     }

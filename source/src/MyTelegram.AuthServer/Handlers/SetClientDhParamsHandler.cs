@@ -12,7 +12,7 @@ public class SetClientDhParamsHandler(
     )
     {
         var dto = await step3ServerHelper.SetClientDhParamsAnswerAsync(obj);
-        logger.HandshakeStep3(dto.IsPermanent ? "Perm" : "Temp", input.ConnectionId, input.AuthKeyId, input.ReqMsgId, input.ConnectionType == ConnectionType.Media);
+        logger.HandshakeStep3(dto.IsPermanent ? "Perm" : "Temp", input.ConnectionId, dto.AuthKeyId, input.ReqMsgId, input.ConnectionType == ConnectionType.Media);
 
         // The auth key is no longer written to the distributed cache: the session server receives it with
         // AuthKeyCreatedIntegrationEvent, and keeping a copy of the secret in Redis only increases the exposure.

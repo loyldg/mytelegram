@@ -24,7 +24,7 @@ public class ReqPqMultiHandler(
             MyTelegramConsts.AuthKeyExpireSeconds
         );
         sw.Stop();
-        logger.HandshakeReqMultiStep1(input.ConnectionId, input.ReqMsgId, input.AuthKeyId, sw.Elapsed.TotalMilliseconds);
+        logger.HandshakeReqMultiStep1(input.ConnectionId, input.ReqMsgId, sw.Elapsed.TotalMilliseconds);
 
         return dto.ResPq;
     }

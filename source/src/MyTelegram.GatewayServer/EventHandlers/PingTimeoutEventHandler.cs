@@ -7,8 +7,7 @@ public class PingTimeoutEventHandler(IClientManager clientManager)
     {
         if (clientManager.TryGetClientData(eventData.ConnectionId, out var clientData))
         {
-            clientData.ConnectionContext?.DisposeAsync();
-            clientData.WebSocket?.CloseAsync(WebSocketCloseStatus.Empty, null, CancellationToken.None);
+            clientData.Abort();
         }
 
         return Task.CompletedTask;

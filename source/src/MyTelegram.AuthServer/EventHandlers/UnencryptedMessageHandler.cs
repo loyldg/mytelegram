@@ -15,7 +15,8 @@ public class UnencryptedMessageHandler(
     private const uint ReqDhParamsConstructorId = 0xd712e4be;
     private const uint SetClientDhParamsConstructorId = 0xf5045f1f;
 
-    private static readonly ConcurrentDictionary<string, IResPQ> Step1Results = new();
+    // The request is stored with its result: the response must carry the msg_id of the request it answers.
+    private static readonly ConcurrentDictionary<string, (UnencryptedMessage Request, IResPQ ResPq)> Step1Results = new();
 
     public async Task HandleEventAsync(UnencryptedMessage eventData)
     {
@@ -38,24 +39,14 @@ public class UnencryptedMessageHandler(
 
             if (!handlerHelper.TryGetHandler(eventData.ObjectId, out var handler))
             {
-                logger.LogWarning(
-                    "Cannot find a handler with objectId {ObjectId:x2}, connectionId: {ConnectionId}",
-                    eventData.ObjectId,
-                    eventData.ConnectionId
-                );
+                logger.UnencryptedHandlerNotFound(eventData.ObjectId, eventData.ConnectionId);
 
                 return;
             }
 
             if (logger.IsEnabled(LogLevel.Trace))
             {
-                logger.LogTrace(
-                    "Processing unencrypted message, connectionId: {ConnectionId}, [objectId]: {ObjectId:x2}, handler: {Handler}, reqMsgId: {ReqMsgId}",
-                    eventData.ConnectionId,
-                    eventData.ObjectId,
-                    handler.GetType().Name,
-                    eventData.MessageId
-                );
+                logger.ProcessingUnencryptedMessage(eventData.ConnectionId, eventData.ObjectId, handler.GetType().Name, eventData.MessageId);
             }
 
             var obj = eventData.MessageData.ToTObject<IObject>();
@@ -89,16 +80,8 @@ public class UnencryptedMessageHandler(
             // arrive on the same TCP connection within a short period(50ms), only the last request will be responded to.
             if (r is IResPQ resPq)
             {
-                //Step1Results[eventData.ConnectionId] = resPq;
-                Step1Results.TryRemove(eventData.ConnectionId, out _);
-                Step1Results.TryAdd(eventData.ConnectionId, resPq);
-                _ = Task.Delay(options.CurrentValue.AuthStep1DelayMs).ContinueWith(async _ =>
-                {
-                    if (Step1Results.Remove(eventData.ConnectionId, out var newResPq))
-                    {
-                        await SendUnencryptResultToClientAsync(eventData, newResPq);
-                    }
-                });
+                Step1Results[eventData.ConnectionId] = (eventData, resPq);
+                _ = SendStep1ResultDelayedAsync(eventData.ConnectionId);
 
                 return;
             }
@@ -110,13 +93,7 @@ public class UnencryptedMessageHandler(
         }
         catch (Exception ex)
         {
-            logger.LogError(
-                ex,
-                "Process request failed, connectionId: {ConnectionId}, reqMsgId: {ReqMsgId}, objectId: {ObjectId:x2}",
-                eventData.ConnectionId,
-                eventData.MessageId,
-                eventData.ObjectId
-            );
+            logger.HandshakeRequestFailed(ex, eventData.ConnectionId, eventData.MessageId, eventData.ObjectId);
 
             if (isHandshakeRequest)
             {
@@ -131,10 +108,23 @@ public class UnencryptedMessageHandler(
 
         if (logger.IsEnabled(LogLevel.Trace))
         {
-            logger.LogTrace(
-                "Process unencrypted message completed, reqMsgId: {ReqMsgId}",
-                eventData.MessageId
-            );
+            logger.UnencryptedMessageProcessed(eventData.MessageId);
+        }
+    }
+
+    private async Task SendStep1ResultDelayedAsync(string connectionId)
+    {
+        try
+        {
+            await Task.Delay(options.CurrentValue.AuthStep1DelayMs);
+            if (Step1Results.TryRemove(connectionId, out var latest))
+            {
+                await SendUnencryptResultToClientAsync(latest.Request, latest.ResPq);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.HandshakeRequestFailed(ex, connectionId, 0, ReqPqMultiConstructorId);
         }
     }
 
@@ -147,7 +137,7 @@ public class UnencryptedMessageHandler(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Failed to send transport error, connectionId: {ConnectionId}", eventData.ConnectionId);
+            logger.TransportErrorSendFailed(ex, eventData.ConnectionId);
         }
     }
 

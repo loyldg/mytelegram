@@ -6,12 +6,14 @@ public class WebSocketMiddleware(
     IClientManager clientManager,
     IClientDataSender clientDataSender,
     ILogger<WebSocketMiddleware> logger,
+    IHostApplicationLifetime applicationLifetime,
     IMessageQueueProcessor<ClientDisconnectedEvent> messageQueueProcessor)
     : IMiddleware, ITransientDependency
 {
     private readonly string[] _allowedWsPaths = ["/apiws", "/apiw1", "/apiws_premium", "/apiws_test"];
+    private static readonly TimeSpan FirstPacketTimeout = TimeSpan.FromSeconds(20);
     private readonly string _subProtocol = "binary";
-    private bool _isWebSocketConnected;
+    private volatile bool _isWebSocketConnected;
 
     public async Task InvokeAsync(HttpContext context,
         RequestDelegate next)
@@ -20,7 +22,7 @@ public class WebSocketMiddleware(
         {
             if (_allowedWsPaths.Contains(context.Request.Path.Value ?? string.Empty))
             {
-                var webSocket = await context.WebSockets.AcceptWebSocketAsync(_subProtocol);
+                using var webSocket = await context.WebSockets.AcceptWebSocketAsync(_subProtocol);
                 _isWebSocketConnected = true;
 
                 var proxyProtocolFeature = context.Features.Get<ProxyProtocolFeature>();
@@ -43,11 +45,15 @@ public class WebSocketMiddleware(
                 };
                 clientManager.AddClient(context.Connection.Id, clientData);
 
-                await ProcessWebSocketAsync(webSocket, clientData);
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(
+                    context.RequestAborted,
+                    applicationLifetime.ApplicationStopping);
+                await ProcessWebSocketAsync(webSocket, clientData, cts.Token);
             }
             else
             {
                 logger.RequestPathNotAllowed(context.Request.Path);
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
             }
         }
         else
@@ -56,52 +62,25 @@ public class WebSocketMiddleware(
         }
     }
 
-    private async Task ProcessSendUnencryptedDataAsync(ClientData clientData)
-    {
-        var queue = clientData.UnencryptedMessageResponseQueue;
-        while (await queue.Reader.WaitToReadAsync() && _isWebSocketConnected)
-        {
-            while (queue.Reader.TryRead(out var response))
-            {
-                try
-                {
-                    if (!clientManager.TryGetClientData(clientData.ConnectionId, out var d))
-                    {
-                        logger.CachedClientInfoNotFound(clientData.ConnectionId);
-                        continue;
-                    }
-
-                    var encodedBytes = ArrayPool<byte>.Shared.Rent(clientDataSender.GetEncodedDataMaxLength(response.Data.Length));
-                    try
-                    {
-                        var totalCount = clientDataSender.EncodeData(response, d, encodedBytes);
-                        //await SendAsync(encodedBytes.AsMemory()[..totalCount], connectionContext);
-                        await clientData.WebSocket!.SendAsync(encodedBytes.AsMemory()[..totalCount],
-                            WebSocketMessageType.Binary, true, CancellationToken.None);
-                    }
-                    finally
-                    {
-                        ArrayPool<byte>.Shared.Return(encodedBytes);
-                    }
-                }
-                finally
-                {
-                    response.MemoryOwner?.Dispose();
-                }
-            }
-        }
-    }
-
     private Task ProcessDataAsync(IMtpMessage mtpMessage,
-        ClientData clientData)
+        ClientData clientData,
+        CancellationToken cancellationToken)
     {
-        if (mtpMessage is EncryptedMessage { QuickAckRequested: true } encryptedMessage &&
-            !clientData.TransportState.QuickAck.OnRequested())
+        if (mtpMessage is EncryptedMessage encryptedMessage)
         {
-            // Too many unanswered requests: process the payload but do not acknowledge it.
-            encryptedMessage.QuickAckRequested = false;
-            logger.LogWarning("[ConnectionId: {ConnectionId}] Too many pending quick ack requests, request ignored",
-                clientData.ConnectionId);
+            if (!clientData.TryTrackInboundAuthKeyId(encryptedMessage.AuthKeyId))
+            {
+                encryptedMessage.MemoryOwner?.Dispose();
+                throw new MtpTransportException("Too many distinct auth key IDs on a single connection.");
+            }
+
+            if (encryptedMessage.QuickAckRequested &&
+                !clientData.TransportState.QuickAck.OnRequested())
+            {
+                // Too many unanswered requests: process the payload but do not acknowledge it.
+                encryptedMessage.QuickAckRequested = false;
+                logger.TooManyPendingQuickAcks(clientData.ConnectionId);
+            }
         }
 
         if (clientData.IsFirstPacketParsed)
@@ -111,21 +90,24 @@ public class WebSocketMiddleware(
             mtpMessage.DcId = clientData.DcId;
             mtpMessage.ConnectionType = clientData.ConnectionType;
 
-            return messageDispatcher.DispatchAsync(mtpMessage);
+            return messageDispatcher.DispatchAsync(mtpMessage, cancellationToken);
         }
 
         return Task.CompletedTask;
     }
 
     private async Task ProcessWebSocketAsync(WebSocket webSocket,
-        ClientData clientData)
+        ClientData clientData,
+        CancellationToken cancellationToken)
     {
+        using var localCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var linkedToken = localCts.Token;
+
         var pipe = new Pipe();
-        var writeTask = WritePipeAsync(webSocket, pipe.Writer);
-        var readTask = ReadPipeAsync(pipe.Reader, clientData);
-        var processResponseQueueTask = ProcessResponseQueueAsync(clientData);
-        var processSendUnencryptedDataTask = ProcessSendUnencryptedDataAsync(clientData);
-        var processSendQuickAckTask = ProcessSendQuickAckAsync(clientData);
+        var writeTask = WritePipeAsync(webSocket, pipe.Writer, linkedToken);
+        var readTask = ReadPipeAsync(pipe.Reader, clientData, linkedToken);
+        var processOutboundTask = ProcessOutboundQueueAsync(clientData, linkedToken);
+        _ = AbortIfFirstPacketNotReceivedAsync(webSocket, clientData, linkedToken);
 
         try
         {
@@ -134,92 +116,141 @@ public class WebSocketMiddleware(
         }
         catch (Exception ex)
         {
-            logger.LogDebug(ex, "[ConnectionId: {ConnectionId}] WebSocket receive loop ended with an error",
-                clientData.ConnectionId);
+            logger.WebSocketReceiveLoopFailed(ex, clientData.ConnectionId);
         }
 
         _isWebSocketConnected = false;
         clientManager.RemoveClient(clientData.ConnectionId);
-
-        // Wake up the send loops; without this they would wait for new responses forever.
-        clientData.EncryptedMessageResponseQueue.Writer.TryComplete();
-        clientData.UnencryptedMessageResponseQueue.Writer.TryComplete();
-        clientData.QuickAckQueue.Writer.TryComplete();
+        await localCts.CancelAsync();
+        clientData.OutboundQueue.Writer.TryComplete();
 
         try
         {
-            await Task.WhenAll(processSendUnencryptedDataTask, processResponseQueueTask, processSendQuickAckTask);
+            await processOutboundTask;
+        }
+        catch (OperationCanceledException)
+        {
         }
         catch (Exception ex)
         {
-            logger.LogDebug(ex, "[ConnectionId: {ConnectionId}] WebSocket send loop ended with an error",
-                clientData.ConnectionId);
+            logger.WebSocketSendLoopFailed(ex, clientData.ConnectionId);
+        }
+        finally
+        {
+            clientData.CompleteAndDrainOutboundQueue();
         }
 
         clientData.TransportState.QuickAck.Reset();
-        messageQueueProcessor.Enqueue(new ClientDisconnectedEvent(clientData.ConnectionId, clientData.AuthKeyId, 0),
-            clientData.AuthKeyId);
-    }
-
-    private async Task ProcessResponseQueueAsync(ClientData clientData)
-    {
-        var queue = clientData.EncryptedMessageResponseQueue;
-        while (await queue.Reader.WaitToReadAsync() && _isWebSocketConnected)
+        // Connections that never sent an encrypted message are unknown to the session server and are not reported.
+        foreach (var authKeyId in clientData.GetAuthKeyIdsToNotifyOnClose())
         {
-            while (queue.Reader.TryRead(out var response))
-            {
-                var encodedBytes =
-                    ArrayPool<byte>.Shared.Rent(clientDataSender.GetEncodedDataMaxLength(response.Data.Length));
-                try
-                {
-                    clientManager.UpdateAuthKeyId(clientData, response.AuthKeyId, clientData.ConnectionId);
-                    var totalCount = clientDataSender.EncodeData(response, clientData, encodedBytes);
-                    await clientData.WebSocket!.SendAsync(encodedBytes.AsMemory()[..totalCount],
-                        WebSocketMessageType.Binary, true, default);
-                }
-                finally
-                {
-                    ArrayPool<byte>.Shared.Return(encodedBytes);
-                    response.MemoryOwner?.Dispose();
-                }
-            }
+            messageQueueProcessor.Enqueue(new ClientDisconnectedEvent(clientData.ConnectionId, authKeyId, 0),
+                authKeyId);
         }
     }
 
-    private async Task ProcessSendQuickAckAsync(ClientData clientData)
+    private async Task AbortIfFirstPacketNotReceivedAsync(WebSocket webSocket,
+        ClientData clientData,
+        CancellationToken cancellationToken)
     {
-        var queue = clientData.QuickAckQueue;
-        var encodedBytes = new byte[MtpMessageEncoder.MaxQuickAckLength];
-        while (await queue.Reader.WaitToReadAsync() && _isWebSocketConnected)
+        try
         {
-            while (queue.Reader.TryRead(out var quickAckToken))
+            await Task.Delay(FirstPacketTimeout, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (!clientData.IsFirstPacketParsed)
+        {
+            // Same limit as the TCP transport: idle connections without a transport header are not kept open.
+            logger.WebSocketClosedOnTransportError(clientData.ConnectionId, "The first packet was not received in time.");
+            webSocket.Abort();
+        }
+    }
+
+    private async Task ProcessOutboundQueueAsync(ClientData clientData, CancellationToken cancellationToken)
+    {
+        var queue = clientData.OutboundQueue;
+        var quickAckBuffer = new byte[MtpMessageEncoder.MaxQuickAckLength];
+
+        while (await queue.Reader.WaitToReadAsync(cancellationToken) && _isWebSocketConnected)
+        {
+            while (queue.Reader.TryRead(out var item))
             {
-                //await clientData.SendLock.WaitAsync();
-                //try
-                //{
-                var totalCount = clientDataSender.EncodeQuickAck(quickAckToken, clientData, encodedBytes);
-                if (totalCount > 0)
+                clientData.ReleaseOutboundBytes(item.ByteLength);
+                try
                 {
-                    await clientData.WebSocket!.SendAsync(encodedBytes.AsMemory()[..totalCount],
-                        WebSocketMessageType.Binary, true, default);
+                    switch (item.Kind)
+                    {
+                        case OutboundMessageKind.Encrypted:
+                        {
+                            var response = item.Encrypted!;
+                            var encodedBytes =
+                                ArrayPool<byte>.Shared.Rent(clientDataSender.GetEncodedDataMaxLength(response.Data.Length));
+                            try
+                            {
+                                clientManager.UpdateAuthKeyId(clientData, response.AuthKeyId, clientData.ConnectionId);
+                                var totalCount = clientDataSender.EncodeData(response, clientData, encodedBytes);
+                                await clientData.WebSocket!.SendAsync(encodedBytes.AsMemory()[..totalCount],
+                                    WebSocketMessageType.Binary, true, cancellationToken);
+                            }
+                            finally
+                            {
+                                ArrayPool<byte>.Shared.Return(encodedBytes);
+                            }
+
+                            break;
+                        }
+                        case OutboundMessageKind.Unencrypted:
+                        {
+                            var response = item.Unencrypted!;
+                            var encodedBytes =
+                                ArrayPool<byte>.Shared.Rent(clientDataSender.GetEncodedDataMaxLength(response.Data.Length));
+                            try
+                            {
+                                var totalCount = clientDataSender.EncodeData(response, clientData, encodedBytes);
+                                await clientData.WebSocket!.SendAsync(encodedBytes.AsMemory()[..totalCount],
+                                    WebSocketMessageType.Binary, true, cancellationToken);
+                            }
+                            finally
+                            {
+                                ArrayPool<byte>.Shared.Return(encodedBytes);
+                            }
+
+                            break;
+                        }
+                        case OutboundMessageKind.QuickAck:
+                        {
+                            var totalCount = clientDataSender.EncodeQuickAck(item.QuickAckToken, clientData, quickAckBuffer);
+                            if (totalCount > 0)
+                            {
+                                await clientData.WebSocket!.SendAsync(quickAckBuffer.AsMemory()[..totalCount],
+                                    WebSocketMessageType.Binary, true, cancellationToken);
+                            }
+
+                            break;
+                        }
+                    }
                 }
-                //}
-                //finally
-                //{
-                //    clientData.SendLock.Release();
-                //}
+                finally
+                {
+                    item.DisposeMemoryOwner();
+                }
             }
         }
     }
 
     private async Task ReadPipeAsync(PipeReader reader,
-        ClientData clientData)
+        ClientData clientData,
+        CancellationToken cancellationToken)
     {
         try
         {
-            while (_isWebSocketConnected)
+            while (_isWebSocketConnected && !cancellationToken.IsCancellationRequested)
             {
-                var result = await reader.ReadAsync();
+                var result = await reader.ReadAsync(cancellationToken);
                 var buffer = result.Buffer;
                 if (result.IsCanceled)
                 {
@@ -237,7 +268,7 @@ public class WebSocketMiddleware(
 
                         while (messageParser.TryParse(ref buffer, clientData, out var mtpMessage))
                         {
-                            await ProcessDataAsync(mtpMessage, clientData);
+                            await ProcessDataAsync(mtpMessage, clientData, cancellationToken);
                         }
                     }
                 }
@@ -252,18 +283,18 @@ public class WebSocketMiddleware(
                 }
             }
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
         catch (MtpTransportException ex)
         {
-            logger.LogWarning("[ConnectionId: {ConnectionId}] Closing WebSocket because of an MTProto transport error: {Message}",
-                clientData.ConnectionId,
-                ex.Message);
+            logger.WebSocketClosedOnTransportError(clientData.ConnectionId, ex.Message);
             // Stops WritePipeAsync (ReceiveAsync fails once the socket is aborted).
             clientData.WebSocket?.Abort();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "[ConnectionId: {ConnectionId}] Failed to process WebSocket data, closing connection",
-                clientData.ConnectionId);
+            logger.WebSocketDataProcessingFailed(ex, clientData.ConnectionId);
             clientData.WebSocket?.Abort();
         }
         finally
@@ -273,15 +304,16 @@ public class WebSocketMiddleware(
     }
 
     private async Task WritePipeAsync(WebSocket webSocket,
-        PipeWriter writer)
+        PipeWriter writer,
+        CancellationToken cancellationToken)
     {
         const int minimumBufferSize = 8192 * 2;
         try
         {
-            while (webSocket.State == WebSocketState.Open)
+            while (webSocket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
             {
                 var memory = writer.GetMemory(minimumBufferSize);
-                var receiveResult = await webSocket.ReceiveAsync(memory, CancellationToken.None);
+                var receiveResult = await webSocket.ReceiveAsync(memory, cancellationToken);
                 if (receiveResult.MessageType == WebSocketMessageType.Close)
                 {
                     break;
@@ -290,7 +322,7 @@ public class WebSocketMiddleware(
                 if (receiveResult.MessageType == WebSocketMessageType.Binary)
                 {
                     writer.Advance(receiveResult.Count);
-                    var flushResult = await writer.FlushAsync();
+                    var flushResult = await writer.FlushAsync(cancellationToken);
                     if (flushResult.IsCompleted || flushResult.IsCanceled)
                     {
                         break;
@@ -304,7 +336,7 @@ public class WebSocketMiddleware(
         }
         catch (OperationCanceledException)
         {
-            // The socket was aborted.
+            // The socket was aborted or cancelled.
         }
         finally
         {

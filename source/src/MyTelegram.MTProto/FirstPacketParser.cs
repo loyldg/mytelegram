@@ -61,7 +61,7 @@ public class FirstPacketParser(
             case PaddedIntermediateTag:
                 return CreateUnobfuscated(ProtocolType.PaddedIntermediate, 4);
             case HttpHead or HttpPost or HttpGet or HttpOptions or TlsClientHello:
-                logger.LogWarning("Unsupported protocol on MTProto TCP port, first int: {FirstInt:x8}", firstInt);
+                logger.UnsupportedProtocolOnMtprotoPort(firstInt);
                 return new FirstPacketData { ProtocolType = ProtocolType.Unknown };
         }
 
@@ -122,7 +122,7 @@ public class FirstPacketParser(
 
         if (data.ProtocolType == ProtocolType.Unknown)
         {
-            logger.LogWarning("Unknown obfuscated protocol tag: {ProtocolTag:x8}", protocolTag);
+            logger.UnknownObfuscatedProtocolTag(protocolTag);
             return data;
         }
 
@@ -131,16 +131,14 @@ public class FirstPacketParser(
         data.ReceiveKey = receiveKey;
         data.ReceiveIv = receiveIv;
 
-        logger.LogDebug("[{ProtocolType}](Obfuscated) detected, dc id field: {DcId}",
-            data.ProtocolType,
-            BinaryPrimitives.ReadInt16LittleEndian(decryptedNonce.Slice(60, 2)));
+        logger.ObfuscatedTransportDetected(data.ProtocolType, BinaryPrimitives.ReadInt16LittleEndian(decryptedNonce.Slice(60, 2)));
 
         return data;
     }
 
     private FirstPacketData CreateUnobfuscated(ProtocolType protocolType, int prefixLength)
     {
-        logger.LogDebug("[{ProtocolType}](UnObfuscation) detected", protocolType);
+        logger.UnobfuscatedTransportDetected(protocolType);
 
         return new FirstPacketData
         {

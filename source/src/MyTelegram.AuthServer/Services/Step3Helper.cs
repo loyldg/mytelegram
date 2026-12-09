@@ -1,4 +1,6 @@
-﻿namespace MyTelegram.AuthServer.Services;
+﻿using System.Collections.Concurrent;
+
+namespace MyTelegram.AuthServer.Services;
 
 public class Step3Helper(
     IAesHelper aesHelper,
@@ -9,65 +11,80 @@ public class Step3Helper(
     ICacheManager<AuthCacheItem> cacheManager
 ) : Step1To3Helper, IStep3Helper, ISingletonDependency
 {
+    private readonly ConcurrentDictionary<string, byte> _inFlightKeys = new();
+
     public async Task<Step3Output> SetClientDhParamsAnswerAsync(RequestSetClientDHParams req)
     {
         var cacheKey = GetAuthCacheKey(req.ServerNonce);
-        var cachedAuthKey = await cacheManager.GetAsync(cacheKey);
-        if (cachedAuthKey?.A == null)
+        if (!_inFlightKeys.TryAdd(cacheKey, 0))
         {
             throw new InvalidOperationException(
-                $"Cannot find cached auth key info, nonce: {req.Nonce.ToHexString()}"
+                $"set_client_DH_params is already being processed, server_nonce: {req.ServerNonce.ToHexString()}");
+        }
+
+        try
+        {
+            var cachedAuthKey = await cacheManager.GetAsync(cacheKey);
+            if (cachedAuthKey?.A == null)
+            {
+                throw new InvalidOperationException(
+                    $"Cannot find cached auth key info, nonce: {req.Nonce.ToHexString()}"
+                );
+            }
+
+            if (cachedAuthKey.NewNonce == null)
+            {
+                throw new ArgumentNullException(nameof(cachedAuthKey.NewNonce));
+            }
+
+            CheckRequestData(cachedAuthKey.Nonce, req.Nonce, "Nonce");
+            CheckRequestData(cachedAuthKey.ServerNonce, req.ServerNonce, "ServerNonce");
+
+            var aesKey = new byte[32];
+            Span<byte> aesIv = stackalloc byte[32];
+            mtpHelper.CalcTempAesKeyData(
+               cachedAuthKey.NewNonce,
+               cachedAuthKey.ServerNonce,
+               aesKey,
+               aesIv
+           );
+            var dhInnerData = DeserializeRequest(req, aesKey, aesIv);
+
+            CheckRequestData(cachedAuthKey.Nonce, dhInnerData.Nonce, "Nonce");
+            CheckRequestData(cachedAuthKey.ServerNonce, dhInnerData.ServerNonce, "ServerNonce");
+            var a = cachedAuthKey.A;
+            var gb = dhInnerData.GB.ToBigEndianBigInteger();
+            // https://core.telegram.org/mtproto/auth_key: both sides must check that g_b is greater than 1 and less than
+            // dh_prime - 1 (and recommended: between 2^{2048-64} and dh_prime - 2^{2048-64}).
+            if (!IsGoodGaOrGb(gb, AuthConsts.DhPrime))
+            {
+                throw new ArgumentException("Invalid g_b");
+            }
+
+            // https://core.telegram.org/mtproto/auth_key: after dh_gen_ok the server forgets the temporary data.
+            // Remove before ModPow so concurrent replays cannot pass validation.
+            await cacheManager.RemoveAsync(cacheKey);
+
+            var authKeyBytes = BigInteger
+                .ModPow(gb, a.ToBigEndianBigInteger(), AuthConsts.DhPrime)
+                .ToByteArray(true, true)
+                .ToBytes256();
+
+            var dto = new Step3Output(
+                authKeyIdHelper.GetAuthKeyId(authKeyBytes),
+                authKeyBytes,
+                mtpHelper.ComputeSalt(cachedAuthKey.NewNonce, dhInnerData.ServerNonce),
+                cachedAuthKey.IsPermanent,
+                CreateDhGenOkAnswer(req, cachedAuthKey.NewNonce, authKeyBytes),
+                cachedAuthKey.DcId
             );
-        }
 
-        if (cachedAuthKey.NewNonce == null)
+            return dto;
+        }
+        finally
         {
-            throw new ArgumentNullException(nameof(cachedAuthKey.NewNonce));
+            _inFlightKeys.TryRemove(cacheKey, out _);
         }
-
-        CheckRequestData(cachedAuthKey.Nonce, req.Nonce, "Nonce");
-        CheckRequestData(cachedAuthKey.ServerNonce, req.ServerNonce, "ServerNonce");
-
-        var aesKey = new byte[32];
-        Span<byte> aesIv = stackalloc byte[32];
-        mtpHelper.CalcTempAesKeyData(
-           cachedAuthKey.NewNonce,
-           cachedAuthKey.ServerNonce,
-           aesKey,
-           aesIv
-       );
-        var dhInnerData = DeserializeRequest(req, aesKey, aesIv);
-
-        CheckRequestData(cachedAuthKey.Nonce, dhInnerData.Nonce, "Nonce");
-        CheckRequestData(cachedAuthKey.ServerNonce, dhInnerData.ServerNonce, "ServerNonce");
-        var a = cachedAuthKey.A;
-        var gb = dhInnerData.GB.ToBigEndianBigInteger();
-        // https://core.telegram.org/mtproto/auth_key: both sides must check that g_b is greater than 1 and less than
-        // dh_prime - 1 (and recommended: between 2^{2048-64} and dh_prime - 2^{2048-64}).
-        if (!IsGoodGaOrGb(gb, AuthConsts.DhPrime))
-        {
-            throw new ArgumentException("Invalid g_b");
-        }
-
-        var authKeyBytes = BigInteger
-            .ModPow(gb, a.ToBigEndianBigInteger(), AuthConsts.DhPrime)
-            .ToByteArray(true, true)
-            .ToBytes256();
-
-        // https://core.telegram.org/mtproto/auth_key: after dh_gen_ok the server forgets the temporary data.
-        // This also removes the DH secret a and new_nonce from the cache and prevents replays of this request.
-        await cacheManager.RemoveAsync(cacheKey);
-
-        var dto = new Step3Output(
-            authKeyIdHelper.GetAuthKeyId(authKeyBytes),
-            authKeyBytes,
-            mtpHelper.ComputeSalt(cachedAuthKey.NewNonce, dhInnerData.ServerNonce),
-            cachedAuthKey.IsPermanent,
-            CreateDhGenOkAnswer(req, cachedAuthKey.NewNonce, authKeyBytes),
-            cachedAuthKey.DcId
-        );
-
-        return dto;
     }
 
     private TClientDHInnerData DeserializeRequest(
@@ -104,7 +121,7 @@ public class Step3Helper(
             var data = answer[..^paddingCount];
             var calcHash = tempSpan[^20..];
             SHA1.HashData(data, calcHash);
-            if (!hash.SequenceEqual(calcHash))
+            if (!CryptographicOperations.FixedTimeEquals(hash, calcHash))
             {
                 logger.AnswerSha1HashMismatch();
                 throw new ArgumentException($"Answer sha1 hash mismatch.");

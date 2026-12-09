@@ -2,6 +2,8 @@
 
 public class ClientManager : IClientManager, ISingletonDependency
 {
+    public const int MaxAuthKeyIdsPerConnection = ClientData.MaxInboundAuthKeyIdsPerConnection;
+
     private readonly ConcurrentDictionary<string, ClientData> _clients = [];
     private readonly ConcurrentDictionary<long, string> _authKeyIdToConnectionIds = [];
 
@@ -13,11 +15,30 @@ public class ClientManager : IClientManager, ISingletonDependency
 
     public void UpdateAuthKeyId(ClientData clientData, long authKeyId, string connectionId)
     {
+        // Transport errors sent during the handshake carry auth key id 0
+        if (authKeyId == 0)
+        {
+            return;
+        }
+
         if (clientData.AuthKeyId == 0)
         {
             clientData.AuthKeyId = authKeyId;
-            _authKeyIdToConnectionIds.TryRemove(authKeyId, out _);
-            _authKeyIdToConnectionIds.TryAdd(authKeyId, connectionId);
+        }
+
+        if (clientData.AuthKeyIds.ContainsKey(authKeyId))
+        {
+            return;
+        }
+
+        if (clientData.AuthKeyIds.Count >= MaxAuthKeyIdsPerConnection)
+        {
+            return;
+        }
+
+        if (clientData.AuthKeyIds.TryAdd(authKeyId, 0))
+        {
+            _authKeyIdToConnectionIds[authKeyId] = connectionId;
         }
     }
 
@@ -25,7 +46,21 @@ public class ClientManager : IClientManager, ISingletonDependency
     {
         if (_clients.TryRemove(connectionId, out var clientData))
         {
-            _authKeyIdToConnectionIds.TryRemove(clientData.AuthKeyId, out _);
+            RemoveAuthKeyMappings(clientData, connectionId);
+        }
+    }
+
+    private void RemoveAuthKeyMappings(ClientData clientData, string connectionId)
+    {
+        // Only remove mappings that still point to this connection so a newer connection keeps its mapping.
+        if (clientData.AuthKeyId != 0)
+        {
+            _authKeyIdToConnectionIds.TryRemove(new KeyValuePair<long, string>(clientData.AuthKeyId, connectionId));
+        }
+
+        foreach (var authKeyId in clientData.AuthKeyIds.Keys)
+        {
+            _authKeyIdToConnectionIds.TryRemove(new KeyValuePair<long, string>(authKeyId, connectionId));
         }
     }
 
@@ -59,7 +94,7 @@ public class ClientManager : IClientManager, ISingletonDependency
     {
         if (_clients.TryRemove(connectionId, out clientData))
         {
-            _authKeyIdToConnectionIds.TryRemove(clientData.AuthKeyId, out _);
+            RemoveAuthKeyMappings(clientData, connectionId);
             return true;
         }
 

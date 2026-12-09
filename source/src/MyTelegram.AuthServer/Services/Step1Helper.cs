@@ -30,7 +30,7 @@ public class Step1Helper(
             Nonce = nonce,
             ServerNonce = serverNonce,
             Pq = pq,
-            ServerPublicKeyFingerprints = new TVector<long> { publicKeyFingerprint }
+            ServerPublicKeyFingerprints = [publicKeyFingerprint]
         };
 
         return new Step1Output(p, q, serverNonce, resPq);
