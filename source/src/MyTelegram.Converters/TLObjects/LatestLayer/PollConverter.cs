@@ -1,47 +1,42 @@
-﻿using System.Text;
-
 namespace MyTelegram.Converters.TLObjects.LatestLayer;
 
-internal sealed class PollConverter(IObjectMapper objectMapper) : IPollConverter, ITransientDependency
+internal sealed class PollConverter(IObjectMapper objectMapper, IPollResultsConverter pollResultsConverter)
+    : IPollConverter, ITransientDependency
 {
-
     public int Layer => Layers.LayerLatest;
 
-    public IPoll ToPoll(IPollReadModel readModel)
+    public IPoll ToPoll(IPollReadModel readModel, long selfUserId = 0)
     {
-        return objectMapper.Map<IPollReadModel, TPoll>(readModel);
+        var poll = objectMapper.Map<IPollReadModel, TPoll>(readModel);
+        var isCreator = selfUserId != 0 && readModel.CreatorUserId == selfUserId;
+        poll.Creator = isCreator;
+        if (readModel.ShuffleAnswers && !isCreator && selfUserId != 0 && poll.Answers?.Count > 1)
+        {
+            // The answer order is shuffled per user and stays the same for the same user
+            poll.Answers = [.. poll.Answers.OrderBy(p => GetShuffleKey(readModel.PollId, selfUserId, p))];
+        }
+
+        return poll;
     }
 
-    public IPollResults ToPollResults(IPollReadModel pollReadModel, IList<string>? chosenOptions)
+    public IPollResults ToPollResults(IPollReadModel pollReadModel, IList<string>? chosenOptions, long selfUserId = 0)
     {
-        var pollResults = objectMapper.Map<IPollReadModel, TPollResults>(pollReadModel);
-        chosenOptions ??= [];
+        return pollResultsConverter.ToPollResults(selfUserId, pollReadModel, chosenOptions);
+    }
 
-        if (pollReadModel.AnswerVoters != null)
+    private static ulong GetShuffleKey(long pollId, long userId, IPollAnswer answer)
+    {
+        var option = answer is TPollAnswer pollAnswer ? pollAnswer.Option : string.Empty;
+        var hash = (ulong)pollId ^ ((ulong)userId * 0x9E3779B97F4A7C15);
+        foreach (var c in option)
         {
-            var voters = pollReadModel.AnswerVoters.Select(p => new TPollAnswerVoters
-            {
-                Correct = p.Correct,
-                Voters = p.Voters,
-                Option = Encoding.UTF8.GetBytes(p.Option),
-                Chosen = chosenOptions.Contains(p.Option),
-                RecentVoters = p.RecentVoters?.Count > 0 ? [.. p.RecentVoters.Select(p => p.ToPeer().ToPeer())] : []
-            });
-            pollResults.Results = new TVector<IPollAnswerVoters>(voters);
-        }
-        else
-        {
-            var voters = pollReadModel.Answers?.Select(p => new TPollAnswerVoters
-            {
-                Correct = false,
-                Voters = 0,
-                Option = Encoding.UTF8.GetBytes(p.Option),
-                Chosen = chosenOptions.Contains(p.Option),
-                RecentVoters = []
-            }) ?? [];
-            pollResults.Results = new TVector<IPollAnswerVoters>(voters);
+            hash = (hash ^ c) * 1099511628211;
         }
 
-        return pollResults;
+        hash ^= hash >> 33;
+        hash *= 0xff51afd7ed558ccd;
+        hash ^= hash >> 33;
+
+        return hash;
     }
 }

@@ -15,7 +15,8 @@ public class VoteSaga : MyInMemoryAggregateSaga<VoteSaga, VoteSagaId, VoteSagaLo
         ISagaContext sagaContext,
         CancellationToken cancellationToken)
     {
-        foreach (var option in domainEvent.AggregateEvent.Options)
+        var addedOptions = domainEvent.AggregateEvent.AddedOptions ?? domainEvent.AggregateEvent.Options;
+        foreach (var option in addedOptions)
         {
             var correct = domainEvent.AggregateEvent.CorrectAnswers?.Contains(option);
             var command = new CreatePollVoterCommand(PollVoterId.Create(domainEvent.AggregateEvent.PollId, option, domainEvent.AggregateEvent.VoteUserPeerId),
@@ -34,6 +35,18 @@ public class VoteSaga : MyInMemoryAggregateSaga<VoteSaga, VoteSagaId, VoteSagaLo
                     domainEvent.AggregateEvent.VoteUserPeerId));
                 Publish(command);
             }
+        }
+
+        var aggregateEvent = domainEvent.AggregateEvent;
+        if (aggregateEvent is { PublicVoters: true, CreatorMessageId: > 0, AddedOptions.Count: > 0 } &&
+            aggregateEvent.CreatorUid != aggregateEvent.VoteUserPeerId)
+        {
+            //// The dialog of the poll creator, it is the voter for private chats
+            //var dialogPeer = aggregateEvent.ToPeer.PeerType == PeerType.User
+            //    ? aggregateEvent.VoteUserPeerId.ToUserPeer()
+            //    : aggregateEvent.ToPeer;
+            //Publish(new AddUnreadPollVoteCommand(DialogId.Create(aggregateEvent.CreatorUid, dialogPeer),
+            //    aggregateEvent.CreatorMessageId));
         }
 
         Emit(new VoteSagaCompletedSagaEvent(domainEvent.AggregateEvent.RequestInfo,

@@ -1,6 +1,26 @@
 ﻿namespace MyTelegram.Domain.Aggregates.Poll;
 
-public record PollSnapshot(long PollId, List<string> Options, List<IPollAnswer> Answers2, bool Closed, bool Quiz, bool MultipleChoice, HashSet<long> VotedPeerIds, Peer ToPeer) : ISnapshot;
+public record PollSnapshot(
+    long PollId,
+    List<string> Options,
+    List<IPollAnswer> Answers2,
+    bool Closed,
+    bool Quiz,
+    bool MultipleChoice,
+    HashSet<long> VotedPeerIds,
+    Peer ToPeer,
+    long CreatorUid = 0,
+    bool PublicVoters = false,
+    int? CloseDate = null,
+    List<string>? CorrectAnswers = null,
+    List<PollAnswer>? Answers = null,
+    bool OpenAnswers = false,
+    bool RevotingDisabled = false,
+    bool HideResultsUntilClose = false,
+    List<PollAnswerVoter>? AnswerVoters = null,
+    Dictionary<long, List<string>>? VoterOptions = null,
+    List<long>? RecentVoters = null,
+    int NextOptionIndex = 0) : ISnapshot;
 
 [EnableAutoGeneration]
 public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSnapshot>
@@ -21,77 +41,110 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
     public void DeletePollAnswer(RequestInfo requestInfo, Peer peer, string option, int messageId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        var answers = _state.Answers2;
-        IPollAnswer? pollAnswer = null;
-        foreach (var item in answers)
+        if (_state.IsClosed(DateTime.UtcNow.ToTimestamp()))
         {
-            if (item is TPollAnswer pollAnswer1)
+            RpcErrors.RpcErrors400.MessagePollClosed.ThrowRpcError();
+        }
+
+        var addedPollAnswer = _state.Answers2
+            .OfType<TPollAnswer>()
+            .FirstOrDefault(p => string.Equals(p.Option, option, StringComparison.Ordinal) && p.AddedBy != null);
+        if (addedPollAnswer == null)
+        {
+            RpcErrors.RpcErrors400.PollOptionInvalid.ThrowRpcError();
+            return;
+        }
+
+        var isCreator = requestInfo.UserId == _state.CreatorUid;
+        if (!isCreator)
+        {
+            if (addedPollAnswer.AddedBy is not TPeerUser addedBy || addedBy.UserId != requestInfo.UserId)
             {
-                if (pollAnswer1.Option.Equals(option, StringComparison.OrdinalIgnoreCase))
-                {
-                    if (pollAnswer1.AddedBy != null)
-                    {
-                        pollAnswer = pollAnswer1;
-                        break;
-                    }
-                }
+                RpcErrors.RpcErrors403.MessageAuthorRequired.ThrowRpcError();
+            }
+
+            if ((addedPollAnswer.Date ?? 0) + MyTelegramConsts.PollAnswerDeletePeriod < DateTime.UtcNow.ToTimestamp())
+            {
+                RpcErrors.RpcErrors400.MessageEditTimeExpired.ThrowRpcError();
             }
         }
 
-        if (pollAnswer == null)
-        {
-            RpcErrors.RpcErrors400.PollOptionInvalid.ThrowRpcError();
-        }
+        IPollAnswer? pollAnswer = addedPollAnswer;
+        var answers = _state.Answers2.Where(p => !ReferenceEquals(p, addedPollAnswer)).ToList();
+        var deletedVoterPeerIds = _state.VoterOptions.Where(p => p.Value.Contains(option)).Select(p => p.Key).ToList();
+        var totalVoters = _state.VoterOptions.Count(p => p.Value.Any(x => x != option));
 
-        if (pollAnswer != null)
-        {
-            answers.Remove(pollAnswer);
-        }
-
-        Emit(new PollAnswerDeletedEvent(requestInfo, peer, _state.PollId, answers, pollAnswer, messageId, option));
+        Emit(new PollAnswerDeletedEvent(requestInfo, peer, _state.PollId, answers, pollAnswer, messageId, option,
+            deletedVoterPeerIds, totalVoters));
     }
 
     public void AddPollAnswer(RequestInfo requestInfo, Peer peer, IPollAnswer pollAnswer, int messageId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-
-        var answers = _state.Answers2;
-        if (pollAnswer is TPollAnswer pollAnswer1)
-        {
-            pollAnswer1.Option = $"{answers.Count}";
-        }
-        answers.Add(pollAnswer);
-
-        Emit(new PollAnswerAddedEvent(requestInfo, peer, _state.PollId, answers, pollAnswer, messageId));
-    }
-
-    public void Vote(RequestInfo requestInfo, long voteUserPeerId, IReadOnlyCollection<string> options)
-    {
-        var maxRecentVoters = 3;
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        if (_state.Closed)
+        if (_state.IsClosed(DateTime.UtcNow.ToTimestamp()))
         {
             RpcErrors.RpcErrors400.MessagePollClosed.ThrowRpcError();
         }
 
-        if (!_state.MultipleChoice)
+        if (!_state.OpenAnswers)
         {
-            if (options.Count > 1)
-            {
-                RpcErrors.RpcErrors400.OptionInvalid.ThrowRpcError();
-            }
+            RpcErrors.RpcErrors400.PollAnswerInvalid.ThrowRpcError();
         }
 
-        if (_state.VotedPeerIds.Contains(voteUserPeerId))
+        if (pollAnswer is not TPollAnswer newPollAnswer || string.IsNullOrWhiteSpace(newPollAnswer.Text?.Text))
         {
-            if (_state.RevotingDisabled)
-            {
-                RpcErrors.RpcErrors400.RevoteNotAllowed.ThrowRpcError();
-            }
+            RpcErrors.RpcErrors400.PollAnswerInvalid.ThrowRpcError();
+            return;
         }
 
+        if (_state.Answers2.Count >= MyTelegramConsts.MaxVoteOptions)
+        {
+            RpcErrors.RpcErrors400.OptionsTooMuch.ThrowRpcError();
+        }
 
-        foreach (var option in options)
+        var text = newPollAnswer.Text.Text.Trim();
+        if (_state.Answers2.OfType<TPollAnswer>()
+            .Any(p => string.Equals(p.Text?.Text?.Trim(), text, StringComparison.OrdinalIgnoreCase)))
+        {
+            RpcErrors.RpcErrors400.PollOptionDuplicate.ThrowRpcError();
+        }
+
+        var addedPollAnswer = new TPollAnswer
+        {
+            Text = newPollAnswer.Text,
+            Option = $"{_state.NextOptionIndex}",
+            Media = newPollAnswer.Media,
+            AddedBy = newPollAnswer.AddedBy ?? new TPeerUser { UserId = requestInfo.UserId },
+            Date = newPollAnswer.Date ?? DateTime.UtcNow.ToTimestamp()
+        };
+        List<IPollAnswer> answers = [.. _state.Answers2, addedPollAnswer];
+        pollAnswer = addedPollAnswer;
+
+        Emit(new PollAnswerAddedEvent(requestInfo, peer, _state.PollId, answers, pollAnswer, messageId));
+    }
+
+    public void Vote(RequestInfo requestInfo, long voteUserPeerId, IReadOnlyCollection<string> options, int creatorMessageId = 0)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        if (_state.IsClosed(DateTime.UtcNow.ToTimestamp()))
+        {
+            RpcErrors.RpcErrors400.MessagePollClosed.ThrowRpcError();
+        }
+
+        // A quiz answer can not be changed or retracted
+        var previousOptions = _state.GetVoteOptionsByUserId(voteUserPeerId);
+        if (previousOptions.Count > 0 && (_state.Quiz || _state.RevotingDisabled))
+        {
+            RpcErrors.RpcErrors400.RevoteNotAllowed.ThrowRpcError();
+        }
+
+        var newOptions = options.Distinct(StringComparer.Ordinal).ToList();
+        if (!_state.MultipleChoice && newOptions.Count > 1)
+        {
+            RpcErrors.RpcErrors400.OptionInvalid.ThrowRpcError();
+        }
+
+        foreach (var option in newOptions)
         {
             if (!_state.Options.Contains(option))
             {
@@ -99,51 +152,46 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
             }
         }
 
-        var answerVoters = _state.AnswerVoters;
-        if (answerVoters.Count == 0)
+        var retractVoteOptions = previousOptions.Except(newOptions).ToList();
+        var addedOptions = newOptions.Except(previousOptions).ToList();
+
+        var answerVoters = PollAnswerVoterHelper.Clone(_state.AnswerVoters);
+        foreach (var answerVoter in answerVoters)
         {
-            foreach (var pollAnswer in _state.Answers2)
+            if (retractVoteOptions.Contains(answerVoter.Option))
             {
-                if (pollAnswer is TPollAnswer pollAnswer1)
-                {
-                    answerVoters.Add(new PollAnswerVoter(false, pollAnswer1.Option, 0, []));
-                }
+                answerVoter.Voters = Math.Max(0, answerVoter.Voters - 1);
+                answerVoter.RecentVoters.Remove(voteUserPeerId);
+            }
+            else if (addedOptions.Contains(answerVoter.Option))
+            {
+                answerVoter.Voters++;
+                var optionRecentVoters = PollAnswerVoterHelper.AddRecentVoter(answerVoter.RecentVoters, voteUserPeerId);
+                answerVoter.RecentVoters.Clear();
+                answerVoter.RecentVoters.AddRange(optionRecentVoters);
             }
         }
 
-        List<string>? retractVoteOptions = null;
-        if (options.Count == 0)
+        var totalVoters = _state.TotalVoters;
+        var recentVoters = _state.RecentVoters.ToList();
+        options = newOptions;
+        if (newOptions.Count == 0)
         {
-            retractVoteOptions = _state.GetVoteOptionsByUserId(voteUserPeerId);
-            foreach (var pollAnswerVoter in answerVoters)
+            if (previousOptions.Count > 0)
             {
-                if (retractVoteOptions.Contains(pollAnswerVoter.Option))
-                {
-                    pollAnswerVoter.Voters--;
-                    pollAnswerVoter.RecentVoters.Remove(voteUserPeerId);
-                }
+                totalVoters--;
             }
+
+            recentVoters.Remove(voteUserPeerId);
         }
         else
         {
-            foreach (var answerVoter in answerVoters)
+            if (previousOptions.Count == 0)
             {
-                if (options.Contains(answerVoter.Option))
-                {
-                    if (answerVoter.RecentVoters.Contains(voteUserPeerId))
-                    {
-                        answerVoter.RecentVoters.Remove(voteUserPeerId);
-                    }
-
-                    answerVoter.RecentVoters.Add(voteUserPeerId);
-                    answerVoter.Voters++;
-
-                    if (answerVoter.RecentVoters.Count > maxRecentVoters)
-                    {
-                        answerVoter.RecentVoters.RemoveAt(0);
-                    }
-                }
+                totalVoters++;
             }
+
+            recentVoters = PollAnswerVoterHelper.AddRecentVoter(recentVoters, voteUserPeerId);
         }
 
         Emit(new VoteSucceededEvent(
@@ -155,14 +203,28 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
             _state.CorrectAnswers,
             answerVoters,
             _state.ToPeer,
-            retractVoteOptions
+            retractVoteOptions,
+            totalVoters,
+            recentVoters,
+            addedOptions,
+            _state.PublicVoters,
+            _state.CreatorUid,
+            creatorMessageId
         ));
     }
 
-    public void ClosePoll(int closeDate)
+    /// <summary>
+    /// Closes the poll (messages.editMessage with poll.closed set), the closed poll is the result of the request.
+    /// </summary>
+    public void ClosePoll(RequestInfo requestInfo, int closeDate, int messageId = 0)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        Emit(new PollClosedEvent(_state.ToPeer, _state.PollId, closeDate));
+        if (_state.Closed)
+        {
+            RpcErrors.RpcErrors400.MessageNotModified.ThrowRpcError();
+        }
+
+        Emit(new PollClosedEvent(requestInfo, _state.ToPeer, _state.PollId, closeDate, messageId));
     }
 
     public void CreatePoll(Peer toPeer,
@@ -223,7 +285,9 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
         bool hideResultsUntilClose,
         IMessageMedia? attachedMedia,
         IMessageMedia? solutionMedia,
-        List<IPollAnswer> answers2)
+        List<IPollAnswer> answers2,
+        bool subscribersOnly = false,
+        List<string>? countriesIso2 = null)
     {
         Specs.AggregateIsNew.ThrowDomainErrorIfNotSatisfied(this);
         if (answers.Count > MyTelegramConsts.MaxVoteOptions || answers2.Count > MyTelegramConsts.MaxVoteOptions)
@@ -231,7 +295,35 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
             RpcErrors.RpcErrors400.OptionsTooMuch.ThrowRpcError();
         }
 
-        List<string> options = answers2.Select((_, index) => $"{index}").ToList();
+        if (answers2.Count == 0)
+        {
+            RpcErrors.RpcErrors400.PollAnswersInvalid.ThrowRpcError();
+        }
+
+        List<string> options = answers2.OfType<TPollAnswer>().Select(p => p.Option).ToList();
+        if (options.Count != answers2.Count || options.Distinct(StringComparer.Ordinal).Count() != options.Count)
+        {
+            RpcErrors.RpcErrors400.PollAnswersInvalid.ThrowRpcError();
+        }
+
+        if (quiz)
+        {
+            if (correctAnswers == null || correctAnswers.Count == 0)
+            {
+                RpcErrors.RpcErrors400.QuizCorrectAnswersEmpty.ThrowRpcError();
+            }
+
+            if (!multipleChoice && correctAnswers!.Count > 1)
+            {
+                RpcErrors.RpcErrors400.QuizCorrectAnswersTooMuch.ThrowRpcError();
+            }
+
+            if (correctAnswers!.Any(p => !options.Contains(p)))
+            {
+                RpcErrors.RpcErrors400.QuizCorrectAnswerInvalid.ThrowRpcError();
+            }
+        }
+
         var date = DateTime.UtcNow.ToTimestamp();
 
         Emit(new PollCreatedV2Event(toPeer,
@@ -256,7 +348,9 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
             solutionMedia,
             answers2,
             options,
-            date
+            date,
+            subscribersOnly,
+            countriesIso2
             ));
     }
 
@@ -279,8 +373,7 @@ public class PollAggregate : SnapshotAggregateRoot<PollAggregate, PollId, PollSn
 
     protected override Task<PollSnapshot> CreateSnapshotAsync(CancellationToken cancellationToken)
     {
-        return Task.FromResult(new PollSnapshot(_state.PollId, _state.Options, _state.Answers2, _state.Closed,
-            _state.Quiz, _state.MultipleChoice, _state.VotedPeerIds, _state.ToPeer));
+        return Task.FromResult(_state.CreateSnapshot());
     }
 
     protected override Task LoadSnapshotAsync(PollSnapshot snapshot, ISnapshotMetadata metadata, CancellationToken cancellationToken)

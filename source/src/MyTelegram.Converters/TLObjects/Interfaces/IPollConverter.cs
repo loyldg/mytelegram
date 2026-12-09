@@ -2,6 +2,6 @@
 
 public interface IPollConverter : ILayeredConverter
 {
-    IPoll ToPoll(IPollReadModel readModel);
-    IPollResults ToPollResults(IPollReadModel pollReadModel, IList<string>? chosenOptions);
+    IPoll ToPoll(IPollReadModel readModel, long selfUserId = 0);
+    IPollResults ToPollResults(IPollReadModel pollReadModel, IList<string>? chosenOptions, long selfUserId = 0);
 }
