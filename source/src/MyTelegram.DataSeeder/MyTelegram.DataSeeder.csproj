@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.Console" />
     <PackageReference Include="Serilog.Sinks.Async" />
@@ -37,7 +38,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyTelegram.Domain\MyTelegram.Domain.csproj" />
-    <ProjectReference Include="..\MyTelegram.QueryHandlers.MongoDB\MyTelegram.QueryHandlers.MongoDB.csproj" />
+    <ProjectReference Include="..\MyTelegram.IdGenerator\MyTelegram.IdGenerator.csproj" />
+    <ProjectReference Include="..\MyTelegram.QueryHandlers\MyTelegram.QueryHandlers.csproj" />
+    <ProjectReference Include="..\MyTelegram.ReadModel.MongoDB\MyTelegram.ReadModel.MongoDB.csproj" />
     <ProjectReference Include="..\MyTelegram.Services\MyTelegram.Services.csproj" />
   </ItemGroup>
 

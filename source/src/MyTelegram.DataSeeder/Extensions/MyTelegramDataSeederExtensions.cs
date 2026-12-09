@@ -1,7 +1,8 @@
 ﻿using MyTelegram.EventFlow.MongoDB.Extensions;
-using MyTelegram.QueryHandlers.MongoDB.ChatAdmin;
-using MyTelegram.QueryHandlers.MongoDB.User;
-using MyTelegram.QueryHandlers.MongoDB.UserName;
+using MyTelegram.IdGenerator;
+using MyTelegram.QueryHandlers.ChatAdmin;
+using MyTelegram.QueryHandlers.User;
+using MyTelegram.QueryHandlers.UserName;
 
 namespace MyTelegram.DataSeeder.Extensions;
 
@@ -36,5 +37,6 @@ public static class MyTelegramDataSeederExtensions
         services.RegisterServices();
         services.AddReadModelMongoDbContext();
         services.AddEventStoreMongoDbContext();
+        services.AddMyTelegramIdGenerator<MongoDbIdRangeStore>();
     }
 }

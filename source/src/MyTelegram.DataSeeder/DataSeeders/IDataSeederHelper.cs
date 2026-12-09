@@ -2,6 +2,8 @@
 
 public interface IDataSeederHelper
 {
+    string GetSeedDataRootPath();
+    string GetSeedDataPath(params string[] paths);
     Task<DataSeederConfig> LoadDataSeederConfigAsync();
     Task SaveDataSeederConfigAsync();
     Task<string?> GetJsonTextAsync(string jsonFileName);

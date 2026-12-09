@@ -2,7 +2,7 @@
 
 public class MyTelegramDataSeederOptions
 {
+    public string? SeedDataDirectory { get; set; }
     public bool UploadNewDocumentFiles { get; set; }
-    public MyTelegramBotOptions MyTelegramBotOptions { get; set; } = null!;
     public bool CreateTestUsers { get; set; }
 }

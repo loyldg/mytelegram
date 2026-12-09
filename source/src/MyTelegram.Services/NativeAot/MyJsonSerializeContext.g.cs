@@ -4,9 +4,8 @@ using System.Text.Json.Serialization;
 
 namespace MyTelegram.Services.NativeAot;
 
-#if !DEBUG
 
-// Count:71
+// Count:67
 // MyTelegram.Core
 [JsonSerializable(typeof(MyTelegram.Core.AcksDataReceivedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.AppCodeCreatedIntegrationEvent))]
@@ -44,14 +43,12 @@ namespace MyTelegram.Services.NativeAot;
 [JsonSerializable(typeof(MyTelegram.Core.MessengerQueryDataReceivedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.MtpMessage))]
 [JsonSerializable(typeof(MyTelegram.Core.NewDeviceCreatedEvent))]
-[JsonSerializable(typeof(MyTelegram.Core.NewPtsMessageHasSentEvent))]
-[JsonSerializable(typeof(MyTelegram.Core.NewQtsMessageHasSentEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.PhoneCallDataReceivedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.PingTimeoutEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.PushDataReceivedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.PushMessageToPeerEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.PushNotificationCreatedEvent))]
-[JsonSerializable(typeof(MyTelegram.Core.RpcMessageHasSentEvent))]
+[JsonSerializable(typeof(MyTelegram.Core.QuickAckEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.SessionPasswordStateChangedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.SessionRevokedEvent))]
 [JsonSerializable(typeof(MyTelegram.Core.SetSessionPasswordStateEvent))]
@@ -75,13 +72,11 @@ namespace MyTelegram.Services.NativeAot;
 [JsonSerializable(typeof(MyTelegram.PhotoSize))]
 [JsonSerializable(typeof(MyTelegram.VideoSize))]
 [JsonSerializable(typeof(MyTelegram.VideoSizeEmojiMarkup))]
-[JsonSerializable(typeof(MyTelegram.WallPaperSettings))]
 
 // EventFlow
 [JsonSerializable(typeof(MyTelegram.Peer))]
 [JsonSerializable(typeof(MyTelegram.RequestInfo))]
 [JsonSerializable(typeof(MyTelegram.Core.UserCacheItem))]
-[JsonSerializable(typeof(MyTelegram.Services.Services.AckCacheItem))]
 [JsonSerializable(typeof(MyTelegram.Services.Services.PtsCacheItem))]
 
 [JsonSerializable(typeof(global::EventFlow.Aggregates.Metadata))]
@@ -90,7 +85,6 @@ namespace MyTelegram.Services.NativeAot;
 [JsonSerializable(typeof(System.Collections.Generic.List<PhotoSize>))]
 [JsonSerializable(typeof(System.Collections.Generic.List<VideoSize>))]
 [JsonSerializable(typeof(System.Collections.Generic.List<FutureAuthTokenCacheItem>))]
-#endif
 [JsonSerializable(typeof(System.Collections.Generic.List<FutureSaltCacheItem>))]
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

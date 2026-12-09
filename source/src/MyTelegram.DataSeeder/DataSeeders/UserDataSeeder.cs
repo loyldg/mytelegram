@@ -1,4 +1,7 @@
-﻿namespace MyTelegram.DataSeeder.DataSeeders;
+﻿using System.Buffers.Binary;
+using System.Security.Cryptography;
+
+namespace MyTelegram.DataSeeder.DataSeeders;
 
 public class UserDataSeeder(
     ICommandBus commandBus,
@@ -7,7 +10,7 @@ public class UserDataSeeder(
     IOptionsMonitor<MyTelegramDataSeederOptions> options,
     IDataSeederHelper dataSeederHelper,
     ISnapshotStore snapshotStore)
-    : IUserDataSeeder, ITransientDependency
+    : IUserDataSeeder, IDataSeeder, ITransientDependency
 {
     public async Task SeedAsync()
     {
@@ -34,25 +37,28 @@ public class UserDataSeeder(
                     $"1{i}",
                     $"{i}",
                     $"{i}",
-                    $"user{i}",
-                    false);
+                    $"user{i}");
             }
         }
+
+        config.IsUserCreated = true;
+        await dataSeederHelper.SaveDataSeederConfigAsync();
     }
 
     public async Task<bool> CreateUserIfNeededAsync(long userId,
         string phoneNumber,
         string firstName,
         string? lastName,
-        string? userName,
-        bool bot)
+        string? userName)
     {
         var aggregateId = UserId.Create(userId);
         var u = new UserAggregate(aggregateId);
-        await u.LoadAsync(eventStore, snapshotStore, CancellationToken.None);
+        await u.LoadAsync(eventStore, snapshotStore, default);
         if (u.IsNew)
         {
-            var accessHash = Random.Shared.NextInt64();
+            Span<byte> accessHashBytes = stackalloc byte[8];
+            RandomNumberGenerator.Fill(accessHashBytes);
+            var accessHash = BinaryPrimitives.ReadInt64LittleEndian(accessHashBytes);
             var createUserCommand =
                 new CreateUserCommand(aggregateId,
                     RequestInfo.Empty with { Date = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() },
@@ -61,8 +67,7 @@ public class UserDataSeeder(
                     phoneNumber,
                     firstName,
                     lastName,
-                    userName,
-                    bot
+                    userName
                 );
             await commandBus.PublishAsync(createUserCommand);
 
@@ -87,8 +92,7 @@ public class UserDataSeeder(
             MyTelegramConsts.DefaultSupportUserId.ToString(),
             "MyTelegram Support",
             null,
-            null,
-            false);
+            null);
 
         if (created)
         {
@@ -105,7 +109,7 @@ public class UserDataSeeder(
     {
         var userId = MyTelegramConsts.AnonymousUserId;
         var firstName = "Anonymous User";
-        await CreateUserIfNeededAsync(userId, string.Empty, firstName, null, null, false);
+        await CreateUserIfNeededAsync(userId, string.Empty, firstName, null, null);
     }
 
     private async Task CreateOfficialUserAsync()
@@ -115,8 +119,7 @@ public class UserDataSeeder(
             "42777",
             "MyTelegram",
             null,
-            null,
-            false);
+            null);
 
         if (created)
         {

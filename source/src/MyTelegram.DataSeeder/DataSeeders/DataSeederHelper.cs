@@ -2,16 +2,47 @@
 
 namespace MyTelegram.DataSeeder.DataSeeders;
 
-public class DataSeederHelper(ILogger<DataSeederHelper> logger) : IDataSeederHelper, ISingletonDependency
+public class DataSeederHelper(
+    ILogger<DataSeederHelper> logger,
+    IOptionsMonitor<MyTelegramDataSeederOptions> options) : IDataSeederHelper, ISingletonDependency
 {
     private DataSeederConfig? _config;
+
+    public string GetSeedDataRootPath()
+    {
+        return Path.Combine(GetBaseDirectory(), DataSeederConsts.RootFolder);
+    }
+
+    public string GetSeedDataPath(params string[] paths)
+    {
+        var rootPath = GetSeedDataRootPath();
+        if (paths.Length == 0)
+        {
+            return rootPath;
+        }
+
+        var combined = Path.Combine(paths);
+        return Path.IsPathRooted(combined) ? combined : Path.Combine(rootPath, combined);
+    }
+
+    private string GetBaseDirectory()
+    {
+        var configuredDir = options.CurrentValue.SeedDataDirectory;
+        if (string.IsNullOrWhiteSpace(configuredDir))
+        {
+            return AppContext.BaseDirectory;
+        }
+
+        return Path.IsPathRooted(configuredDir)
+            ? configuredDir
+            : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configuredDir));
+    }
 
     public async Task SaveDataSeederConfigAsync()
     {
         var config = await LoadDataSeederConfigAsync();
         var json = JsonSerializer.Serialize(config);
-        var fullName = Path.Combine(AppContext.BaseDirectory, DataSeederConsts.RootFolder,
-            DataSeederConsts.DataSeederFileName);
+        var fullName = GetSeedDataPath(DataSeederConsts.DataSeederFileName);
         var dir = Path.GetDirectoryName(fullName);
         if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
         {
@@ -23,8 +54,8 @@ public class DataSeederHelper(ILogger<DataSeederHelper> logger) : IDataSeederHel
 
     public Task ResetDataSeederConfigAsync()
     {
-        var fullName = Path.Combine(AppContext.BaseDirectory, DataSeederConsts.RootFolder,
-            DataSeederConsts.DataSeederFileName);
+        _config = null;
+        var fullName = GetSeedDataPath(DataSeederConsts.DataSeederFileName);
         if (File.Exists(fullName))
         {
             File.Delete(fullName);
@@ -35,11 +66,7 @@ public class DataSeederHelper(ILogger<DataSeederHelper> logger) : IDataSeederHel
 
     public async Task<string?> GetJsonTextAsync(string jsonFileName)
     {
-        var fullName = jsonFileName;
-        if (!Path.IsPathRooted(jsonFileName))
-        {
-            fullName = Path.Combine(AppContext.BaseDirectory, DataSeederConsts.RootFolder, jsonFileName);
-        }
+        var fullName = GetSeedDataPath(jsonFileName);
 
         if (!File.Exists(fullName))
         {
