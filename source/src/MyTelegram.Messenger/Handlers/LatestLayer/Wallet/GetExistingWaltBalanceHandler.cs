@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class GetExistingWaltBalanceHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetExistingWaltBalance, MyTelegram.Schema.Wallet.IExistingBalance>
+public sealed class GetExistingWaltBalanceHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetExistingWaltBalance, MyTelegram.Schema.Wallet.IExistingBalance>
 {
     protected override Task<MyTelegram.Schema.Wallet.IExistingBalance> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestGetExistingWaltBalance obj)
     {

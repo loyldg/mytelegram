@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class TonConnectSubmitResponseHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectSubmitResponse, IBool>
+public sealed class TonConnectSubmitResponseHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectSubmitResponse, IBool>
 {
     protected override Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestTonConnectSubmitResponse obj)
     {

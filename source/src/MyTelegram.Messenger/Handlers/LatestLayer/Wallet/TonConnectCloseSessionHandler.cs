@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class TonConnectCloseSessionHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectCloseSession, IBool>
+public sealed class TonConnectCloseSessionHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectCloseSession, IBool>
 {
     protected override Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestTonConnectCloseSession obj)
     {

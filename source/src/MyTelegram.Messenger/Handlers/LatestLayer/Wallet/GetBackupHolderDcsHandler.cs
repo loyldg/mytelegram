@@ -9,7 +9,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class GetBackupHolderDcsHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetBackupHolderDcs, TVector<MyTelegram.Schema.Wallet.IHolderDc>>
+public sealed class GetBackupHolderDcsHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetBackupHolderDcs, TVector<MyTelegram.Schema.Wallet.IHolderDc>>
 {
     protected override Task<TVector<IHolderDc>> HandleCoreAsync(IRequestInput request, RequestGetBackupHolderDcs obj)
     {

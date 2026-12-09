@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class SendTransferHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestSendTransfer, MyTelegram.Schema.IUpdates>
+public sealed class SendTransferHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestSendTransfer, MyTelegram.Schema.IUpdates>
 {
     protected override Task<MyTelegram.Schema.IUpdates> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestSendTransfer obj)
     {

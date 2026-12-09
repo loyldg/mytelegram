@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class GetGaslessInfoHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetGaslessInfo, MyTelegram.Schema.IUpdates>
+public sealed class GetGaslessInfoHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetGaslessInfo, MyTelegram.Schema.IUpdates>
 {
     protected override Task<MyTelegram.Schema.IUpdates> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestGetGaslessInfo obj)
     {

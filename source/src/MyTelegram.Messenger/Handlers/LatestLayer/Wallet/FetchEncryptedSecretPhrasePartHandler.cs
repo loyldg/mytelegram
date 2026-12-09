@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class FetchEncryptedSecretPhrasePartHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestFetchEncryptedSecretPhrasePart, MyTelegram.Schema.Wallet.IEncryptedSecretPhrasePart>
+public sealed class FetchEncryptedSecretPhrasePartHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestFetchEncryptedSecretPhrasePart, MyTelegram.Schema.Wallet.IEncryptedSecretPhrasePart>
 {
     protected override Task<MyTelegram.Schema.Wallet.IEncryptedSecretPhrasePart> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestFetchEncryptedSecretPhrasePart obj)
     {

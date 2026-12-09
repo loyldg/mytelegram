@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class TonConnectGetPendingHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectGetPending, MyTelegram.Schema.Wallet.ITonConnectPending>
+public sealed class TonConnectGetPendingHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectGetPending, MyTelegram.Schema.Wallet.ITonConnectPending>
 {
     protected override Task<MyTelegram.Schema.Wallet.ITonConnectPending> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestTonConnectGetPending obj)
     {

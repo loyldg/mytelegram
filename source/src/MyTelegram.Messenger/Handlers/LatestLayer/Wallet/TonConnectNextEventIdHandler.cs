@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class TonConnectNextEventIdHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectNextEventId, MyTelegram.Schema.ITonConnectNextEventId>
+public sealed class TonConnectNextEventIdHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestTonConnectNextEventId, MyTelegram.Schema.ITonConnectNextEventId>
 {
     protected override Task<MyTelegram.Schema.ITonConnectNextEventId> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestTonConnectNextEventId obj)
     {

@@ -7,7 +7,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Wallet;
 /// <remarks>
 /// Access: [User ] [Bot ] [Anonymous ]
 /// </remarks>
-internal sealed class GetTransactionsByIDsHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetTransactionsByIDs, MyTelegram.Schema.Wallet.ITransactions>
+public sealed class GetTransactionsByIDsHandler : RpcResultObjectHandler<MyTelegram.Schema.Wallet.RequestGetTransactionsByIDs, MyTelegram.Schema.Wallet.ITransactions>
 {
     protected override Task<MyTelegram.Schema.Wallet.ITransactions> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Wallet.RequestGetTransactionsByIDs obj)
     {
