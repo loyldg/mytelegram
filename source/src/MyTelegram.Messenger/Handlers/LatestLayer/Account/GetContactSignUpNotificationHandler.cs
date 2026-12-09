@@ -10,7 +10,6 @@ internal sealed class GetContactSignUpNotificationHandler(IUserAppService userAp
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Account.RequestGetContactSignUpNotification obj)
     {
-        var user = await userAppService.GetAsync(input.UserId);
-        return user!.ShowContactSignUpNotification ? new TBoolTrue() : new TBoolFalse();
+        return new TBoolFalse();
     }
 }

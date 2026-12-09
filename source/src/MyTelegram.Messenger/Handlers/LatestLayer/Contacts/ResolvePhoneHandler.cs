@@ -9,7 +9,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Contacts;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class ResolvePhoneHandler(IQueryProcessor queryProcessor, IPrivacyAppService privacyAppService, IUserConverterService userConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<MyTelegram.Schema.Contacts.RequestResolvePhone, MyTelegram.Schema.Contacts.IResolvedPeer>
+internal sealed class ResolvePhoneHandler(IQueryProcessor queryProcessor, IUserConverterService userConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<MyTelegram.Schema.Contacts.RequestResolvePhone, MyTelegram.Schema.Contacts.IResolvedPeer>
 {
     protected override async Task<MyTelegram.Schema.Contacts.IResolvedPeer> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Contacts.RequestResolvePhone obj)
     {
@@ -25,14 +25,9 @@ internal sealed class ResolvePhoneHandler(IQueryProcessor queryProcessor, IPriva
             RpcErrors.RpcErrors400.PhoneNotOccupied.ThrowRpcError();
         }
 
-        await privacyAppService.ApplyPrivacyAsync(input.UserId, userReadModel!.UserId, _ =>
-        {
-            RpcErrors.RpcErrors400.PhoneNotOccupied.ThrowRpcError();
-        }, [PrivacyType.AddedByPhone]);
-        var privacyList = await privacyAppService.GetPrivacyListAsync(userReadModel.UserId);
         var contactReadModel = await queryProcessor.ProcessAsync(new GetContactQuery(input.UserId, userReadModel.UserId));
         var photos = await photoAppService.GetPhotosAsync(userReadModel, contactReadModel);
-        var user = await userConverterService.ToUserAsync(input, userReadModel, photos, contactReadModel, null, privacyList);
+        var user = await userConverterService.ToUserAsync(input, userReadModel, photos, contactReadModel);
         var r = new TResolvedPeer
         {
             Chats = [],

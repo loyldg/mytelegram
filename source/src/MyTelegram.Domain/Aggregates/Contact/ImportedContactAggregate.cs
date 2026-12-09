@@ -19,7 +19,6 @@ public class
         Emit(new ContactsImportedEvent(requestInfo, selfUserId, phoneContacts));
     }
 
-    [DoNotInheritRequestCommand]
     public void ImportSingleContact(RequestInfo requestInfo, long selfUserId,
         PhoneContact phoneContact)
     {
@@ -41,5 +40,13 @@ public class
     {
         _state.LoadSnapshot(snapshot);
         return Task.CompletedTask;
+    }
+}
+
+public partial class ImportSingleContactCommand
+{
+    protected override IEnumerable<byte[]> GetSourceIdComponents()
+    {
+        yield return BitConverter.GetBytes(Random.Shared.NextInt64());
     }
 }

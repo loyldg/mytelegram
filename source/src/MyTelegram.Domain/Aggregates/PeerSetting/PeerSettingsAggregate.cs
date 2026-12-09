@@ -13,7 +13,7 @@ public class PeerSettingsAggregate : SnapshotAggregateRoot<PeerSettingsAggregate
     {
         var ownerPeerId = requestInfo.UserId;
         var peerId = targetPeerId;
-        Emit(new PeerSettingsBarHiddenEvent(ownerPeerId, peerId));
+        Emit(new PeerSettingsBarHiddenEvent(requestInfo, ownerPeerId, peerId));
     }
 
     protected override Task<PeerSettingsSnapshot> CreateSnapshotAsync(CancellationToken cancellationToken)

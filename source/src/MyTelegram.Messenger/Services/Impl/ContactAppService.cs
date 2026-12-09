@@ -142,7 +142,6 @@ public class ContactAppService(
                 contactReadModels,
                 [],
                 channelReadModels,
-                [],
                 []
             );
         }
@@ -153,7 +152,6 @@ public class ContactAppService(
             new List<IContactReadModel>(),
             new List<IChannelReadModel>(),
             new List<IChannelReadModel>(),
-            new List<IPrivacyReadModel>(),
             new List<IChannelMemberReadModel>());
     }
 }

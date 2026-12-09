@@ -9,8 +9,7 @@ internal sealed class SearchConverterService(IUserConverterService userConverter
         var users = await userConverterService.ToUserListAsync(request,
             output.UserList,
             output.PhotoList,
-            output.ContactList,
-            output.PrivacyList);
+            output.ContactList);
 
         var myChannels = chatConverterService.ToChannelList(request,
             output.MyChannelList,
@@ -20,7 +19,7 @@ internal sealed class SearchConverterService(IUserConverterService userConverter
         var otherChannels = chatConverterService.ToChannelList(request,
             output.ChannelList,
             output.PhotoList,
-            []);
+            output.ChannelMemberList);
 
         otherChannels.AddRange(myChannels);
 

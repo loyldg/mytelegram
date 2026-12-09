@@ -35,7 +35,7 @@ internal sealed class UploadContactProfilePhotoHandler(ICommandBus commandBus, I
         IPhoto? photo = null;
         if (file != null)
         {
-            var r = await mediaHelper.SavePhotoAsync(input.ReqMsgId, input.UserId, file.GetFileId(), obj.Video != null, obj.VideoStartTs, parts, name, md5 ?? string.Empty);
+            var r = await mediaHelper.SavePhotoAsync(input.ReqMsgId, input, file.GetFileId(), obj.Video != null, obj.VideoStartTs, parts, name, md5 ?? string.Empty);
             photoId = r.PhotoId;
             photo = r.Photo;
         }

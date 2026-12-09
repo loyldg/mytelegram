@@ -7,7 +7,7 @@ public class ImportContactsSaga : MyInMemoryAggregateSaga<ImportContactsSaga, Im
 {
     private readonly ImportContactsSagaState _state = new();
 
-    public ImportContactsSaga(ImportContactsSagaId id,IEventStore eventStore ) : base(id,eventStore)
+    public ImportContactsSaga(ImportContactsSagaId id, IEventStore eventStore) : base(id, eventStore)
     {
         Register(_state);
     }
@@ -52,7 +52,7 @@ public class ImportContactsSaga : MyInMemoryAggregateSaga<ImportContactsSaga, Im
                     phoneContact.Phone,
                     phoneContact.FirstName,
                     phoneContact.LastName,
-                    false);
+                    false, null);
                 Publish(addContactCommand);
             }
         }

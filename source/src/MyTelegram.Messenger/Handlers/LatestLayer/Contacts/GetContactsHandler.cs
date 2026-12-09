@@ -6,7 +6,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Contacts;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetContactsHandler(IQueryProcessor queryProcessor, IUserConverterService userConverterService, IPhotoAppService photoAppService, IHashCalculator hashCalculator, IUserAppService userAppService, IPrivacyAppService privacyAppService) : RpcResultObjectHandler<MyTelegram.Schema.Contacts.RequestGetContacts, MyTelegram.Schema.Contacts.IContacts>
+public sealed class GetContactsHandler(IQueryProcessor queryProcessor, IUserConverterService userConverterService, IPhotoAppService photoAppService, IHashCalculator hashCalculator, IUserAppService userAppService) : RpcResultObjectHandler<MyTelegram.Schema.Contacts.RequestGetContacts, MyTelegram.Schema.Contacts.IContacts>
 {
     protected override async Task<IContacts> HandleCoreAsync(IRequestInput input, RequestGetContacts obj)
     {
@@ -14,9 +14,8 @@ internal sealed class GetContactsHandler(IQueryProcessor queryProcessor, IUserCo
         var userIdList = contactReadModels.Select(p => p.TargetUserId).ToList();
         userIdList.Add(input.UserId);
         var userReadModels = await userAppService.GetListAsync(userIdList);
-        var privacyReadModels = await privacyAppService.GetPrivacyListAsync(userIdList);
         var photos = await photoAppService.GetPhotosAsync(userReadModels, contactReadModels);
-        var userList = await userConverterService.ToUserListAsync(input, userReadModels, photos, contactReadModels, privacyReadModels);
+        var userList = await userConverterService.ToUserListAsync(input, userReadModels, photos, contactReadModels);
         var validUserIds = new List<long>();
         foreach (var user in userList)
         {

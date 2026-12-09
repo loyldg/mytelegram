@@ -11,6 +11,9 @@ public class PeerSettingsState : AggregateState<PeerSettingsAggregate, PeerSetti
     public void LoadSnapshot(PeerSettingsSnapshot snapshot)
     {
         PeerSettings = snapshot.PeerSettings;
+        HidePeerSettingsBar = snapshot.HidePeerSettingsBar;
+        OwnerPeerId = snapshot.OwnerPeerId;
+        PeerId = snapshot.PeerId;
     }
 
     public void Apply(PeerSettingsBarHiddenEvent aggregateEvent)

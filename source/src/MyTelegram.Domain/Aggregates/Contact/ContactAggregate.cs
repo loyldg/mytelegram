@@ -10,6 +10,12 @@ public class ContactAggregate : SnapshotAggregateRoot<ContactAggregate, ContactI
         Register(_state);
     }
 
+    public void UpdateContactNote(RequestInfo requestInfo, long targetUserId, ITextWithEntities note)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new ContactNoteUpdatedEvent(requestInfo, targetUserId, note));
+    }
+
     public void UpdateContactProfilePhoto(RequestInfo requestInfo, long selfUserId, long targetUserId, long photoId,
         bool suggest, IPhoto? suggestPhoto)
     {
@@ -24,7 +30,9 @@ public class ContactAggregate : SnapshotAggregateRoot<ContactAggregate, ContactI
         string phone,
         string firstName,
         string? lastName,
-        bool addPhonePrivacyException)
+        bool addPhonePrivacyException,
+        ITextWithEntities? note
+        )
     {
         Emit(new ContactAddedEvent(requestInfo,
             selfUserId,
@@ -32,7 +40,9 @@ public class ContactAggregate : SnapshotAggregateRoot<ContactAggregate, ContactI
             phone,
             firstName,
             lastName,
-            addPhonePrivacyException));
+            addPhonePrivacyException,
+            note
+            ));
     }
 
     public void CreateContact(long selfUserId,
@@ -40,14 +50,18 @@ public class ContactAggregate : SnapshotAggregateRoot<ContactAggregate, ContactI
         string phone,
         string firstName,
         string? lastName,
-        bool addPhonePrivacyException)
+        bool addPhonePrivacyException,
+        ITextWithEntities? note
+        )
     {
         Emit(new ContactCreatedEvent(selfUserId,
             targetUserId,
             phone,
             firstName,
             lastName,
-            addPhonePrivacyException));
+            addPhonePrivacyException,
+            note
+            ));
     }
 
     public void DeleteContact(RequestInfo requestInfo,

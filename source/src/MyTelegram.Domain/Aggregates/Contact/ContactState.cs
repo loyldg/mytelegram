@@ -6,8 +6,8 @@ public class ContactState : AggregateState<ContactAggregate, ContactId, ContactS
         IApply<ContactAddedEvent>,
         IApply<ContactCreatedEvent>,
         IApply<ContactDeletedEvent>,
-        IApply<ContactProfilePhotoChangedEvent>
-
+        IApply<ContactProfilePhotoChangedEvent>,
+        IApply<ContactNoteUpdatedEvent>
 {
     public string FirstName { get; private set; }
 
@@ -45,5 +45,10 @@ public class ContactState : AggregateState<ContactAggregate, ContactId, ContactS
     public void Apply(ContactCreatedEvent aggregateEvent)
     {
 
+    }
+
+    public void Apply(ContactNoteUpdatedEvent aggregateEvent)
+    {
+        
     }
 }

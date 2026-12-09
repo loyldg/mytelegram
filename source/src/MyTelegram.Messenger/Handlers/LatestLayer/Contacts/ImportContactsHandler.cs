@@ -30,7 +30,7 @@ internal sealed class ImportContactsHandler(ICommandBus commandBus, ICacheManage
 
             if (userId != input.UserId)
             {
-                phoneContactList.Add(new PhoneContact(userId, phone, item.FirstName, item.LastName, item.ClientId));
+                phoneContactList.Add(new PhoneContact(userId, phone, item.FirstName, item.LastName, item.ClientId, item.Note));
             }
         }
 
@@ -41,6 +41,6 @@ internal sealed class ImportContactsHandler(ICommandBus commandBus, ICacheManage
 
         var command = new ImportContactsCommand(ImportedContactId.Create(input.UserId, "-"), input.ToRequestInfo(), input.UserId, phoneContactList);
         await commandBus.PublishAsync(command, default);
-        return null !;
+        return null!;
     }
 }

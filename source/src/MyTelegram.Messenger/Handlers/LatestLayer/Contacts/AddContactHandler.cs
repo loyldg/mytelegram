@@ -19,7 +19,7 @@ internal sealed class AddContactHandler(ICommandBus commandBus, IPeerHelper peer
         if (obj.Id is TInputUser)
         {
             var peer = peerHelper.GetPeer(obj.Id, input.UserId);
-            var command = new AddContactCommand(ContactId.Create(input.UserId, peer.PeerId), input.ToRequestInfo(), input.UserId, peer.PeerId, obj.Phone, obj.FirstName, obj.LastName, obj.AddPhonePrivacyException);
+            var command = new AddContactCommand(ContactId.Create(input.UserId, peer.PeerId), input.ToRequestInfo(), input.UserId, peer.PeerId, obj.Phone, obj.FirstName, obj.LastName, obj.AddPhonePrivacyException, obj.Note);
             await commandBus.PublishAsync(command, default);
             return null!;
         }

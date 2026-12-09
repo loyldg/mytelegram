@@ -9,4 +9,5 @@ public interface IContactReadModel : IReadModel
     long SelfUserId { get; }
     long TargetUserId { get; }
     long? PhotoId { get; }
+    ITextWithEntities? Note { get; }
 }
