@@ -861,7 +861,7 @@ public sealed class RedisStreamEventBus(
                         _options.ClaimMinIdleMilliseconds,
                         startId,
                         "COUNT",
-                        _options.BatchSize);
+                        _options.ClaimBatchSize > 0 ? _options.ClaimBatchSize : _options.BatchSize);
             }
             catch (RedisServerException ex)
                 when (ex.Message.StartsWith(

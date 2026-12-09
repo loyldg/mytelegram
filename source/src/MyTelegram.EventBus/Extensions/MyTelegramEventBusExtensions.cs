@@ -24,7 +24,6 @@ public static class MyTelegramEventBusExtensions
                 o.RawDataHandledEventTypes.Add(typeof(T).Name);
             }
             o.Register<T>();
-
         });
         //services.AddTransient<IEventBus, NullEventBus>();
 

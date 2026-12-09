@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Caching.Distributed;
+﻿using System.Collections.Concurrent;
+using Microsoft.Extensions.Caching.Distributed;
 using MyTelegram.Core;
 
 namespace MyTelegram.Caching.Redis;
@@ -9,6 +10,9 @@ public class CacheManager<TCacheItem>(
     : ICacheManager<TCacheItem>
     where TCacheItem : class
 {
+    private const int GetManyMaxConcurrency = 16;
+    private static readonly TimeSpan DefaultAbsoluteTtl = TimeSpan.FromHours(24);
+
     public async Task<TCacheItem?> GetAsync(string key)
     {
         var cachedBytes = await distributedCache.GetAsync(key);
@@ -18,23 +22,47 @@ public class CacheManager<TCacheItem>(
         }
 
         return cacheSerializer.Deserialize<TCacheItem?>(cachedBytes);
-        //return JsonSerializer.Deserialize<TCacheItem>(Encoding.UTF8.GetString(cachedBytes), _jsonSerializerOptions);
     }
 
     public async Task<IDictionary<string, TCacheItem>> GetManyAsync(IReadOnlyList<string> keys)
     {
-        var cachedDict = new Dictionary<string, TCacheItem>();
-        foreach (var key in keys)
+        if (keys.Count == 0)
         {
-            var cacheItem = await GetAsync(key);
-            if (cacheItem == null)
-            {
-                continue;
-            }
-            cachedDict.TryAdd(key, cacheItem);
+            return new Dictionary<string, TCacheItem>();
         }
 
-        return cachedDict;
+        if (keys.Count == 1)
+        {
+            var single = await GetAsync(keys[0]);
+            return single == null
+                ? new Dictionary<string, TCacheItem>()
+                : new Dictionary<string, TCacheItem>(1) { [keys[0]] = single };
+        }
+
+        var distinctKeys = keys.Distinct(StringComparer.Ordinal).ToList();
+        var results = new ConcurrentDictionary<string, TCacheItem>(StringComparer.Ordinal);
+        using var semaphore = new SemaphoreSlim(Math.Min(GetManyMaxConcurrency, distinctKeys.Count));
+
+        var tasks = distinctKeys.Select(async key =>
+        {
+            await semaphore.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var cacheItem = await GetAsync(key).ConfigureAwait(false);
+                if (cacheItem != null)
+                {
+                    results.TryAdd(key, cacheItem);
+                }
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        });
+
+        await Task.WhenAll(tasks).ConfigureAwait(false);
+
+        return new Dictionary<string, TCacheItem>(results, StringComparer.Ordinal);
     }
 
     public Task RemoveAsync(string key)
@@ -46,23 +74,13 @@ public class CacheManager<TCacheItem>(
         TCacheItem value,
         int ttlInSeconds = -1)
     {
-        DistributedCacheEntryOptions? cacheOptions;
-        if (ttlInSeconds > 0)
+        var cacheOptions = new DistributedCacheEntryOptions
         {
-            cacheOptions = new()
-            {
-                SlidingExpiration = TimeSpan.FromSeconds(ttlInSeconds)
-            };
-        }
-        else
-        {
-            cacheOptions = new DistributedCacheEntryOptions
-            {
-                SlidingExpiration = null
-            };
-        }
+            AbsoluteExpirationRelativeToNow = ttlInSeconds > 0
+                ? TimeSpan.FromSeconds(ttlInSeconds)
+                : DefaultAbsoluteTtl
+        };
 
-        //var bytes = JsonSerializer.SerializeToUtf8Bytes(value, _jsonSerializerOptions);
         var bytes = cacheSerializer.Serialize(value);
         return distributedCache.SetAsync(key, bytes, cacheOptions);
     }

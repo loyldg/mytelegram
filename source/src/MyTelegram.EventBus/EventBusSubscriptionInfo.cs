@@ -12,15 +12,18 @@ public class EventBusSubscriptionInfo
     public void Register<TEvent>() where TEvent : class
     {
         var eventType = typeof(TEvent);
-        var handler = new Func<object, IServiceProvider, Task>((obj, sp) =>
+        var handler = new Func<object, IServiceProvider, Task>(async (obj, sp) =>
         {
-            var handler = sp.GetRequiredKeyedService<IEventHandler<TEvent>>(typeof(TEvent));
-
-            return handler.HandleEventAsync((TEvent)obj);
+            await using var scope = sp.CreateAsyncScope();
+            var typedHandlers = scope.ServiceProvider.GetKeyedServices<IEventHandler<TEvent>>(typeof(TEvent));
+            foreach (var eventHandler in typedHandlers)
+            {
+                await eventHandler.HandleEventAsync((TEvent)obj).ConfigureAwait(false);
+            }
         });
         _handlers.AddOrUpdate(eventType, _ => [handler], (_, list) =>
         {
-            list.Add(handler);
+            // Keep one dispatcher per TEvent since GetKeyedServices fans out to all registered handlers.
             return list;
         });
     }
