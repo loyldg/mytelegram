@@ -6,7 +6,7 @@
 
   <PropertyGroup>
     <!-- <VersionSuffix>0.6.$([System.DateTime]::Now.ToString(MMdd)).$([System.DateTime]::Now.ToString("HHmm"))</VersionSuffix> -->
-    <VersionSuffix>0.45.232.$([System.DateTime]::Now.ToString("Mdd"))</VersionSuffix>
+    <VersionSuffix>1.49.237.$([System.DateTime]::Now.ToString("Mdd"))</VersionSuffix>
     <AssemblyVersion Condition="'$(VersionSuffix)' =='' ">0.0.0.1</AssemblyVersion>
     <AssemblyVersion Condition="'$(VersionSuffix)' !='' ">$(VersionSuffix)</AssemblyVersion>
     <Version Condition="'$(VersionSuffix)' =='' ">0.0.1.0</Version>
@@ -35,7 +35,8 @@
   <PropertyGroup Condition="'$(IsLinux)'=='true'">
     <DefineConstants>Linux</DefineConstants>
   </PropertyGroup>
-<!--
+  
+  <!--
    <PropertyGroup>
     <DebuggerSupport>false</DebuggerSupport>
     <EnableUnsafeUTF7Encoding>false</EnableUnsafeUTF7Encoding>
@@ -50,12 +51,12 @@
     <IlcOptimizationPreference>Size</IlcOptimizationPreference>
   </PropertyGroup>
   -->
-  
+  <!--
    <ItemGroup>
       <PackageReference Include="ConfigureAwait.Fody" PrivateAssets="All" />
       <PackageReference Include="Fody" >
         <PrivateAssets>All</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
       </PackageReference>
-  </ItemGroup>
+  </ItemGroup>-->
 </Project>
