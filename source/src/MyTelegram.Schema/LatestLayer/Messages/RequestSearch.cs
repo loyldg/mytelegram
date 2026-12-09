@@ -18,7 +18,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 PEER_ID_NOT_SUPPORTED The provided peer ID is not supported.</c></para>
 /// <para><c>400 SEARCH_QUERY_EMPTY The search query is empty.</c></para>
 /// <para><c>400 TAKEOUT_INVALID The specified takeout ID is invalid.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.search" /></para>
 /// </summary>
 /// <remarks>

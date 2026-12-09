@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Ordered list of <a href="https://instantview.telegram.org/">IV</a> blocks
+/// Ordered list of <a href="https://instantview.telegram.org">IV</a> blocks
 /// <para>See <a href="https://corefork.telegram.org/constructor/pageListOrderedItemBlocks" /></para>
 /// </summary>
 [TlObject(0x8ff2d5f0)]

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Describes a live story donor in the <a href="https://corefork.telegram.org/api/group-calls#paid-live-story-donations">donation leaderboard »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/groupCallDonor" /></para>
 /// </summary>
 [TlObject(0xee430c85)]
@@ -15,23 +16,23 @@ public sealed partial class TGroupCallDonor : IGroupCallDonor
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether this donor is included in the top-donor leaderboard
     /// </summary>
     public bool Top { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether this entry describes the current user's donations
     /// </summary>
     public bool My { get; set; }
 
     /// <summary>
-    ///  
+    /// Donor displayed in the leaderboard
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? PeerId { get; set; }
 
     /// <summary>
-    ///  
+    /// Total Stars donated by this donor
     /// </summary>
     public long Stars { get; set; }
 

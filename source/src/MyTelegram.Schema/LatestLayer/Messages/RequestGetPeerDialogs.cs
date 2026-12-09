@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 FROZEN_PARTICIPANT_MISSING The current account is <a href="https://corefork.telegram.org/api/auth#frozen-accounts">frozen</a>, and cannot access the specified peer.</c></para>
 /// <para><c>400 INPUT_PEERS_EMPTY The specified peer array is empty.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getPeerDialogs" /></para>
 /// </summary>
 /// <remarks>

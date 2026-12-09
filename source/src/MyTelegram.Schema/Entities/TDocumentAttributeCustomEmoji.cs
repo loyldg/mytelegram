@@ -21,7 +21,7 @@ public sealed partial class TDocumentAttributeCustomEmoji : IDocumentAttribute
     public bool Free { get; set; }
 
     /// <summary>
-    /// Whether the color of this TGS custom emoji should be changed to the text color when used in messages, the accent color if used as emoji status, white on chat photos, or another appropriate color based on context.
+    /// Whether the color of this custom emoji should be changed to the text color when used in messages, the accent color if used as emoji status, white on chat photos, or another appropriate color based on context.
     /// </summary>
     public bool TextColor { get; set; }
 

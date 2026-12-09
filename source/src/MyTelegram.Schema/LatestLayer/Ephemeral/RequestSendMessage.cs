@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Ephemeral;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/ephemeral.sendMessage" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xba8d5f35)]
 public sealed partial class RequestSendMessage : IRequest<MyTelegram.Schema.IUpdates>

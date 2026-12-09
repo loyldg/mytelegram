@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Represents an <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message »</a>, emoji reaction, paid live story comment or standalone paid live story donation.
 /// <para>See <a href="https://corefork.telegram.org/constructor/groupCallMessage" /></para>
 /// </summary>
 [TlObject(0x1a8afc7e)]
@@ -15,34 +16,34 @@ public sealed partial class TGroupCallMessage : IGroupCallMessage
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether the message was sent by a group call admin
     /// </summary>
     public bool FromAdmin { get; set; }
 
     /// <summary>
-    ///  
+    /// Message ID
     /// </summary>
     public int Id { get; set; }
 
     /// <summary>
-    ///  
+    /// Displayed message author
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer FromId { get; set; }
 
     /// <summary>
-    ///  
+    /// Message date
     /// </summary>
     public int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// Message text or emoji reaction; empty for standalone paid live story donations. <br/>Must be at most <a href="https://corefork.telegram.org/api/config#group-call-message-length-limit"><code>group_call_message_length_limit</code> »</a> UTF-8 characters long. <br/>For paid chats, use <a href="https://corefork.telegram.org/api/config#stars-groupcall-message-limits"><code>stars_groupcall_message_limits</code> »</a> to source limits according to the passed value of <code>paid_message_stars</code>, instead.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities Message { get; set; }
 
     /// <summary>
-    ///  
+    /// Number of Telegram Stars donated with the message or standalone donation
     /// </summary>
     public long? PaidMessageStars { get; set; }
 

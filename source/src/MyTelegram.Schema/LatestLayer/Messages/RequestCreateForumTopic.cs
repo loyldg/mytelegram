@@ -3,11 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Create a <a href="https://corefork.telegram.org/api/forum">forum topic</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
+/// <para><c>403 BOT_FORUM_CREATE_FORBIDDEN Since the bot's user.bot_forum_can_manage_topics flag is <strong>not</strong> set, the user cannot create or modify bot forum topics.</c></para>
 /// <para><c>400 CHANNEL_FORUM_MISSING This supergroup is not a forum.</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.createForumTopic" /></para>
 /// </summary>
 /// <remarks>
@@ -24,38 +27,38 @@ public sealed partial class RequestCreateForumTopic : IRequest<MyTelegram.Schema
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the topic has no user-defined title, can only be set for the per-user topics of <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forums</a>; if this field is set, the topic title likely needs to be changed by the bot.
     /// </summary>
     public bool TitleMissing { get; set; }
 
     /// <summary>
-    ///  
+    /// The supergroup, private chat (for forum-enabled bots) or forum bot (for users) where to create the topic.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Topic title (maximum UTF-8 length: 128)
     /// </summary>
     public string Title { get; set; }
 
     /// <summary>
-    ///  
+    /// If no custom emoji icon is specified, specifies the color of the fallback topic icon (RGB), one of <code>0x6FB9F0</code>, <code>0xFFD67E</code>, <code>0xCB86DB</code>, <code>0x8EEE98</code>, <code>0xFF93B2</code>, or <code>0xFB6F5F</code>.
     /// </summary>
     public int? IconColor { get; set; }
 
     /// <summary>
-    ///  
+    /// ID of the <a href="https://corefork.telegram.org/api/custom-emoji">custom emoji</a> used as topic icon. <a href="https://corefork.telegram.org/api/premium">Telegram Premium</a> users can use any custom emoji, other users can only use the custom emojis contained in the <a href="https://corefork.telegram.org/constructor/inputStickerSetEmojiDefaultTopicIcons">inputStickerSetEmojiDefaultTopicIcons</a> emoji pack.
     /// </summary>
     public long? IconEmojiId { get; set; }
 
     /// <summary>
-    ///  
+    /// Unique client message ID to prevent duplicate sending of the same event. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
     /// <summary>
-    ///  
+    /// Create the topic as the specified peer
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer? SendAs { get; set; }

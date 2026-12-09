@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Fetches all currently active <a href="https://corefork.telegram.org/api/auctions">gift auctions</a> <strong>the user has ever bid on</strong> (including auctions where the user was outbid and their bid was returned), as long as the auction hasn't ended yet.This method is primarily used to display an auction badge in the chat list immediately on app startup, without waiting for real-time <a href="https://corefork.telegram.org/constructor/updateStarGiftAuctionState">updateStarGiftAuctionState</a> updates to arrive: the client calls it to discover which auctions the user is participating in and show the badge proactively.To instead fetch the full state of a single auction, subscribe to its real-time updates and render the detailed auction UI (typically when the user opens a specific auction), use <a href="https://corefork.telegram.org/method/payments.getStarGiftAuctionState">payments.getStarGiftAuctionState</a>.
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarGiftActiveAuctions" /></para>
 /// </summary>
 /// <remarks>
@@ -14,7 +15,7 @@ public sealed partial class RequestGetStarGiftActiveAuctions : IRequest<MyTelegr
     public uint ConstructorId => 0xa5d0514d;
 
     /// <summary>
-    ///  
+    /// Hash generated <a href="https://corefork.telegram.org/api/auctions">as specified here »</a>
     /// </summary>
     public long Hash { get; set; }
 

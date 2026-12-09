@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Set a theme based on an owned <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>, returned by <a href="https://corefork.telegram.org/method/account.getUniqueGiftChatThemes">account.getUniqueGiftChatThemes</a>.
+/// Set a theme based on an owned or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gift »</a>, returned by <a href="https://corefork.telegram.org/method/account.getUniqueGiftChatThemes">account.getUniqueGiftChatThemes</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputChatThemeUniqueGift" /></para>
 /// </summary>
 [TlObject(0x87e5dfe4)]

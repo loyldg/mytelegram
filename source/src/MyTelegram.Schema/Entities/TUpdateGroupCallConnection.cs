@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// New WebRTC parameters
+/// Connection parameters returned after joining a group call, see <a href="https://corefork.telegram.org/api/group-calls#presentations">presentations »</a> and <a href="https://corefork.telegram.org/api/group-calls#stream-mode">stream mode »</a>.If <code>presentation</code> is set, the parameters belong to the separate <a href="https://corefork.telegram.org/api/group-calls#presentations">presentation connection</a>; otherwise they belong to the main connection.For a normal WebRTC connection, pass <code>params</code> to the local tgcalls group-call engine as its join response payload.For <a href="https://corefork.telegram.org/api/group-calls#detecting-stream-mode">stream-mode calls</a>, where the client plays the call by <a href="https://corefork.telegram.org/api/group-calls#downloading-media-chunks">downloading media chunks »</a> instead of using WebRTC, <code>params</code> instead has one of the following shapes:for a call that entered <a href="https://corefork.telegram.org/api/group-calls#stream-mode">stream mode</a>, orfor an <a href="https://corefork.telegram.org/api/group-calls#creating-and-publishing-an-rtmp-livestream">RTMP-mode call</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCallConnection" /></para>
 /// </summary>
 [TlObject(0xb783982)]
@@ -16,12 +16,12 @@ public sealed partial class TUpdateGroupCallConnection : IUpdate
     public int Flags { get; set; }
 
     /// <summary>
-    /// Are these parameters related to the screen capture session currently in progress?
+    /// Whether these parameters belong to the separate presentation connection instead of the main connection
     /// </summary>
     public bool Presentation { get; set; }
 
     /// <summary>
-    /// WebRTC parameters
+    /// RTC join response parameters or broadcast-stream metadata, as described above
     /// See <a href="https://corefork.telegram.org/type/DataJSON" />
     /// </summary>
     public MyTelegram.Schema.IDataJSON Params { get; set; }

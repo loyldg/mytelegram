@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 MESSAGE_TOO_OLD The message is too old, the requested information is not available.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this.</c></para>
-/// <para><c>403 YOUR_PRIVACY_RESTRICTED You cannot fetch the read date of this message because you have disallowed other users to do so for <em>your</em> messages; to fix, allow other users to see <em>your</em> exact last online date OR purchase a <a href="https://corefork.telegram.org/api/premium">Telegram Premium</a> subscription. </c></para>
+/// <para><c>403 YOUR_PRIVACY_RESTRICTED You cannot fetch the read date of this message because you have disallowed other users to do so for <em>your</em> messages; to fix, allow other users to see <em>your</em> exact last online date OR purchase a <a href="https://corefork.telegram.org/api/premium">Telegram Premium</a> subscription.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getOutboxReadDate" /></para>
 /// </summary>
 /// <remarks>

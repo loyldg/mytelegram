@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/onrampQuote" /></para>
 /// </summary>
 [TlObject(0x7a8011e9)]
 public sealed partial class TOnrampQuote : IOnrampQuote

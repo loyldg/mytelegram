@@ -16,7 +16,7 @@ public sealed partial class TStarGiftAttributeModel : IStarGiftAttribute
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// This model is reserved for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>, and should be filtered out from regular upgrade previews.
     /// </summary>
     public bool Crafted { get; set; }
 
@@ -32,11 +32,14 @@ public sealed partial class TStarGiftAttributeModel : IStarGiftAttribute
     public MyTelegram.Schema.IDocument Document { get; set; }
 
     /// <summary>
-    ///  
+    /// Rarity of this model.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAttributeRarity" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAttributeRarity Rarity { get; set; }
 
+    /// <summary>
+    /// Compatibility field preserved for historical data.
+    /// </summary>
     public int RarityPermille { get; set; }
 
     public int CalculateFlags()

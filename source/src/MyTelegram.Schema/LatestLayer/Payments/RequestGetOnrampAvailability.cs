@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/payments.getOnrampAvailability" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x2ec29951)]
 public sealed partial class RequestGetOnrampAvailability : IRequest<MyTelegram.Schema.IOnrampAvailability>

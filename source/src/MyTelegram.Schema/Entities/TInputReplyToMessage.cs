@@ -58,6 +58,9 @@ public sealed partial class TInputReplyToMessage : IInputReplyTo
     /// </summary>
     public int? TodoItemId { get; set; }
 
+    /// <summary>
+    /// If set, sends the message as a <a href="https://corefork.telegram.org/api/poll#replying-to-poll-options">reply to a specific poll answer option »</a>, containing the <code>option</code> bytes of the desired answer.
+    /// </summary>
     public ReadOnlyMemory<byte>? PollOption { get; set; }
 
     /// <summary>

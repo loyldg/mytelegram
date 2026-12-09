@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.HolderDc" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="THolderDc"/> See <a href="" /><br/>
+/// <see cref="THolderDc"/> See <a href="https://corefork.telegram.org/constructor/wallet.holderDc" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(THolderDc), nameof(THolderDc))]
 public partial interface IHolderDc : IObject

@@ -26,7 +26,7 @@ public sealed partial class TPeerColorOption : IPeerColorOption
     public int ColorId { get; set; }
 
     /// <summary>
-    /// Light mode palette. <br/>Will be empty for IDs <code>0</code> to <code>6</code> inclusive, in which case a palette containing a single color from the following colors should be used: red, orange, violet, green, cyan, blue, pink for indexes 0 to 6 (i.e. the same colors used for randomized fallback <a href="https://corefork.telegram.org/api/colors">message accent colors</a>).
+    /// Light mode palette. <br/>Will be empty for IDs <code>0</code> to <code>6</code> inclusive, in which case a palette containing a single color from the following colors should be used: red, orange, violet, green, cyan, blue, pink for indexes 0 to 6 (i.e. the same colors used for the <a href="https://corefork.telegram.org/api/colors#randomized-fallback-color-palette">randomized fallback color palette</a>).
     /// See <a href="https://corefork.telegram.org/type/help.PeerColorSet" />
     /// </summary>
     public MyTelegram.Schema.Help.IPeerColorSet? Colors { get; set; }

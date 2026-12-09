@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
-/// The next time, the authentication code will be delivered via <a href="https://fragment.com/">fragment.com</a>
+/// The next time, the authentication code will be delivered via <a href="https://fragment.com">fragment.com</a>
 /// <para>See <a href="https://corefork.telegram.org/constructor/auth.codeTypeFragmentSms" /></para>
 /// </summary>
 [TlObject(0x6ed998c)]

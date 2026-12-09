@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Optional: notify the server that the user is currently busy in a call: this will automatically refuse all incoming phone calls until the current phone call is ended.
+/// Optional: notify the server that the user is currently busy in a call: this will automatically refuse all incoming phone calls until the current phone call is ended, see <a href="https://corefork.telegram.org/api/calls#one-to-one-calls">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CALL_ALREADY_DECLINED The call was already declined.</c></para>
-/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid. </c></para>
+/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.receivedCall" /></para>
 /// </summary>
 /// <remarks>

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/payments.getOnrampQuote" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xe06645fa)]
 public sealed partial class RequestGetOnrampQuote : IRequest<MyTelegram.Schema.IOnrampQuote>

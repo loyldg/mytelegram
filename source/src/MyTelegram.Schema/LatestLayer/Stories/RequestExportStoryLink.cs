@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Stories;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 STORY_ID_EMPTY You specified no story IDs.</c></para>
-/// <para><c>400 USER_PUBLIC_MISSING Cannot generate a link to stories posted by a peer without a username. </c></para>
+/// <para><c>400 USER_PUBLIC_MISSING Cannot generate a link to stories posted by a peer without a username.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stories.exportStoryLink" /></para>
 /// </summary>
 /// <remarks>

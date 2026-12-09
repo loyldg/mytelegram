@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.TonConnectPending" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TTonConnectPending"/> See <a href="" /><br/>
+/// <see cref="TTonConnectPending"/> See <a href="https://corefork.telegram.org/constructor/wallet.tonConnectPending" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTonConnectPending), nameof(TTonConnectPending))]
 public partial interface ITonConnectPending : IObject

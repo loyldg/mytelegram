@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/account.webBrowserSettings" /></para>
 /// </summary>
 [TlObject(0x79eb8cb3)]
 public sealed partial class TWebBrowserSettings : IWebBrowserSettings

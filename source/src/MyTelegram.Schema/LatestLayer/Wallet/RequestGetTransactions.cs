@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/wallet.getTransactions" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xa8830a83)]
 public sealed partial class RequestGetTransactions : IRequest<MyTelegram.Schema.Wallet.ITransactions>

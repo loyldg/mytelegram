@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Group members.
+/// Contains the full list of members of <a href="https://corefork.telegram.org/api/channel#basic-groups">basic groups »</a>; is <strong>NOT</strong> usable for supergroups/channels.
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatParticipants" /></para>
 /// </summary>
 [TlObject(0x3cbc93f8)]

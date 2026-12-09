@@ -52,7 +52,7 @@ public sealed partial class TChannelParticipantAdmin : IChannelParticipant
     public MyTelegram.Schema.IChatAdminRights AdminRights { get; set; }
 
     /// <summary>
-    /// The role (rank) of the admin in the group: just an arbitrary string, <code>admin</code> by default
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>, defaults to "Admin" if not set.
     /// </summary>
     public string? Rank { get; set; }
 

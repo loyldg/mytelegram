@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Info about a group.When updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).See <a href="https://github.com/tdlib/td/blob/a24af0992245f838f2b4b418a0a2d5fa9caa27b5/td/telegram/ChatManager.cpp#L5152">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local user peer database</a>.
+/// Info about a group.When updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).See <a href="https://github.com/tdlib/td/blob/077f71addad9db5d1a5692cc1255438793e75636/td/telegram/ChatManager.cpp#L5679">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local chat peer database</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/chat" /></para>
 /// </summary>
 [TlObject(0x41cbf256)]
-public sealed partial class TChat : IChat//, ILayeredChat
+public sealed partial class TChat : IChat
 {
     public uint ConstructorId => 0x41cbf256;
     /// <summary>
@@ -41,7 +41,7 @@ public sealed partial class TChat : IChat//, ILayeredChat
     public bool CallNotEmpty { get; set; }
 
     /// <summary>
-    /// Whether this group is <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">protected</a>, thus does not allow forwarding messages from it
+    /// Whether this group is <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">protected</a>, thus does not allow forwarding messages from it
     /// </summary>
     public bool Noforwards { get; set; }
 

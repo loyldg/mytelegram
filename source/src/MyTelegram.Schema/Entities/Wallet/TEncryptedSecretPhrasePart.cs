@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.encryptedSecretPhrasePart" /></para>
 /// </summary>
 [TlObject(0x18e82537)]
 public sealed partial class TEncryptedSecretPhrasePart : IEncryptedSecretPhrasePart

@@ -3,15 +3,15 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Invite a set of users to a group call.
+/// Invite a set of users to a <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>; cannot be used for <a href="https://corefork.telegram.org/api/group-calls#live-stories">live stories »</a> or <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference calls »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>403 CHAT_TYPE_INVALID The specified user type is invalid.</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para><c>400 INVITE_FORBIDDEN_WITH_JOINAS If the user has anonymously joined a group call as a channel, they can't invite other users to the group call because that would cause deanonymization, because the invite would be sent using the original user ID, not the anonymized channel ID.</c></para>
 /// <para><c>400 USER_ALREADY_INVITED You have already invited this user.</c></para>
-/// <para><c>403 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel. </c></para>
+/// <para><c>403 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.inviteToGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ public sealed partial class RequestInviteToGroupCall : IRequest<MyTelegram.Schem
     public uint ConstructorId => 0x7b393160;
 
     /// <summary>
-    /// The group call
+    /// The <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

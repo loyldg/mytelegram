@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messages.chatInviteJoinResultWebView" /></para>
 /// </summary>
 [TlObject(0x61ca29d3)]
 public sealed partial class TChatInviteJoinResultWebView : IChatInviteJoinResult

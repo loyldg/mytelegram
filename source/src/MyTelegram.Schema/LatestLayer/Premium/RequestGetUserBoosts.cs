@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Premium;
 /// Returns the lists of boost that were applied to a channel/supergroup by a specific user (admins only)
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/premium.getUserBoosts" /></para>
 /// </summary>
 /// <remarks>

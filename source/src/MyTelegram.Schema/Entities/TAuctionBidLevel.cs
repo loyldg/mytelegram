@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Describes a bid in an <a href="https://corefork.telegram.org/api/auctions">auction</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/auctionBidLevel" /></para>
 /// </summary>
 [TlObject(0x310240cc)]
@@ -10,17 +11,17 @@ public sealed partial class TAuctionBidLevel : IAuctionBidLevel
 {
     public uint ConstructorId => 0x310240cc;
     /// <summary>
-    ///  
+    /// Position of the bid.
     /// </summary>
     public int Pos { get; set; }
 
     /// <summary>
-    ///  
+    /// Amount of the bid in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a>.
     /// </summary>
     public long Amount { get; set; }
 
     /// <summary>
-    ///  
+    /// Date when the bid was placed.
     /// </summary>
     public int Date { get; set; }
 

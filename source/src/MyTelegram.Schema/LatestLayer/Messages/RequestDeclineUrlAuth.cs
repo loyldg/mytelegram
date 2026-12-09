@@ -3,16 +3,23 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Decline an incoming <a href="https://corefork.telegram.org/api/url-authorization#oauth-authorization">OAuth authorization request »</a>, notifying the server that the user refused the login request.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.declineUrlAuth" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x35436bbc)]
 public sealed partial class RequestDeclineUrlAuth : IRequest<IBool>
 {
     public uint ConstructorId => 0x35436bbc;
 
+    /// <summary>
+    /// The OAuth deep link from the <a href="https://corefork.telegram.org/api/push-updates#oauth-request">OAUTH_REQUEST push notification</a> or the <a href="https://corefork.telegram.org/api/web-events#oauth-request"><code>oauth_request</code> web event</a>
+    /// </summary>
     public string Url { get; set; }
 
 

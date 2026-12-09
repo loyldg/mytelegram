@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Channels;
 
 /// <summary>
-/// Activate or deactivate a purchased <a href="https://fragment.com/">fragment.com</a> username associated to a <a href="https://corefork.telegram.org/api/channel">supergroup or channel</a> we own.
+/// Activate or deactivate a purchased <a href="https://fragment.com">fragment.com</a> username associated to a <a href="https://corefork.telegram.org/api/channel">supergroup or channel</a> we own.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>400 USERNAMES_ACTIVE_TOO_MUCH The maximum number of active usernames was reached.</c></para>
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
-/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified. </c></para>
+/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.toggleUsername" /></para>
 /// </summary>
 /// <remarks>

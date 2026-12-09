@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>406 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>403 CHANNEL_PUBLIC_GROUP_NA channel/supergroup not available.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
-/// <para><c>400 MSG_ID_INVALID Invalid message ID provided. </c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getFullChannel" /></para>
 /// </summary>
 /// <remarks>

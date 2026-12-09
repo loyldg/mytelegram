@@ -16,7 +16,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 USER_ALREADY_PARTICIPANT The user is already in the group.</c></para>
 /// <para><c>403 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.hideChatJoinRequest" /></para>
 /// </summary>
 /// <remarks>

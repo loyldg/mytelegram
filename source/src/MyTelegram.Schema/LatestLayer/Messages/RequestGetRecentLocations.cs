@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// Get live location history of a certain user
+/// Get all recent <a href="https://corefork.telegram.org/api/live-location">live locations</a> sent to a specific chat: returns up to 1 location message (<a href="https://corefork.telegram.org/constructor/messageMediaGeoLive">messageMediaGeoLive</a>) per chat participant.
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getRecentLocations" /></para>
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ public sealed partial class RequestGetRecentLocations : IRequest<MyTelegram.Sche
     public uint ConstructorId => 0x702a40e0;
 
     /// <summary>
-    /// User
+    /// Target group or private chat.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }

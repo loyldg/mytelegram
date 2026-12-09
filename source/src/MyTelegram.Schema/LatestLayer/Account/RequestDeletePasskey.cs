@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
+/// Delete a passkey associated to the current account, see <a href="https://corefork.telegram.org/api/passkeys#delete-passkeys">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/method/account.deletePasskey" /></para>
 /// </summary>
 /// <remarks>
@@ -14,7 +15,7 @@ public sealed partial class RequestDeletePasskey : IRequest<IBool>
     public uint ConstructorId => 0xf5b5563f;
 
     /// <summary>
-    ///  
+    /// Identifier of the passkey to delete, taken from <a href="https://corefork.telegram.org/constructor/passkey">passkey</a>.<code>id</code>, usually obtained using <a href="https://corefork.telegram.org/method/account.getPasskeys">account.getPasskeys</a>.
     /// </summary>
     public string Id { get; set; }
 

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageActionChatJoinedViaCommunity" /></para>
 /// </summary>
 [TlObject(0x4a8bfe80)]
 public sealed partial class TMessageActionChatJoinedViaCommunity : IMessageAction

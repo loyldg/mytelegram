@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Used to fetch <a href="https://corefork.telegram.org/api/auctions">auctions</a> using the <a href="https://corefork.telegram.org/api/links#auction-links">slug of an auction deep link »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputStarGiftAuctionSlug" /></para>
 /// </summary>
 [TlObject(0x7ab58308)]
@@ -10,7 +11,7 @@ public sealed partial class TInputStarGiftAuctionSlug : IInputStarGiftAuction
 {
     public uint ConstructorId => 0x7ab58308;
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/links#auction-links">Auction deep link slug »</a>.
     /// </summary>
     public string Slug { get; set; }
 

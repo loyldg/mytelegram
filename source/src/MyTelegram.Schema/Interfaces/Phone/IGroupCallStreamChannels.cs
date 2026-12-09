@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Phone;
 public partial interface IGroupCallStreamChannels : IObject
 {
     /// <summary>
-    /// RTMP streams
+    /// Available RTMP stream channels; may be empty while the external publisher is not sending media
     /// See <a href="https://corefork.telegram.org/type/GroupCallStreamChannel" />
     /// </summary>
     TVector<MyTelegram.Schema.IGroupCallStreamChannel> Channels { get; set; }

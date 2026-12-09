@@ -36,7 +36,7 @@ public sealed partial class TStoryItem : IStoryItem
     public bool Min { get; set; }
 
     /// <summary>
-    /// Whether this story is <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">protected</a> and thus cannot be forwarded; clients should also prevent users from saving attached media (i.e. videos should only be streamed, photos should be kept in RAM, et cetera).
+    /// Whether this story is <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">protected</a> and thus cannot be forwarded; clients should also prevent users from saving attached media (i.e. videos should only be streamed, photos should be kept in RAM, et cetera).
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -134,6 +134,7 @@ public sealed partial class TStoryItem : IStoryItem
     public TVector<int>? Albums { get; set; }
 
     /// <summary>
+    /// If set, the audio track played as background music for the story.
     /// See <a href="https://corefork.telegram.org/type/Document" />
     /// </summary>
     public MyTelegram.Schema.IDocument? Music { get; set; }

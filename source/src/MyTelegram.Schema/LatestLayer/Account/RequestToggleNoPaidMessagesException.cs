@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PARENT_PEER_INVALID The specified <code>parent_peer</code> is invalid.</c></para>
 /// <para><c>400 UNSUPPORTED <code>require_payment</code> cannot be <em>set</em> by users, only by monoforums: users must instead use the <a href="https://corefork.telegram.org/constructor/inputPrivacyKeyNoPaidMessages">inputPrivacyKeyNoPaidMessages</a> privacy setting to remove a previously added exemption.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.toggleNoPaidMessagesException" /></para>
 /// </summary>
 /// <remarks>

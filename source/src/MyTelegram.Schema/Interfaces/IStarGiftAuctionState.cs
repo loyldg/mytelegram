@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// State of a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>: active/pending, finished, or unchanged with respect to a locally cached version.
 /// <para>See <a href="https://corefork.telegram.org/type/StarGiftAuctionState" /></para>
 /// </summary>
 /// <remarks>

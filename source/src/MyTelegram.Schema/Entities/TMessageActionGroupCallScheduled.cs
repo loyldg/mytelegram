@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// A group call was scheduled
+/// A <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream</a> was scheduled.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionGroupCallScheduled" /></para>
 /// </summary>
 [TlObject(0xb3a07661)]
@@ -11,13 +11,13 @@ public sealed partial class TMessageActionGroupCallScheduled : IMessageAction
 {
     public uint ConstructorId => 0xb3a07661;
     /// <summary>
-    /// The group call
+    /// Scheduled video chat/livestream
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// When is this group call scheduled to start
+    /// When is the group call scheduled to start
     /// </summary>
     public int ScheduleDate { get; set; }
 

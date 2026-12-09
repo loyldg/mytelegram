@@ -31,7 +31,7 @@ public sealed partial class TForumTopic : IForumTopic
     public bool Pinned { get; set; }
 
     /// <summary>
-    /// Whether this constructor is a reduced version of the full topic information. <br/>If set, only the <code>my</code>, <code>closed</code>, <code>id</code>, <code>date</code>, <code>title</code>, <code>icon_color</code>, <code>icon_emoji_id</code> and <code>from_id</code> parameters will contain valid information. <br/>Reduced info is usually only returned in topic-related <a href="https://corefork.telegram.org/api/recent-actions">admin log events »</a> and in the <a href="https://corefork.telegram.org/constructor/messages.channelMessages">messages.channelMessages</a> constructor: if needed, full information can be fetched using <a href="https://corefork.telegram.org/method/channels.getForumTopicsByID">channels.getForumTopicsByID</a>.
+    /// Whether this constructor is a reduced version of the full topic information. <br/>If set, only the <code>my</code>, <code>closed</code>, <code>id</code>, <code>date</code>, <code>title</code>, <code>icon_color</code>, <code>icon_emoji_id</code> and <code>from_id</code> parameters will contain valid information. <br/>Reduced info is usually only returned in topic-related <a href="https://corefork.telegram.org/api/recent-actions">admin log events »</a> and in the <a href="https://corefork.telegram.org/constructor/messages.channelMessages">messages.channelMessages</a> constructor: if needed, full information can be fetched using <a href="https://corefork.telegram.org/method/messages.getForumTopicsByID">messages.getForumTopicsByID</a>.
     /// </summary>
     public bool Short { get; set; }
 
@@ -41,7 +41,7 @@ public sealed partial class TForumTopic : IForumTopic
     public bool Hidden { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the topic has no user-defined title, can only be set for the per-user topics of <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forums</a>; if this field is set, the topic title likely needs to be changed by the bot.
     /// </summary>
     public bool TitleMissing { get; set; }
 
@@ -56,7 +56,7 @@ public sealed partial class TForumTopic : IForumTopic
     public int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the supergroup/private chat where the topic is located.  <br/>This field is useful especially when this object is returned by methods like <a href="https://corefork.telegram.org/method/messages.getMessages">messages.getMessages</a>, which can return messages and forum topics belonging to different (private chat) peers in the same method call, making it impossible to tell the topic's peer based on the method call parameters or surrounding context.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer Peer { get; set; }
@@ -106,6 +106,9 @@ public sealed partial class TForumTopic : IForumTopic
     /// </summary>
     public int UnreadReactionsCount { get; set; }
 
+    /// <summary>
+    /// Number of <a href="https://corefork.telegram.org/api/poll#unread-poll-votes">unread votes cast in non-anonymous polls »</a> owned by the user in this forum topic.
+    /// </summary>
     public int UnreadPollVotesCount { get; set; }
 
     /// <summary>

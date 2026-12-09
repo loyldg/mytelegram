@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateJoinChatWebViewDecision" /></para>
 /// </summary>
 [TlObject(0xbdac7e70)]
 public sealed partial class TUpdateJoinChatWebViewDecision : IUpdate

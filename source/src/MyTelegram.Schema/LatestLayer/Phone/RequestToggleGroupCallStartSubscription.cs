@@ -3,11 +3,12 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Subscribe or unsubscribe to a scheduled group call
+/// Subscribe or unsubscribe to a scheduled <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">group call</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>403 GROUPCALL_ALREADY_STARTED The groupcall has already started, you can join directly using <a href="https://corefork.telegram.org/method/phone.joinGroupCall">phone.joinGroupCall</a>.</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.toggleGroupCallStartSubscription" /></para>
 /// </summary>
 /// <remarks>
@@ -19,13 +20,13 @@ public sealed partial class RequestToggleGroupCallStartSubscription : IRequest<M
     public uint ConstructorId => 0x219c34e6;
 
     /// <summary>
-    /// Scheduled group call
+    /// Scheduled video chat/livestream that has not started yet
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Enable or disable subscription
+    /// Whether to receive a service-notification message when the call starts
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool Subscribed { get; set; }

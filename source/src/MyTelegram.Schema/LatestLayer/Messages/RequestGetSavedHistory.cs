@@ -6,7 +6,9 @@ namespace MyTelegram.Schema.Messages;
 /// Fetch <a href="https://corefork.telegram.org/api/saved-messages">saved messages »</a> forwarded from a specific peer, or fetch messages from a <a href="https://corefork.telegram.org/api/monoforum">monoforum topic »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
+/// <para><c>400 PARENT_PEER_INVALID The specified <code>parent_peer</code> is invalid.</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getSavedHistory" /></para>
 /// </summary>
 /// <remarks>

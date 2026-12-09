@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Stickers;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 SHORT_NAME_INVALID The specified short name is invalid.</c></para>
-/// <para><c>400 SHORT_NAME_OCCUPIED The specified short name is already in use. </c></para>
+/// <para><c>400 SHORT_NAME_OCCUPIED The specified short name is already in use.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.checkShortName" /></para>
 /// </summary>
 /// <remarks>

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Informs server about a purchase made through the Play Store: for official applications only.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid. </c></para>
+/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.assignPlayMarketTransaction" /></para>
 /// </summary>
 /// <remarks>

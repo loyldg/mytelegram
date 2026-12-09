@@ -22,7 +22,7 @@ public sealed partial class TInputSingleMedia : IInputSingleMedia
     public MyTelegram.Schema.IInputMedia Media { get; set; }
 
     /// <summary>
-    /// Unique client media ID required to prevent message resending
+    /// Unique client media ID required to prevent message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

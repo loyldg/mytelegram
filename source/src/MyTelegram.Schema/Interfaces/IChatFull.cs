@@ -8,13 +8,13 @@ namespace MyTelegram.Schema;
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TCommunityFull"/> See <a href="" /><br/>
 /// <see cref="TChatFull"/> See <a href="https://corefork.telegram.org/constructor/chatFull" /><br/>
 /// <see cref="TChannelFull"/> See <a href="https://corefork.telegram.org/constructor/channelFull" /><br/>
+/// <see cref="TCommunityFull"/> See <a href="https://corefork.telegram.org/constructor/communityFull" /><br/>
 /// </remarks>
-[JsonDerivedType(typeof(TCommunityFull), nameof(TCommunityFull))]
 [JsonDerivedType(typeof(TChatFull), nameof(TChatFull))]
 [JsonDerivedType(typeof(TChannelFull), nameof(TChannelFull))]
+[JsonDerivedType(typeof(TCommunityFull), nameof(TCommunityFull))]
 public partial interface IChatFull : IObject
 {
     int Flags { get; set; }

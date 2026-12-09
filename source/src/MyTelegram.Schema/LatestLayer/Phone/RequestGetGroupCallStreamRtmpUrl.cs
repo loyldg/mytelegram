@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Get RTMP URL and stream key for RTMP livestreams. Can be used even before creating the actual RTMP livestream with <a href="https://corefork.telegram.org/method/phone.createGroupCall">phone.createGroupCall</a> (the <code>rtmp_stream</code> flag must be set).
+/// Get the RTMP URL and stream key used by the single external streamer that publishes all audio and video for an RTMP-mode video chat, livestream or live story.See <a href="https://corefork.telegram.org/api/group-calls#creating-and-publishing-an-rtmp-livestream">here »</a> for the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupCallStreamRtmpUrl" /></para>
 /// </summary>
 /// <remarks>
@@ -24,18 +24,18 @@ public sealed partial class RequestGetGroupCallStreamRtmpUrl : IRequest<MyTelegr
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Obtain credentials for an RTMP live story instead of a video chat/livestream
     /// </summary>
     public bool LiveStory { get; set; }
 
     /// <summary>
-    /// Peer to livestream into
+    /// Peer that will host the RTMP video chat, livestream or live story
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// Whether to revoke the previous stream key or simply return the existing one
+    /// Whether to invalidate the previous stream key and generate a new one, instead of returning the existing key
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool Revoke { get; set; }

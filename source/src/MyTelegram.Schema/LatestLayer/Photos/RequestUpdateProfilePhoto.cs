@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Photos;
 /// <para><c>400 LOCATION_INVALID The provided location is invalid.</c></para>
 /// <para><c>400 PHOTO_CROP_SIZE_SMALL Photo is too small.</c></para>
 /// <para><c>400 PHOTO_EXT_INVALID The extension of the photo is invalid.</c></para>
-/// <para><c>400 PHOTO_ID_INVALID Photo ID invalid. </c></para>
+/// <para><c>400 PHOTO_ID_INVALID Photo ID invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/photos.updateProfilePhoto" /></para>
 /// </summary>
 /// <remarks>

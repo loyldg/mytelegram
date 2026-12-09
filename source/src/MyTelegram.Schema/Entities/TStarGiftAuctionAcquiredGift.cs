@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Describes a gift that the current user won in an auction.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftAuctionAcquiredGift" /></para>
 /// </summary>
 [TlObject(0x42b00348)]
@@ -15,44 +16,44 @@ public sealed partial class TStarGiftAuctionAcquiredGift : IStarGiftAuctionAcqui
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, your name will be hidden if the destination peer decides to display the gift on their profile (they will still see that you sent the gift).
     /// </summary>
     public bool NameHidden { get; set; }
 
     /// <summary>
-    ///  
+    /// The peer that received the gift.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// When was the gift obtained.
     /// </summary>
     public int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// The amount in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a> that was bid in order to obtain the gift.
     /// </summary>
     public long BidAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// The round number where the gift was obtained.
     /// </summary>
     public int Round { get; set; }
 
     /// <summary>
-    ///  
+    /// The position of the gift in the auction.
     /// </summary>
     public int Pos { get; set; }
 
     /// <summary>
-    ///  
+    /// Optional message that attached with the gift, passed when making the bid.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities? Message { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the collectible number of the won gift among all collectibles of the same type. <br/>This field is optional because <strong>only</strong> auction collectibles won before this field was introduced in the API will not have this flag set.
     /// </summary>
     public int? GiftNum { get; set; }
 

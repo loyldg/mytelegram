@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/payments.displayStarGift" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x4aa5f0fe)]
 public sealed partial class RequestDisplayStarGift : IRequest<IBool>

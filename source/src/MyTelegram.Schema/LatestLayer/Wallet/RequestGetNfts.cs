@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/wallet.getNfts" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x8c12f3a4)]
 public sealed partial class RequestGetNfts : IRequest<MyTelegram.Schema.Wallet.INftItems>

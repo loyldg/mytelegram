@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputNotifyCommunity" /></para>
 /// </summary>
 [TlObject(0x27bb1adc)]
 public sealed partial class TInputNotifyCommunity : IInputNotifyPeer

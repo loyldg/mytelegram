@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Contacts;
 /// Get most used peers
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 TYPES_EMPTY No top peer type was provided. </c></para>
+/// <para><c>400 TYPES_EMPTY No top peer type was provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.getTopPeers" /></para>
 /// </summary>
 /// <remarks>
@@ -67,6 +67,9 @@ public sealed partial class RequestGetTopPeers : IRequest<MyTelegram.Schema.Cont
     /// </summary>
     public bool BotsApp { get; set; }
 
+    /// <summary>
+    /// Most frequently used <a href="https://corefork.telegram.org/api/bots/guest-mode">guest bots »</a>
+    /// </summary>
     public bool BotsGuestchat { get; set; }
 
     /// <summary>

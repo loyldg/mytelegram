@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Contains information about the current user's state in an <a href="https://corefork.telegram.org/api/auctions">auction »</a>.The <code>bid_amount</code>, <code>bid_date</code>, <code>bid_peer</code> and <code>min_bid_amount</code> flags of <a href="https://corefork.telegram.org/constructor/starGiftAuctionUserState">starGiftAuctionUserState</a> will all be set if the user placed a bid in the auction.
 /// <para>See <a href="https://corefork.telegram.org/type/StarGiftAuctionUserState" /></para>
 /// </summary>
 /// <remarks>
@@ -18,33 +19,33 @@ public partial interface IStarGiftAuctionUserState : IObject
     int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the placed bid was returned to the user, because it was outbid so much that it fell out of the top <a href="https://corefork.telegram.org/constructor/starGiftAuctionState">starGiftAuctionState</a>.<code>gifts_left</code> positions, meaning that even if no new bids are placed, the user will never receive any gifts, so the bid was completely removed from the auction, and in order to participate again the user must manually make a new bid.
     /// </summary>
     bool Returned { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the amount of the placed bid in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a>.
     /// </summary>
     long? BidAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains a UNIX timestamp, indicating when the bid was placed.
     /// </summary>
     int? BidDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the minumum allowed bid amount in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a>, if set overrides <a href="https://corefork.telegram.org/constructor/starGiftAuctionState">starGiftAuctionState</a>.<code>min_bid_amount</code> for the current user.
     /// </summary>
     long? MinBidAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the peer that will receive the gift, if you end up winning this round
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     MyTelegram.Schema.IPeer? BidPeer { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the number of gifts that were purchased so far in the auction by the current user.
     /// </summary>
     int AcquiredCount { get; set; }
 }

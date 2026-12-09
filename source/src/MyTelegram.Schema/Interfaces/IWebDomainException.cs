@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/WebDomainException" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TWebDomainException"/> See <a href="" /><br/>
+/// <see cref="TWebDomainException"/> See <a href="https://corefork.telegram.org/constructor/webDomainException" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TWebDomainException), nameof(TWebDomainException))]
 public partial interface IWebDomainException : IObject

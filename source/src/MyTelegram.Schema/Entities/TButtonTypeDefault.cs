@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/buttonTypeDefault" /></para>
 /// </summary>
 [TlObject(0xc9dd90e9)]
 public sealed partial class TButtonTypeDefault : IButtonType

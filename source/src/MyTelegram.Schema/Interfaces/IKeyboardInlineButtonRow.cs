@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/KeyboardInlineButtonRow" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TKeyboardInlineButtonRow"/> See <a href="" /><br/>
+/// <see cref="TKeyboardInlineButtonRow"/> See <a href="https://corefork.telegram.org/constructor/keyboardInlineButtonRow" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TKeyboardInlineButtonRow), nameof(TKeyboardInlineButtonRow))]
 public partial interface IKeyboardInlineButtonRow : IObject

@@ -36,7 +36,7 @@ public sealed partial class TDisallowedGiftsSettings : IDisallowedGiftsSettings
     public bool DisallowPremiumGifts { get; set; }
 
     /// <summary>
-    ///  
+    /// Disallow the reception of gifts sent by channels.
     /// </summary>
     public bool DisallowStargiftsFromChannels { get; set; }
 

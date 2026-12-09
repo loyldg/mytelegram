@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para><c>403 BOT_VERIFIER_FORBIDDEN This bot cannot assign <a href="https://corefork.telegram.org/api/bots/verification">verification icons</a>.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.setCustomVerification" /></para>
 /// </summary>
 /// <remarks>

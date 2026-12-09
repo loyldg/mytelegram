@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/toncenter.ApiResponse" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TApiResponse"/> See <a href="" /><br/>
+/// <see cref="TApiResponse"/> See <a href="https://corefork.telegram.org/constructor/toncenter.apiResponse" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TApiResponse), nameof(TApiResponse))]
 public partial interface IApiResponse : IObject

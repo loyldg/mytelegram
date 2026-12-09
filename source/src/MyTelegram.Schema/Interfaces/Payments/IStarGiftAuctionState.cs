@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Describes a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>.
 /// <para>See <a href="https://corefork.telegram.org/type/payments.StarGiftAuctionState" /></para>
 /// </summary>
 /// <remarks>
@@ -13,36 +14,36 @@ namespace MyTelegram.Schema.Payments;
 public partial interface IStarGiftAuctionState : IObject
 {
     /// <summary>
-    ///  
+    /// The gift currently being distributed in the auction.
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     MyTelegram.Schema.IStarGift Gift { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionState" />
     /// </summary>
     MyTelegram.Schema.IStarGiftAuctionState State { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state related to the current user (i.e. info about placed bids, won gifts, and so on).
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionUserState" />
     /// </summary>
     MyTelegram.Schema.IStarGiftAuctionUserState UserState { get; set; }
 
     /// <summary>
-    ///  
+    /// Re-invoke the <a href="https://corefork.telegram.org/method/payments.getStarGiftAuctionState">payments.getStarGiftAuctionState</a> method after <code>timeout</code> seconds to keep receiving auction updates, see <a href="https://corefork.telegram.org/api/auctions">here »</a> for more info on the full flow.
     /// </summary>
     int Timeout { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned users
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned chats
     /// See <a href="https://corefork.telegram.org/type/Chat" />
     /// </summary>
     TVector<MyTelegram.Schema.IChat> Chats { get; set; }

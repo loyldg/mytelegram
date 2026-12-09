@@ -3,10 +3,27 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Transfer the ownership of a basic group, supergroup or channel to another user, see <a href="https://corefork.telegram.org/api/channel#transferring-ownership-of-a-group-channel">here »</a> for the full flow.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 CHANNELS_ADMIN_PUBLIC_TOO_MUCH You're admin of too many public channels, make some channels private to change the username of this channel.</c></para>
+/// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
+/// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
+/// <para><c>400 CHAT_MEMBER_ADD_FAILED Could not add participants.</c></para>
+/// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
+/// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid.</c></para>
+/// <para><c>400 PASSWORD_MISSING You must <a href="https://corefork.telegram.org/api/srp">enable 2FA</a> before executing this operation.</c></para>
+/// <para><c>400 PASSWORD_TOO_FRESH_%d The password was modified less than 24 hours ago, try again in %d seconds.</c></para>
+/// <para><c>400 SESSION_TOO_FRESH_%d This session was created less than 24 hours ago, try again in %d seconds.</c></para>
+/// <para><c>400 SRP_ID_INVALID Invalid SRP ID provided.</c></para>
+/// <para><c>400 USERS_TOO_MUCH The maximum number of users has been exceeded (to create a chat, for example).</c></para>
+/// <para><c>403 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups.</c></para>
+/// <para><c>400 USER_NOT_MUTUAL_CONTACT The provided user is not a mutual contact.</c></para>
+/// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.editChatCreator" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xf743b857)]
 public sealed partial class RequestEditChatCreator : IRequest<MyTelegram.Schema.IUpdates>
@@ -14,16 +31,19 @@ public sealed partial class RequestEditChatCreator : IRequest<MyTelegram.Schema.
     public uint ConstructorId => 0xf743b857;
 
     /// <summary>
+    /// Owned group/supergroup/channel.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
+    /// ID of the new owner.
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser UserId { get; set; }
 
     /// <summary>
+    /// The current account's <a href="https://corefork.telegram.org/api/srp">2FA password</a>.
     /// See <a href="https://corefork.telegram.org/type/InputCheckPasswordSRP" />
     /// </summary>
     public MyTelegram.Schema.IInputCheckPasswordSRP Password { get; set; }

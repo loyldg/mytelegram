@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Represents epic collectible gift attribute rarity.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftAttributeRarityEpic" /></para>
 /// </summary>
 [TlObject(0x78fbf3a8)]

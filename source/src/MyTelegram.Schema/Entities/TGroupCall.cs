@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Info about a group call or livestream
+/// Describes a <a href="https://corefork.telegram.org/api/group-calls">group call</a>.If the <code>min</code> flag is set, this is a partial (<code>min</code>) constructor: only a subset of its fields contains up-to-date information, and it must be merged into a previously cached non-<code>min</code> constructor as described below. If no full (non-<code>min</code>) constructor for this call was cached previously, the <code>min</code> constructor must be discarded.When <code>min</code> is set, the following mandatory fields may be used: <code>id</code>, <code>access_hash</code>, <code>participants_count</code> and <code>version</code>. In addition, <strong>only</strong> the following conditional fields may be used if present, subject to the usual <code>version</code> check:When <code>min</code> is set, the following fields <strong>must be ignored</strong>, keeping the values from the previously cached non-<code>min</code> constructor:The <code>join_date_asc</code> flag is set only when the call is created and never changes afterwards, so it too is not applied from a <code>min</code> constructor.
 /// <para>See <a href="https://corefork.telegram.org/constructor/groupCall" /></para>
 /// </summary>
 [TlObject(0xefb2b617)]
@@ -16,27 +16,27 @@ public sealed partial class TGroupCall : IGroupCall
     public int Flags { get; set; }
 
     /// <summary>
-    /// Whether the user should be muted upon joining the call
+    /// Whether the user should be muted upon joining the call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool JoinMuted { get; set; }
 
     /// <summary>
-    /// Whether the current user can change the value of the <code>join_muted</code> flag using <a href="https://corefork.telegram.org/method/phone.toggleGroupCallSettings">phone.toggleGroupCallSettings</a>
+    /// Whether the current user can change the value of the <code>join_muted</code> flag using <a href="https://corefork.telegram.org/method/phone.toggleGroupCallSettings">phone.toggleGroupCallSettings</a>. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool CanChangeJoinMuted { get; set; }
 
     /// <summary>
-    /// Specifies the ordering to use when locally sorting by date and displaying in the UI group call participants.
+    /// Specifies the ordering to use when locally sorting by date and displaying in the UI group call participants. Set only when the call is created and never changed afterwards, so it is not applied from a <code>min</code> constructor.
     /// </summary>
     public bool JoinDateAsc { get; set; }
 
     /// <summary>
-    /// Whether we subscribed to the scheduled call
+    /// Whether we subscribed to the scheduled call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool ScheduleStartSubscribed { get; set; }
 
     /// <summary>
-    /// Whether you can start streaming video into the call
+    /// Whether you can start streaming video into the call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool CanStartVideo { get; set; }
 
@@ -46,7 +46,7 @@ public sealed partial class TGroupCall : IGroupCall
     public bool RecordVideoActive { get; set; }
 
     /// <summary>
-    /// Whether RTMP streams are allowed
+    /// Whether this call uses <a href="https://corefork.telegram.org/api/group-calls#stream-mode">RTMP livestream mode »</a>
     /// </summary>
     public bool RtmpStream { get; set; }
 
@@ -61,22 +61,22 @@ public sealed partial class TGroupCall : IGroupCall
     public bool Conference { get; set; }
 
     /// <summary>
-    /// Whether we're created this group call.
+    /// Whether the current user created this group call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool Creator { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a> is enabled
     /// </summary>
     public bool MessagesEnabled { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether the current user may enable or disable the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a>. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public bool CanChangeMessagesEnabled { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether this is a partial constructor that must be merged into a previously cached non-<code>min</code> constructor, following the rules described above.
     /// </summary>
     public bool Min { get; set; }
 
@@ -101,7 +101,7 @@ public sealed partial class TGroupCall : IGroupCall
     public string? Title { get; set; }
 
     /// <summary>
-    /// DC ID to be used for livestream chunks
+    /// Media DC ID to use for <a href="https://corefork.telegram.org/api/group-calls#downloading-media-chunks">RTMP stream requests »</a>. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public int? StreamDcId { get; set; }
 
@@ -116,32 +116,32 @@ public sealed partial class TGroupCall : IGroupCall
     public int? ScheduleDate { get; set; }
 
     /// <summary>
-    /// Number of people currently streaming video into the call
+    /// Number of people currently streaming video into the call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public int? UnmutedVideoCount { get; set; }
 
     /// <summary>
-    /// Maximum number of people allowed to stream video into the call
+    /// Maximum number of people allowed to stream video into the call. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public int UnmutedVideoLimit { get; set; }
 
     /// <summary>
-    /// Version
+    /// Revision used to apply <a href="https://corefork.telegram.org/api/group-calls#applying-group-call-updates">group call updates »</a>
     /// </summary>
     public int Version { get; set; }
 
     /// <summary>
-    /// Invitation link for the conference.
+    /// Invitation link for a <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference call »</a>. Must be ignored if the <code>min</code> flag is set.
     /// </summary>
     public string? InviteLink { get; set; }
 
     /// <summary>
-    ///  
+    /// Minimum Stars donation required from users other than the live story owner to send a <a href="https://corefork.telegram.org/api/group-calls#paid-live-story-comments">paid comment »</a>; <code>0</code> or no value allows free comments
     /// </summary>
     public long? SendPaidMessagesStars { get; set; }
 
     /// <summary>
-    ///  
+    /// Default peer displayed as the author of <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">live story comments and reactions »</a>. Must be ignored if the <code>min</code> flag is set.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? DefaultSendAs { get; set; }

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNELS_ADMIN_LOCATED_TOO_MUCH The user has reached the limit of public geogroups.</c></para>
-/// <para><c>400 CHANNELS_ADMIN_PUBLIC_TOO_MUCH You're admin of too many public channels, make some channels private to change the username of this channel. </c></para>
+/// <para><c>400 CHANNELS_ADMIN_PUBLIC_TOO_MUCH You're admin of too many public channels, make some channels private to change the username of this channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getAdminedPublicChannels" /></para>
 /// </summary>
 /// <remarks>
@@ -29,7 +29,7 @@ public sealed partial class RequestGetAdminedPublicChannels : IRequest<MyTelegra
     public bool ByLocation { get; set; }
 
     /// <summary>
-    /// If set and the user has reached the limit of owned public <a href="https://corefork.telegram.org/api/channel">channels/supergroups/geogroups</a>, instead of returning the channel list one of the specified <a href="https://corefork.telegram.org/#possible-errors">errors</a> will be returned.<br/>Useful to check if a new public channel can indeed be created, even before asking the user to enter a channel username to use in <a href="https://corefork.telegram.org/method/channels.checkUsername">channels.checkUsername</a>/<a href="https://corefork.telegram.org/method/channels.updateUsername">channels.updateUsername</a>.
+    /// If set and the user has reached the limit of owned public <a href="https://corefork.telegram.org/api/channel">channels/supergroups/geogroups</a>, instead of returning the channel list one of the specified <a href="#possible-errors">errors</a> will be returned.<br/>Useful to check if a new public channel can indeed be created, even before asking the user to enter a channel username to use in <a href="https://corefork.telegram.org/method/channels.checkUsername">channels.checkUsername</a>/<a href="https://corefork.telegram.org/method/channels.updateUsername">channels.updateUsername</a>.
     /// </summary>
     public bool CheckLimit { get; set; }
 

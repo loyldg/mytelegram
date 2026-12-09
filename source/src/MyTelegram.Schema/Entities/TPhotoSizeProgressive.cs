@@ -11,7 +11,7 @@ public sealed partial class TPhotoSizeProgressive : IPhotoSize
 {
     public uint ConstructorId => 0xfa3efb95;
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/files#image-thumbnail-types">Photosize type »</a>
+    /// <a href="https://corefork.telegram.org/api/files#photosizetype-values">PhotoSize.type value »</a>
     /// </summary>
     public string Type { get; set; }
 

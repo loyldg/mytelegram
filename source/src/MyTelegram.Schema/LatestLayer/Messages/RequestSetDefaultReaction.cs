@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Change default emoji reaction to use in the quick reaction menu: the value is synced across devices and can be fetched using <a href="https://corefork.telegram.org/method/help.getConfig">help.getConfig, <code>reactions_default</code> field</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 REACTION_INVALID The specified reaction is invalid. </c></para>
+/// <para><c>400 REACTION_INVALID The specified reaction is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.setDefaultReaction" /></para>
 /// </summary>
 /// <remarks>

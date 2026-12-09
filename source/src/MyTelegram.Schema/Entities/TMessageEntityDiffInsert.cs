@@ -3,14 +3,21 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Represents an diff addition: render it by simply <u>underlining</u> the specified section and coloring it in green, see <a href="https://corefork.telegram.org/api/entities#diff-entities">here »</a> for more info on how to render diff entities.
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageEntityDiffInsert" /></para>
 /// </summary>
 [TlObject(0x71777116)]
 public sealed partial class TMessageEntityDiffInsert : IMessageEntity
 {
     public uint ConstructorId => 0x71777116;
+    /// <summary>
+    /// Offset of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Offset { get; set; }
 
+    /// <summary>
+    /// Length of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Length { get; set; }
 
 

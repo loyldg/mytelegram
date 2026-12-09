@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Add an answer option to an <a href="https://corefork.telegram.org/api/poll#open-answer-polls">open-answer poll »</a>
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.addPollAnswer" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x19bc4b6d)]
 public sealed partial class RequestAddPollAnswer : IRequest<MyTelegram.Schema.IUpdates>
@@ -14,13 +18,18 @@ public sealed partial class RequestAddPollAnswer : IRequest<MyTelegram.Schema.IU
     public uint ConstructorId => 0x19bc4b6d;
 
     /// <summary>
+    /// Peer where the poll is located
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
+    /// <summary>
+    /// Message ID of the poll
+    /// </summary>
     public int MsgId { get; set; }
 
     /// <summary>
+    /// The new answer option to add, use <a href="https://corefork.telegram.org/constructor/inputPollAnswer">inputPollAnswer</a>
     /// See <a href="https://corefork.telegram.org/type/PollAnswer" />
     /// </summary>
     public MyTelegram.Schema.IPollAnswer Answer { get; set; }

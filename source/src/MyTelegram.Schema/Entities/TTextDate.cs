@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textDate" /></para>
 /// </summary>
 [TlObject(0xa5b45e2b)]
 public sealed partial class TTextDate : IRichText

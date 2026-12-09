@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Credential used to register a <a href="https://corefork.telegram.org/api/passkeys">passkey »</a> or to log in with one.
 /// <para>See <a href="https://corefork.telegram.org/type/InputPasskeyCredential" /></para>
 /// </summary>
 /// <remarks>

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Fetch dice game information.
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getEmojiGameInfo" /></para>
 /// </summary>
 /// <remarks>

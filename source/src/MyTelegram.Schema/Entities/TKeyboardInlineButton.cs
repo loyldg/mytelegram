@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/keyboardInlineButton" /></para>
 /// </summary>
 [TlObject(0x11c1a322)]
 public sealed partial class TKeyboardInlineButton : IKeyboardInlineButton

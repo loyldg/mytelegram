@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Represents a <a href="https://corefork.telegram.org/api/colors">color palette »</a> associated to a <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>, see <a href="https://corefork.telegram.org/api/colors#collectible-gift-palettes">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/peerColorCollectible" /></para>
 /// </summary>
 [TlObject(0xb9c0639a)]
@@ -15,37 +16,37 @@ public sealed partial class TPeerColorCollectible : IPeerColor
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// ID of the <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>.
     /// </summary>
     public long CollectibleId { get; set; }
 
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID »</a> of the collectible gift: a single copy of this custom emoji should be displayed as-is (without recoloring it, unlike for <code>background_emoji_id</code>) in the top-right corner of the palette.
     /// </summary>
     public long GiftEmojiId { get; set; }
 
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID »</a> used to generate the pattern.
     /// </summary>
     public long BackgroundEmojiId { get; set; }
 
     /// <summary>
-    ///  
+    /// Accent color in RGB24 format, used for reply backgrounds and the user's name in messages.
     /// </summary>
     public int AccentColor { get; set; }
 
     /// <summary>
-    ///  
+    /// 1-3 RGB24 colors to be used in the reply strip.
     /// </summary>
     public TVector<int> Colors { get; set; }
 
     /// <summary>
-    ///  
+    /// Accent color in RGB24 format, used for reply backgrounds and the user's name in messages in dark mode (fallback to <code>accent_color</code> if absent).
     /// </summary>
     public int? DarkAccentColor { get; set; }
 
     /// <summary>
-    ///  
+    /// 1-3 RGB24 colors to be used in the reply strip in dark mode (fallback to <code>colors</code> if absent).
     /// </summary>
     public TVector<int>? DarkColors { get; set; }
 

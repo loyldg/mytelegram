@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/toncenter.performApiRequest" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x8d7bdd61)]
 public sealed partial class RequestPerformApiRequest : IRequest<MyTelegram.Schema.Toncenter.IApiResponse>

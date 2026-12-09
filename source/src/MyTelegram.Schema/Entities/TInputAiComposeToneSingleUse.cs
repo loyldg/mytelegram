@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneSingleUse" /></para>
 /// </summary>
 [TlObject(0xe0c35af)]
 public sealed partial class TInputAiComposeToneSingleUse : IInputAiComposeTone

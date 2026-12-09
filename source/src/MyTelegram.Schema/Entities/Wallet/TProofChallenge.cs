@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.proofChallenge" /></para>
 /// </summary>
 [TlObject(0x99e41707)]
 public sealed partial class TProofChallenge : IProofChallenge

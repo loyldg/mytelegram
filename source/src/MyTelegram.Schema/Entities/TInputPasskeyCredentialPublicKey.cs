@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Public-key passkey credential used both for registration and for login, see <a href="https://corefork.telegram.org/api/passkeys#creating-a-passkey">creating a passkey »</a> and <a href="https://corefork.telegram.org/api/passkeys#logging-in-with-a-passkey">logging in with a passkey »</a> for the full flows.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputPasskeyCredentialPublicKey" /></para>
 /// </summary>
 [TlObject(0x3c27b78f)]
@@ -10,17 +11,17 @@ public sealed partial class TInputPasskeyCredentialPublicKey : IInputPasskeyCred
 {
     public uint ConstructorId => 0x3c27b78f;
     /// <summary>
-    ///  
+    /// <code>id</code> field of a <a href="https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential">PublicKeyCredential</a>, passed as-is without base64url-decoding when using the JSON representation
     /// </summary>
     public string Id { get; set; }
 
     /// <summary>
-    ///  
+    /// <code>rawId</code> field of a <a href="https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential">PublicKeyCredential</a>, passed as-is without base64url-decoding when using the JSON representation
     /// </summary>
     public string RawId { get; set; }
 
     /// <summary>
-    ///  
+    /// Registration or login response.
     /// See <a href="https://corefork.telegram.org/type/InputPasskeyResponse" />
     /// </summary>
     public MyTelegram.Schema.IInputPasskeyResponse Response { get; set; }

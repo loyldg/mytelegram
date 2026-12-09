@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendBotRequestedPeer" /></para>
 /// </summary>
 /// <remarks>
@@ -18,6 +18,9 @@ public sealed partial class RequestSendBotRequestedPeer : IRequest<MyTelegram.Sc
 {
     public uint ConstructorId => 0x6c5cf2a7;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
@@ -31,6 +34,9 @@ public sealed partial class RequestSendBotRequestedPeer : IRequest<MyTelegram.Sc
     /// </summary>
     public int? MsgId { get; set; }
 
+    /// <summary>
+    /// If the button was prepared for a <a href="https://corefork.telegram.org/api/bots/buttons#requesting-peers-via-mini-apps">Mini App »</a>, the Mini App request ID returned by <a href="https://corefork.telegram.org/method/bots.requestWebViewButton">bots.requestWebViewButton</a>.
+    /// </summary>
     public string? WebappReqId { get; set; }
 
     /// <summary>

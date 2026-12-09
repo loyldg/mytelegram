@@ -16,7 +16,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 SEND_AS_PEER_INVALID You can't send messages as the specified peer.</c></para>
 /// <para><c>400 THEME_PARAMS_INVALID The specified <code>theme_params</code> field is invalid.</c></para>
 /// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestWebView" /></para>
 /// </summary>
 /// <remarks>

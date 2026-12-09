@@ -131,7 +131,7 @@ public partial interface IConfig : IObject
     int PushChatLimit { get; set; }
 
     /// <summary>
-    /// Only messages with age smaller than the one specified can be edited
+    /// Only messages with age (in seconds) smaller than the one specified in this field can be edited
     /// </summary>
     int EditTimeLimit { get; set; }
 
@@ -161,7 +161,7 @@ public partial interface IConfig : IObject
     int ChannelsReadMediaPeriod { get; set; }
 
     /// <summary>
-    /// Temporary <a href="https://corefork.telegram.org/passport">passport</a> sessions
+    /// Number of <a href="https://corefork.telegram.org/api/datacenter#parallel-sessions">parallel sessions</a> the client may open to the main connection of its home DC to increase throughput; if absent or <code>≤ 1</code>, a single main session must be used
     /// </summary>
     int? TmpSessions { get; set; }
 

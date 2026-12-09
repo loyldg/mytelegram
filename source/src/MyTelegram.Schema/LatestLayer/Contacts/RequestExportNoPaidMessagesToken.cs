@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Contacts;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/contacts.exportNoPaidMessagesToken" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x83c586ae)]
 public sealed partial class RequestExportNoPaidMessagesToken : IRequest<MyTelegram.Schema.IExportedNoPaidMessagesToken>

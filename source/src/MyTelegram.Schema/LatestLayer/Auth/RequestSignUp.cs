@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>400 PHONE_CODE_INVALID The provided phone code is invalid.</c></para>
 /// <para><c>400 PHONE_NUMBER_FLOOD You asked for the code too many times.</c></para>
 /// <para><c>406 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
-/// <para><c>400 PHONE_NUMBER_OCCUPIED The phone number is already in use. </c></para>
+/// <para><c>400 PHONE_NUMBER_OCCUPIED The phone number is already in use.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.signUp" /></para>
 /// </summary>
 /// <remarks>

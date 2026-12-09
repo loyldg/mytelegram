@@ -6,10 +6,17 @@ namespace MyTelegram.Schema.Updates;
 /// Incomplete list of occurred events.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updates.differenceSlice" /></para>
 /// </summary>
-[TlObject(0xa8fb1981)]
+[TlObject(0x7c52f53)]
 public sealed partial class TDifferenceSlice : IDifference
 {
-    public uint ConstructorId => 0xa8fb1981;
+    public uint ConstructorId => 0x7c52f53;
+    public int Flags { get; set; }
+
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/ForumTopic" />
+    /// </summary>
+    public TVector<MyTelegram.Schema.IForumTopic>? Topics { get; set; }
+
     /// <summary>
     /// List of new messages
     /// See <a href="https://corefork.telegram.org/type/Message" />
@@ -46,10 +53,19 @@ public sealed partial class TDifferenceSlice : IDifference
     /// </summary>
     public MyTelegram.Schema.Updates.IState IntermediateState { get; set; }
 
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (Topics?.Count > 0) { flags = flags.SetBit(0); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
+        writer.Write(flags);
+        if (flags.IsBitSet(0)) { writer.Write(Topics); }
         writer.Write(NewMessages);
         writer.Write(NewEncryptedMessages);
         writer.Write(OtherUpdates);
@@ -60,6 +76,8 @@ public sealed partial class TDifferenceSlice : IDifference
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { Topics = buffer.Read<TVector<MyTelegram.Schema.IForumTopic>>(); }
         NewMessages = buffer.Read<TVector<MyTelegram.Schema.IMessage>>();
         NewEncryptedMessages = buffer.Read<TVector<MyTelegram.Schema.IEncryptedMessage>>();
         OtherUpdates = buffer.Read<TVector<MyTelegram.Schema.IUpdate>>();

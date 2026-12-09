@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHANNEL_MONOFORUM_UNSUPPORTED <a href="https://corefork.telegram.org/api/channel#monoforums">Monoforums</a> do not support this feature.</c></para>
 /// <para><c>406 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>403 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
-/// <para><c>400 MSG_ID_INVALID Invalid message ID provided. </c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getParticipants" /></para>
 /// </summary>
 /// <remarks>

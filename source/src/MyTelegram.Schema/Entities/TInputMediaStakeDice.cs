@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Dice game media.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputMediaStakeDice" /></para>
 /// </summary>
 [TlObject(0xf3a9244a)]
@@ -10,17 +11,17 @@ public sealed partial class TInputMediaStakeDice : IInputMedia
 {
     public uint ConstructorId => 0xf3a9244a;
     /// <summary>
-    ///  
+    /// Game hash.
     /// </summary>
     public string GameHash { get; set; }
 
     /// <summary>
-    ///  
+    /// Amount.
     /// </summary>
     public long TonAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Client seed.
     /// </summary>
     public ReadOnlyMemory<byte> ClientSeed { get; set; }
 

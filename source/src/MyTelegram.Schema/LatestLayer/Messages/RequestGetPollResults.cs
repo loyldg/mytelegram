@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getPollResults" /></para>
 /// </summary>
 /// <remarks>
@@ -29,6 +29,9 @@ public sealed partial class RequestGetPollResults : IRequest<MyTelegram.Schema.I
     /// </summary>
     public int MsgId { get; set; }
 
+    /// <summary>
+    /// Pass the <code>poll.hash</code> from the last received poll state; the server skips returning unchanged data
+    /// </summary>
     public long PollHash { get; set; }
 
 

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/wallet.tonConnectNextEventId" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x775d7244)]
 public sealed partial class RequestTonConnectNextEventId : IRequest<MyTelegram.Schema.ITonConnectNextEventId>

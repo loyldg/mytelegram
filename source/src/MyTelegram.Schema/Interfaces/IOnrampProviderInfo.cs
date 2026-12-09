@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/OnrampProviderInfo" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TOnrampProviderInfo"/> See <a href="" /><br/>
+/// <see cref="TOnrampProviderInfo"/> See <a href="https://corefork.telegram.org/constructor/onrampProviderInfo" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TOnrampProviderInfo), nameof(TOnrampProviderInfo))]
 public partial interface IOnrampProviderInfo : IObject

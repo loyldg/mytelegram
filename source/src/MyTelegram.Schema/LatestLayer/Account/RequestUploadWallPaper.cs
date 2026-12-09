@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 WALLPAPER_FILE_INVALID The specified wallpaper file is invalid.</c></para>
-/// <para><c>400 WALLPAPER_MIME_INVALID The specified wallpaper MIME type is invalid. </c></para>
+/// <para><c>400 WALLPAPER_MIME_INVALID The specified wallpaper MIME type is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.uploadWallPaper" /></para>
 /// </summary>
 /// <remarks>

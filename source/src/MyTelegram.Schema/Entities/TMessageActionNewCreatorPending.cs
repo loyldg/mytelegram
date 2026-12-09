@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Service message: emitted to a supergroup when the <a href="https://corefork.telegram.org/api/channel#leaving-groups-channels">group/channel creator leaves the group »</a>, indicating that ownership transfer is pending. The <code>new_creator_id</code> user will become the new owner after 7 days if the old owner does not rejoin.Sent from the user ID of the old owner.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionNewCreatorPending" /></para>
 /// </summary>
 [TlObject(0xb07ed085)]
@@ -10,7 +11,7 @@ public sealed partial class TMessageActionNewCreatorPending : IMessageAction
 {
     public uint ConstructorId => 0xb07ed085;
     /// <summary>
-    ///  
+    /// The ID of the user who will become the new owner of the group/channel after 7 days if the old owner does not rejoin.
     /// </summary>
     public long NewCreatorId { get; set; }
 

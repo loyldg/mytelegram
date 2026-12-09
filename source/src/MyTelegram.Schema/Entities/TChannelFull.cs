@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/channelFull" /></para>
 /// </summary>
 [TlObject(0xc4c4dd40)]
-public sealed partial class TChannelFull : IChatFull, ILayeredChannelFull
+public sealed partial class TChannelFull : IChatFull
 {
     public uint ConstructorId => 0xc4c4dd40;
     /// <summary>
@@ -51,7 +51,7 @@ public sealed partial class TChannelFull : IChatFull, ILayeredChannelFull
     public bool CanViewStats { get; set; }
 
     /// <summary>
-    /// Whether any anonymous admin of this supergroup was blocked: if set, you won't receive messages from anonymous group admins in <a href="https://corefork.telegram.org/api/discussion">discussion replies via @replies</a>
+    /// Whether any anonymous admin of this supergroup was blocked: if set, you won't receive messages from <a href="https://corefork.telegram.org/api/rights#anonymous-admins">anonymous group admins »</a> in <a href="https://corefork.telegram.org/api/discussion">discussion replies via @replies</a>
     /// </summary>
     public bool Blocked { get; set; }
 
@@ -264,7 +264,7 @@ public sealed partial class TChannelFull : IChatFull, ILayeredChannelFull
     public int Pts { get; set; }
 
     /// <summary>
-    /// Livestream or group call information
+    /// Active or scheduled <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a> associated with this supergroup/channel
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall? Call { get; set; }
@@ -280,7 +280,7 @@ public sealed partial class TChannelFull : IChatFull, ILayeredChannelFull
     public TVector<string>? PendingSuggestions { get; set; }
 
     /// <summary>
-    /// When using <a href="https://corefork.telegram.org/method/phone.getGroupCallJoinAs">phone.getGroupCallJoinAs</a> to get a list of peers that can be used to join a group call, this field indicates the peer that should be selected by default.
+    /// Explicitly saved default peer used to join this supergroup/channel's <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>; if absent, the current user is used
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? GroupcallDefaultJoinAs { get; set; }
@@ -448,7 +448,7 @@ public sealed partial class TChannelFull : IChatFull, ILayeredChannelFull
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);

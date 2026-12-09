@@ -33,10 +33,10 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 GROUPED_MEDIA_INVALID Invalid grouped media.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
 /// <para><c>400 MEDIA_EMPTY The provided media object is invalid.</c></para>
+/// <para><c>400 MEDIA_FILE_INVALID The specified media file is invalid.</c></para>
 /// <para><c>400 MESSAGE_IDS_EMPTY No message ids were provided.</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>500 NEED_DOC_INVALID  </c></para>
 /// <para><c>406 PAYMENT_UNSUPPORTED A detailed description of the error will be received separately as described <a href="https://corefork.telegram.org/api/errors#406-not-acceptable">here »</a>.</c></para>
 /// <para><c>406 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
@@ -58,10 +58,11 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>406 TOPIC_CLOSED This topic was closed, you can't send messages to it anymore.</c></para>
 /// <para><c>406 TOPIC_DELETED The specified topic was deleted.</c></para>
 /// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
+/// <para><c>400 USER_BOT_TO_BOT_DISABLED Bot-to-bot messaging is disabled because one of the two bots hasn't enabled the Bot to Bot setting in @BotFather.</c></para>
 /// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
 /// <para><c>400 USER_IS_BOT Bots can't send messages to other bots.</c></para>
 /// <para><c>403 VOICE_MESSAGES_FORBIDDEN This user's privacy settings forbid you from sending voice messages.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.forwardMessages" /></para>
 /// </summary>
 /// <remarks>
@@ -103,7 +104,7 @@ public sealed partial class RequestForwardMessages : IRequest<MyTelegram.Schema.
     public bool DropMediaCaptions { get; set; }
 
     /// <summary>
-    /// Only for bots, disallows further re-forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">content protection</a> enabled
+    /// Only for bots, disallows further re-forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">content protection</a> enabled
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -126,7 +127,7 @@ public sealed partial class RequestForwardMessages : IRequest<MyTelegram.Schema.
     public TVector<int> Id { get; set; }
 
     /// <summary>
-    /// Random ID to prevent resending of messages
+    /// Random ID to prevent resending of messages. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public TVector<long> RandomId { get; set; }
 
@@ -153,7 +154,7 @@ public sealed partial class RequestForwardMessages : IRequest<MyTelegram.Schema.
     public int? ScheduleDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Once sent, this message will be automatically re-scheduled to be re-sent again this many seconds in the future, see <a href="https://corefork.telegram.org/api/scheduled-messages#repeating-scheduled-messages">here »</a> for more info on repeating scheduled messages.
     /// </summary>
     public int? ScheduleRepeatPeriod { get; set; }
 
@@ -170,7 +171,7 @@ public sealed partial class RequestForwardMessages : IRequest<MyTelegram.Schema.
     public MyTelegram.Schema.IInputQuickReplyShortcut? QuickReplyShortcut { get; set; }
 
     /// <summary>
-    ///  
+    /// Specifies a <a href="https://corefork.telegram.org/api/effects">message effect »</a> to use for the message.
     /// </summary>
     public long? Effect { get; set; }
 

@@ -21,7 +21,7 @@ public partial interface IStarGift : IObject
     int Flags { get; set; }
 
     /// <summary>
-    /// Identifier of the collectible gift.
+    /// Unique identifier of this collectible gift.
     /// </summary>
     long Id { get; set; }
 }

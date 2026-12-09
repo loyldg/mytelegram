@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// This constructor allows setting a custom background color and custom emoji label for a button, see <a href="https://corefork.telegram.org/api/bots/buttons#button-styles">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/keyboardButtonStyle" /></para>
 /// </summary>
 [TlObject(0x4fdd3430)]
@@ -15,22 +16,22 @@ public sealed partial class TKeyboardButtonStyle : IKeyboardButtonStyle
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// A dark blue color, recommended for main actions.
     /// </summary>
     public bool BgPrimary { get; set; }
 
     /// <summary>
-    ///  
+    /// A red color, recommended for destructive actions.
     /// </summary>
     public bool BgDanger { get; set; }
 
     /// <summary>
-    ///  
+    /// A green color, recommended for positive actions.
     /// </summary>
     public bool BgSuccess { get; set; }
 
     /// <summary>
-    ///  
+    /// The ID of a <a href="https://corefork.telegram.org/api/custom-emoji">custom emoji</a> to be displayed before the button's label.
     /// </summary>
     public long? Icon { get; set; }
 

@@ -3,9 +3,11 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
+/// Complete passkey registration for the current account, see <a href="https://corefork.telegram.org/api/passkeys#creating-a-passkey">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CREDENTIAL_INVALID   </c></para>
+/// <para><c>400 CREDENTIAL_INVALID The specified credential is invalid.</c></para>
+/// <para><c>400 PASSKEY_ORIGIN_MISMATCH Third-party clients currently don't support passkeys even when changing the origin.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.registerPasskey" /></para>
 /// </summary>
 /// <remarks>
@@ -17,7 +19,7 @@ public sealed partial class RequestRegisterPasskey : IRequest<MyTelegram.Schema.
     public uint ConstructorId => 0x55b41fd6;
 
     /// <summary>
-    ///  
+    /// Registration result.
     /// See <a href="https://corefork.telegram.org/type/InputPasskeyCredential" />
     /// </summary>
     public MyTelegram.Schema.IInputPasskeyCredential Credential { get; set; }

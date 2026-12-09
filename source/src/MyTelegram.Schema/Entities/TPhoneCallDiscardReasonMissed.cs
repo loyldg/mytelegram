@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// The phone call was missed
+/// The phone call was missed, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallDiscardReasonMissed" /></para>
 /// </summary>
 [TlObject(0x85e42301)]

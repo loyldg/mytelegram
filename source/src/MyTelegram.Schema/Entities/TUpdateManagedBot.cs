@@ -3,16 +3,26 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <a href="https://corefork.telegram.org/api/bots/managed-bots">Manager bots</a> only: a bot managed by the currently logged in bot was created or updated.
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateManagedBot" /></para>
 /// </summary>
 [TlObject(0x4880ed9a)]
 public sealed partial class TUpdateManagedBot : IUpdate
 {
     public uint ConstructorId => 0x4880ed9a;
+    /// <summary>
+    /// The ID of the user that owns of the newly created or edited managed bot.
+    /// </summary>
     public long UserId { get; set; }
 
+    /// <summary>
+    /// The ID of the managed bot.
+    /// </summary>
     public long BotId { get; set; }
 
+    /// <summary>
+    /// New <strong>qts</strong> value, see <a href="https://corefork.telegram.org/api/updates">updates »</a> for more info.
+    /// </summary>
     public int Qts { get; set; }
 
 

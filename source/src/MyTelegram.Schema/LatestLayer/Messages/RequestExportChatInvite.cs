@@ -18,7 +18,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 PRICING_CHAT_INVALID The pricing for the <a href="https://corefork.telegram.org/api/subscriptions">subscription</a> is invalid, the maximum price is specified in the <a href="https://corefork.telegram.org/api/config#stars-subscription-amount-max"><code>stars_subscription_amount_max</code> config key »</a>.</c></para>
 /// <para><c>400 SUBSCRIPTION_PERIOD_INVALID The specified subscription_pricing.period is invalid.</c></para>
-/// <para><c>400 USAGE_LIMIT_INVALID The specified usage limit is invalid. </c></para>
+/// <para><c>400 USAGE_LIMIT_INVALID The specified usage limit is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.exportChatInvite" /></para>
 /// </summary>
 /// <remarks>

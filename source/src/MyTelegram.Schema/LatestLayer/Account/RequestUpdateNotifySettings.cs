@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SETTINGS_INVALID Invalid settings were provided. </c></para>
+/// <para><c>400 SETTINGS_INVALID Invalid settings were provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.updateNotifySettings" /></para>
 /// </summary>
 /// <remarks>

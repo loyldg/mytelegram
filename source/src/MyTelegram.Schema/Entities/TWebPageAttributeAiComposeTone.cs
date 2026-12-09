@@ -3,12 +3,16 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <a href="https://corefork.telegram.org/type/WebPageAttribute">Webpage attribute</a> attached to a <a href="https://corefork.telegram.org/constructor/webPage">webPage</a> of type <code>telegram_aicomposetone</code>, generated when previewing a shared <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> via an <a href="https://corefork.telegram.org/api/links#ai-compose-tone-links">AI compose tone link »</a>.
+/// <para>See <a href="https://corefork.telegram.org/constructor/webPageAttributeAiComposeTone" /></para>
 /// </summary>
 [TlObject(0x7781fe18)]
 public sealed partial class TWebPageAttributeAiComposeTone : IWebPageAttribute
 {
     public uint ConstructorId => 0x7781fe18;
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID</a> of the tone's icon
+    /// </summary>
     public long EmojiId { get; set; }
 
 

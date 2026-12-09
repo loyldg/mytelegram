@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Indo about an <a href="https://corefork.telegram.org/api/bots/referrals">affiliate program offered by a bot</a>
+/// Info about an <a href="https://corefork.telegram.org/api/bots/referrals">affiliate program offered by a bot</a>
 /// <para>See <a href="https://corefork.telegram.org/constructor/starRefProgram" /></para>
 /// </summary>
 [TlObject(0xdd0c66f2)]

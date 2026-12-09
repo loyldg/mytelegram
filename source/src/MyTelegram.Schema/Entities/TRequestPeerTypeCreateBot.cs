@@ -3,18 +3,31 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Used in a <a href="https://corefork.telegram.org/constructor/keyboardButtonRequestPeer">keyboardButtonRequestPeer</a> by a <a href="https://corefork.telegram.org/api/bots/managed-bots">manager bot</a> to ask a user to create a new <a href="https://corefork.telegram.org/api/bots/managed-bots">managed bot »</a>, see <a href="https://corefork.telegram.org/api/bots/buttons#requesting-a-managed-bot">here »</a> for more info.
+/// <para>See <a href="https://corefork.telegram.org/constructor/requestPeerTypeCreateBot" /></para>
 /// </summary>
 [TlObject(0x3e81e078)]
 public sealed partial class TRequestPeerTypeCreateBot : IRequestPeerType
 {
     public uint ConstructorId => 0x3e81e078;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// If set, requests to create a managed bot; must always be set.
+    /// </summary>
     public bool BotManaged { get; set; }
 
+    /// <summary>
+    /// If set, the name to pre-fill in the managed bot creation flow
+    /// </summary>
     public string? SuggestedName { get; set; }
 
+    /// <summary>
+    /// If set, the username to pre-fill in the managed bot creation flow
+    /// </summary>
     public string? SuggestedUsername { get; set; }
 
     public int CalculateFlags()

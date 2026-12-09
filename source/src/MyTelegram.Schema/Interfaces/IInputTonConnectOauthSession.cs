@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InputTonConnectOauthSession" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputTonConnectOauthSession"/> See <a href="" /><br/>
+/// <see cref="TInputTonConnectOauthSession"/> See <a href="https://corefork.telegram.org/constructor/inputTonConnectOauthSession" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputTonConnectOauthSession), nameof(TInputTonConnectOauthSession))]
 public partial interface IInputTonConnectOauthSession : IObject

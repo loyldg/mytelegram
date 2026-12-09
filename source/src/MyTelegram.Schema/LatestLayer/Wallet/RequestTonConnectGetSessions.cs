@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/wallet.tonConnectGetSessions" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xa7ffb56e)]
 public sealed partial class RequestTonConnectGetSessions : IRequest<MyTelegram.Schema.Wallet.ITonConnectSessions>

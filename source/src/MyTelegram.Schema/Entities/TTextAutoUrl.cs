@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textAutoUrl" /></para>
 /// </summary>
 [TlObject(0xac6a83aa)]
 public sealed partial class TTextAutoUrl : IRichText

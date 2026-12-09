@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// User actions. Use this to provide users with detailed info about their chat partner's actions: typing or sending attachments of all kinds.
+/// User actions. Use this to provide users with detailed info about their chat partner's actions: typing or sending attachments of all kinds.API schema:
 /// <para>See <a href="https://corefork.telegram.org/type/SendMessageAction" /></para>
 /// </summary>
 /// <remarks>
@@ -27,9 +27,9 @@ namespace MyTelegram.Schema;
 /// <see cref="TSendMessageEmojiInteraction"/> See <a href="https://corefork.telegram.org/constructor/sendMessageEmojiInteraction" /><br/>
 /// <see cref="TSendMessageEmojiInteractionSeen"/> See <a href="https://corefork.telegram.org/constructor/sendMessageEmojiInteractionSeen" /><br/>
 /// <see cref="TSendMessageTextDraftAction"/> See <a href="https://corefork.telegram.org/constructor/sendMessageTextDraftAction" /><br/>
-/// <see cref="TInputSendMessageRichMessageDraftAction"/> See <a href="" /><br/>
-/// <see cref="TSendMessageRichMessageDraftAction"/> See <a href="" /><br/>
-/// <see cref="TSendMessageStopDraftAction"/> See <a href="" /><br/>
+/// <see cref="TInputSendMessageRichMessageDraftAction"/> See <a href="https://corefork.telegram.org/constructor/inputSendMessageRichMessageDraftAction" /><br/>
+/// <see cref="TSendMessageRichMessageDraftAction"/> See <a href="https://corefork.telegram.org/constructor/sendMessageRichMessageDraftAction" /><br/>
+/// <see cref="TSendMessageStopDraftAction"/> See <a href="https://corefork.telegram.org/constructor/sendMessageStopDraftAction" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TSendMessageTypingAction), nameof(TSendMessageTypingAction))]
 [JsonDerivedType(typeof(TSendMessageCancelAction), nameof(TSendMessageCancelAction))]

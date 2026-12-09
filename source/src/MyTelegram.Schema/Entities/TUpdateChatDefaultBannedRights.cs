@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Default banned rights in a <a href="https://corefork.telegram.org/api/channel">normal chat</a> were updated
+/// Default banned rights in a <a href="https://corefork.telegram.org/api/channel#basic-groups">basic group</a> were updated
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateChatDefaultBannedRights" /></para>
 /// </summary>
 [TlObject(0x54c01850)]
@@ -23,7 +23,7 @@ public sealed partial class TUpdateChatDefaultBannedRights : IUpdate
     public MyTelegram.Schema.IChatBannedRights DefaultBannedRights { get; set; }
 
     /// <summary>
-    /// Version
+    /// Used similarly to <code>pts</code> values to deduplicate/update outdated chat information as specified <a href="https://corefork.telegram.org/api/peers#basic-group-updates">here »</a>.
     /// </summary>
     public int Version { get; set; }
 

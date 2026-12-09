@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/dialog" /></para>
 /// </summary>
 [TlObject(0xfc89f7f3)]
-public sealed partial class TDialog : ILayeredDialog
+public sealed partial class TDialog : IDialog
 {
     public uint ConstructorId => 0xfc89f7f3;
     /// <summary>
@@ -29,6 +29,8 @@ public sealed partial class TDialog : ILayeredDialog
     /// Users may also choose to display messages from all topics of a <a href="https://corefork.telegram.org/api/forum">forum</a> as if they were sent to a normal group, using a "View as messages" setting in the local client.  <br/>This setting only affects the current account, and is synced to other logged in sessions using the <a href="https://corefork.telegram.org/method/channels.toggleViewForumAsMessages">channels.toggleViewForumAsMessages</a> method; invoking this method will update the value of this flag.
     /// </summary>
     public bool ViewForumAsMessages { get; set; }
+
+    public bool Spam { get; set; }
 
     /// <summary>
     /// The chat
@@ -66,6 +68,9 @@ public sealed partial class TDialog : ILayeredDialog
     /// </summary>
     public int UnreadReactionsCount { get; set; }
 
+    /// <summary>
+    /// Number of <a href="https://corefork.telegram.org/api/poll#unread-poll-votes">unread votes cast in non-anonymous polls »</a> owned by the user in this dialog.
+    /// </summary>
     public int UnreadPollVotesCount { get; set; }
 
     /// <summary>
@@ -101,6 +106,7 @@ public sealed partial class TDialog : ILayeredDialog
         if (Pinned) { flags = flags.SetBit(2); }
         if (UnreadMark) { flags = flags.SetBit(3); }
         if (ViewForumAsMessages) { flags = flags.SetBit(6); }
+        if (Spam) { flags = flags.SetBit(7); }
         if (/*Pts != 0 && */Pts.HasValue) { flags = flags.SetBit(0); }
         if (Draft != null) { flags = flags.SetBit(1); }
         if (/*FolderId != 0 && */FolderId.HasValue) { flags = flags.SetBit(4); }
@@ -134,6 +140,7 @@ public sealed partial class TDialog : ILayeredDialog
         if (Flags.IsBitSet(2)) { Pinned = true; }
         if (Flags.IsBitSet(3)) { UnreadMark = true; }
         if (Flags.IsBitSet(6)) { ViewForumAsMessages = true; }
+        if (Flags.IsBitSet(7)) { Spam = true; }
         Peer = buffer.Read<MyTelegram.Schema.IPeer>();
         TopMessage = buffer.ReadInt32();
         ReadInboxMaxId = buffer.ReadInt32();

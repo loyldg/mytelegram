@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CODE_EMPTY The provided code is empty.</c></para>
-/// <para><c>400 PASSWORD_RECOVERY_EXPIRED The recovery code has expired. </c></para>
+/// <para><c>400 PASSWORD_RECOVERY_EXPIRED The recovery code has expired.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.checkRecoveryPassword" /></para>
 /// </summary>
 /// <remarks>

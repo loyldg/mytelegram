@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ShareThemeBackdropOption" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TShareThemeBackdropOption"/> See <a href="" /><br/>
+/// <see cref="TShareThemeBackdropOption"/> See <a href="https://corefork.telegram.org/constructor/shareThemeBackdropOption" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TShareThemeBackdropOption), nameof(TShareThemeBackdropOption))]
 public partial interface IShareThemeBackdropOption : IObject

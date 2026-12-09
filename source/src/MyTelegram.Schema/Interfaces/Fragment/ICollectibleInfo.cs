@@ -39,7 +39,7 @@ public partial interface ICollectibleInfo : IObject
     long CryptoAmount { get; set; }
 
     /// <summary>
-    /// <a href="https://fragment.com/">Fragment</a> URL with more info about the collectible
+    /// <a href="https://fragment.com">Fragment</a> URL with more info about the collectible
     /// </summary>
     string Url { get; set; }
 }

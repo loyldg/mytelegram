@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.cardSticker" /></para>
 /// </summary>
 [TlObject(0xf3010cba)]
 public sealed partial class TCardSticker : ICardSticker

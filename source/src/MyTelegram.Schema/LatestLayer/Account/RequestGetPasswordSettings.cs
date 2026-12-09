@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Get private info associated to the password info (recovery email, telegram <a href="https://corefork.telegram.org/passport">passport</a> info &amp; so on)
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid. </c></para>
+/// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.getPasswordSettings" /></para>
 /// </summary>
 /// <remarks>

@@ -3,14 +3,14 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/JoinChatBotResult" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TJoinChatBotResultApproved"/> See <a href="" /><br/>
-/// <see cref="TJoinChatBotResultDeclined"/> See <a href="" /><br/>
-/// <see cref="TJoinChatBotResultQueued"/> See <a href="" /><br/>
-/// <see cref="TJoinChatBotResultWebView"/> See <a href="" /><br/>
+/// <see cref="TJoinChatBotResultApproved"/> See <a href="https://corefork.telegram.org/constructor/joinChatBotResultApproved" /><br/>
+/// <see cref="TJoinChatBotResultDeclined"/> See <a href="https://corefork.telegram.org/constructor/joinChatBotResultDeclined" /><br/>
+/// <see cref="TJoinChatBotResultQueued"/> See <a href="https://corefork.telegram.org/constructor/joinChatBotResultQueued" /><br/>
+/// <see cref="TJoinChatBotResultWebView"/> See <a href="https://corefork.telegram.org/constructor/joinChatBotResultWebView" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TJoinChatBotResultApproved), nameof(TJoinChatBotResultApproved))]
 [JsonDerivedType(typeof(TJoinChatBotResultDeclined), nameof(TJoinChatBotResultDeclined))]

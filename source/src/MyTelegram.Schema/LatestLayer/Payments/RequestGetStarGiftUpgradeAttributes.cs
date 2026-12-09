@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Obtains the <strong>full</strong> list of just the collectible attributes that may appear for a gift type once it's upgraded to a <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>.The result may also include <a href="https://corefork.telegram.org/constructor/starGiftAttributeModel">starGiftAttributeModel</a> constructors with the <code>crafted</code> flag set: these models are reserved for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a> and should be filtered out from regular upgrade previews (and vice versa).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARGIFT_INVALID The passed gift is invalid. </c></para>
+/// <para><c>400 STARGIFT_INVALID The passed gift is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarGiftUpgradeAttributes" /></para>
 /// </summary>
 /// <remarks>
@@ -17,7 +18,7 @@ public sealed partial class RequestGetStarGiftUpgradeAttributes : IRequest<MyTel
     public uint ConstructorId => 0x6d038b58;
 
     /// <summary>
-    ///  
+    /// Non-collectible base gift ID, from <a href="https://corefork.telegram.org/constructor/starGift">starGift</a>.<code>id</code>
     /// </summary>
     public long GiftId { get; set; }
 

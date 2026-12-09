@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/payments.starGiftDepositPayload" /></para>
 /// </summary>
 [TlObject(0x725bb4eb)]
 public sealed partial class TStarGiftDepositPayload : IStarGiftDepositPayload

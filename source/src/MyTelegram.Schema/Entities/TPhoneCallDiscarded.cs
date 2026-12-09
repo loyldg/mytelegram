@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Indicates a discarded phone call
+/// Indicates a discarded phone call, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info on the full flow.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallDiscarded" /></para>
 /// </summary>
 [TlObject(0x50ca4de1)]

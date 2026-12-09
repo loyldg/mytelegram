@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Fetch information about a single <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, for example to resolve a shared tone deep link.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_INVALID The specified tone is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.getTone" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xb2e8ba03)]
 public sealed partial class RequestGetTone : IRequest<MyTelegram.Schema.AiCompose.ITones>
@@ -14,6 +18,7 @@ public sealed partial class RequestGetTone : IRequest<MyTelegram.Schema.AiCompos
     public uint ConstructorId => 0xb2e8ba03;
 
     /// <summary>
+    /// The tone to fetch
     /// See <a href="https://corefork.telegram.org/type/InputAiComposeTone" />
     /// </summary>
     public MyTelegram.Schema.IInputAiComposeTone Tone { get; set; }

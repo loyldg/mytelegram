@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 THEME_FORMAT_INVALID Invalid theme format provided.</c></para>
 /// <para><c>400 THEME_INVALID Invalid theme provided.</c></para>
-/// <para><c>400 THEME_SLUG_INVALID The specified theme slug is invalid. </c></para>
+/// <para><c>400 THEME_SLUG_INVALID The specified theme slug is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.getTheme" /></para>
 /// </summary>
 /// <remarks>

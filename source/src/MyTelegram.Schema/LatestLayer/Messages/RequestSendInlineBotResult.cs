@@ -45,7 +45,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 VOICE_MESSAGES_FORBIDDEN This user's privacy settings forbid you from sending voice messages.</c></para>
 /// <para><c>400 WEBPAGE_CURL_FAILED Failure while fetching the webpage with cURL.</c></para>
 /// <para><c>400 WEBPAGE_MEDIA_EMPTY Webpage media empty.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendInlineBotResult" /></para>
 /// </summary>
 /// <remarks>
@@ -94,7 +94,7 @@ public sealed partial class RequestSendInlineBotResult : IRequest<MyTelegram.Sch
     public MyTelegram.Schema.IInputReplyTo? ReplyTo { get; set; }
 
     /// <summary>
-    /// Random ID to avoid resending the same query
+    /// Random ID to avoid resending the same query. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

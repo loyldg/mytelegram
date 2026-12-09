@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>500 AUTH_KEY_UNSYNCHRONIZED Internal error, please repeat the method call.</c></para>
 /// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid.</c></para>
 /// <para><c>400 SRP_ID_INVALID Invalid SRP ID provided.</c></para>
-/// <para><c>400 SRP_PASSWORD_CHANGED Password has changed. </c></para>
+/// <para><c>400 SRP_PASSWORD_CHANGED Password has changed.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.checkPassword" /></para>
 /// </summary>
 /// <remarks>

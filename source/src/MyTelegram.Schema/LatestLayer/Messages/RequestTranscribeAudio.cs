@@ -8,9 +8,10 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 MSG_VOICE_MISSING The specified message is not a voice message.</c></para>
+/// <para><c>400 MSG_VOICE_TOO_LONG The specified voice message is too long to be transcribed.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
-/// <para><c>400 TRANSCRIPTION_FAILED Audio transcription failed. </c></para>
+/// <para><c>400 TRANSCRIPTION_FAILED Audio transcription failed.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.transcribeAudio" /></para>
 /// </summary>
 /// <remarks>

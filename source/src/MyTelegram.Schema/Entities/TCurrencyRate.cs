@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/currencyRate" /></para>
 /// </summary>
 [TlObject(0x30d9743c)]
 public sealed partial class TCurrencyRate : ICurrencyRate

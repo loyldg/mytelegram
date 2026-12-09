@@ -19,7 +19,7 @@ public partial interface IGroupCallStreamRtmpUrl : IObject
     string Url { get; set; }
 
     /// <summary>
-    /// Stream key
+    /// Secret stream key
     /// </summary>
     string Key { get; set; }
 }

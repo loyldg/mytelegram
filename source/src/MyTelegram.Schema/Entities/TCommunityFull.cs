@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/communityFull" /></para>
 /// </summary>
-[TlObject(0xcbb7a507)]
+[TlObject(0x706702fb)]
 public sealed partial class TCommunityFull : IChatFull
 {
-    public uint ConstructorId => 0xcbb7a507;
+    public uint ConstructorId => 0x706702fb;
     public int Flags { get; set; }
 
     public long Id { get; set; }
@@ -25,6 +25,11 @@ public sealed partial class TCommunityFull : IChatFull
     /// </summary>
     public TVector<MyTelegram.Schema.ICommunityPeer> LinkedPeers { get; set; }
 
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/PeerNotifySettings" />
+    /// </summary>
+    public MyTelegram.Schema.IPeerNotifySettings? NotifySettings { get; set; }
+
     public int? AdminsCount { get; set; }
 
     public int? KickedCount { get; set; }
@@ -34,6 +39,7 @@ public sealed partial class TCommunityFull : IChatFull
     public int CalculateFlags()
     {
         var flags = 0;
+        if (NotifySettings != null) { flags = flags.SetBit(3); }
         if (/*AdminsCount != 0 && */AdminsCount.HasValue) { flags = flags.SetBit(1); }
         if (/*KickedCount != 0 && */KickedCount.HasValue) { flags = flags.SetBit(2); }
         if (/*PeerLinkRequestsPending != 0 && */PeerLinkRequestsPending.HasValue) { flags = flags.SetBit(0); }
@@ -49,6 +55,7 @@ public sealed partial class TCommunityFull : IChatFull
         writer.Write(About);
         writer.Write(ChatPhoto);
         writer.Write(LinkedPeers);
+        if (flags.IsBitSet(3)) { writer.Write(NotifySettings); }
         if (flags.IsBitSet(1)) { writer.Write(AdminsCount.Value); }
         if (flags.IsBitSet(2)) { writer.Write(KickedCount.Value); }
         if (flags.IsBitSet(0)) { writer.Write(PeerLinkRequestsPending.Value); }
@@ -61,6 +68,7 @@ public sealed partial class TCommunityFull : IChatFull
         About = buffer.ReadString();
         ChatPhoto = buffer.Read<MyTelegram.Schema.IPhoto>();
         LinkedPeers = buffer.Read<TVector<MyTelegram.Schema.ICommunityPeer>>();
+        if (Flags.IsBitSet(3)) { NotifySettings = buffer.Read<MyTelegram.Schema.IPeerNotifySettings>(); }
         if (Flags.IsBitSet(1)) { AdminsCount = buffer.ReadInt32(); }
         if (Flags.IsBitSet(2)) { KickedCount = buffer.ReadInt32(); }
         if (Flags.IsBitSet(0)) { PeerLinkRequestsPending = buffer.ReadInt32(); }

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/TonConnectManifest" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TTonConnectManifest"/> See <a href="" /><br/>
+/// <see cref="TTonConnectManifest"/> See <a href="https://corefork.telegram.org/constructor/tonConnectManifest" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTonConnectManifest), nameof(TTonConnectManifest))]
 public partial interface ITonConnectManifest : IObject

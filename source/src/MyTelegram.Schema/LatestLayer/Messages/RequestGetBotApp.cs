@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_APP_BOT_INVALID The bot_id passed in the inputBotAppShortName constructor is invalid.</c></para>
 /// <para><c>400 BOT_APP_INVALID The specified bot app is invalid.</c></para>
-/// <para><c>400 BOT_APP_SHORTNAME_INVALID The specified bot app short name is invalid. </c></para>
+/// <para><c>400 BOT_APP_SHORTNAME_INVALID The specified bot app short name is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getBotApp" /></para>
 /// </summary>
 /// <remarks>

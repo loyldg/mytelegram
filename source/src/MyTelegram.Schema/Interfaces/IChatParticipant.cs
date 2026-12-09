@@ -28,7 +28,7 @@ public partial interface IChatParticipant : IObject
     long UserId { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     string? Rank { get; set; }
 }

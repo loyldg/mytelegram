@@ -11,12 +11,12 @@ public sealed partial class TPhotoStrippedSize : IPhotoSize
 {
     public uint ConstructorId => 0xe0b0bc2e;
     /// <summary>
-    /// Thumbnail type
+    /// <a href="https://corefork.telegram.org/api/files#photosizetype-values">PhotoSize.type value »</a>
     /// </summary>
     public string Type { get; set; }
 
     /// <summary>
-    /// Thumbnail data, see <a href="https://corefork.telegram.org/api/files#stripped-thumbnails">here for more info on decompression »</a>
+    /// Thumbnail data, see <a href="https://corefork.telegram.org/api/files#stripped-thumbnails">stripped thumbnails »</a>
     /// </summary>
     public ReadOnlyMemory<byte> Bytes { get; set; }
 

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.LayerN;
 
 /// <summary>
-/// Protocol info for libtgvoip
+/// Protocol info for the VoIP library, see <a href="https://corefork.telegram.org/api/calls#populating-phonecallprotocol">here »</a> for details on how to populate it.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallProtocol" /></para>
 /// </summary>
 [TlObject(0xa2bb35cb)]
-public sealed partial class TPhoneCallProtocol : IPhoneCallProtocol, ILayeredData
+public sealed partial class TPhoneCallProtocol : IPhoneCallProtocol
 {
     public uint ConstructorId => 0xa2bb35cb;
     public int Layer => -666;
@@ -36,8 +36,6 @@ public sealed partial class TPhoneCallProtocol : IPhoneCallProtocol, ILayeredDat
     /// Maximum layer for remote libtgvoip
     /// </summary>
     public int MaxLayer { get; set; }
-
-    public TVector<string> LibraryVersions { get; set; }
 
     public int CalculateFlags()
     {

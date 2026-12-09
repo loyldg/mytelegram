@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Contacts;
 /// <para><c>400 CONTACT_ADD_MISSING Contact to add is missing.</c></para>
 /// <para><c>400 CONTACT_ID_INVALID The provided contact ID is invalid.</c></para>
 /// <para><c>400 CONTACT_REQ_MISSING Missing contact request.</c></para>
-/// <para><c>400 MSG_ID_INVALID Invalid message ID provided. </c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.acceptContact" /></para>
 /// </summary>
 /// <remarks>

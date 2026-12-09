@@ -3,18 +3,20 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Get <a href="https://corefork.telegram.org/api/forum">topics of a forum</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_FORUM_MISSING This supergroup is not a forum.</c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getForumTopics" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-[TlObject(0x3ba47bff)]
+[TlObject(0xc68c219a)]
 public sealed partial class RequestGetForumTopics : IRequest<MyTelegram.Schema.Messages.IForumTopics>
 {
-    public uint ConstructorId => 0x3ba47bff;
+    public uint ConstructorId => 0xc68c219a;
 
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
@@ -22,33 +24,40 @@ public sealed partial class RequestGetForumTopics : IRequest<MyTelegram.Schema.M
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Search query
     /// </summary>
     public string? Q { get; set; }
 
+    public long? IconEmojiId { get; set; }
+
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>
+    /// See <a href="https://corefork.telegram.org/type/Bool" />
+    /// </summary>
+    public bool? Closed { get; set; }
+
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>, date of the last message of the last found topic. Use 0 or any date in the future to get results from the last topic.
     /// </summary>
     public int OffsetDate { get; set; }
 
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>
+    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>, ID of the last message of the last found topic (or initially <code>0</code>).
     /// </summary>
     public int OffsetId { get; set; }
 
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>, ID of the last found topic (or initially <code>0</code>).
     /// </summary>
     public int OffsetTopic { get; set; }
 
     /// <summary>
-    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>. For optimal performance, the number of returned topics is chosen by the server and can be smaller than the specified limit.
     /// </summary>
     public int Limit { get; set; }
 
@@ -56,6 +65,8 @@ public sealed partial class RequestGetForumTopics : IRequest<MyTelegram.Schema.M
     {
         var flags = 0;
         if (Q != null) { flags = flags.SetBit(0); }
+        if (/*IconEmojiId != 0 &&*/ IconEmojiId.HasValue) { flags = flags.SetBit(1); }
+        if (Closed != null) { flags = flags.SetBit(2); }
         return flags;
     }
 
@@ -66,6 +77,8 @@ public sealed partial class RequestGetForumTopics : IRequest<MyTelegram.Schema.M
         writer.Write(flags);
         writer.Write(Peer);
         if (flags.IsBitSet(0)) { writer.Write(Q); }
+        if (flags.IsBitSet(1)) { writer.Write(IconEmojiId.Value); }
+        if (flags.IsBitSet(2)) { writer.Write(Closed.Value); }
         writer.Write(OffsetDate);
         writer.Write(OffsetId);
         writer.Write(OffsetTopic);
@@ -77,6 +90,8 @@ public sealed partial class RequestGetForumTopics : IRequest<MyTelegram.Schema.M
         Flags = buffer.ReadInt32();
         Peer = buffer.Read<MyTelegram.Schema.IInputPeer>();
         if (Flags.IsBitSet(0)) { Q = buffer.ReadString(); }
+        if (Flags.IsBitSet(1)) { IconEmojiId = buffer.ReadInt64(); }
+        if (Flags.IsBitSet(2)) { Closed = buffer.Read(); }
         OffsetDate = buffer.ReadInt32();
         OffsetId = buffer.ReadInt32();
         OffsetTopic = buffer.ReadInt32();

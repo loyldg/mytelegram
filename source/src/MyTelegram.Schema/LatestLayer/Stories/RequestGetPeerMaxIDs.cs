@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Stories;
 
 /// <summary>
-/// Get the IDs of the maximum read stories for a set of peers.
+/// Get compact <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active story summaries »</a> for a set of peers.
 /// <para>See <a href="https://corefork.telegram.org/method/stories.getPeerMaxIDs" /></para>
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ public sealed partial class RequestGetPeerMaxIDs : IRequest<TVector<MyTelegram.S
     public uint ConstructorId => 0x78499170;
 
     /// <summary>
-    /// Peers
+    /// Peers whose <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active story summaries »</a> should be fetched.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public TVector<MyTelegram.Schema.IInputPeer> Id { get; set; }

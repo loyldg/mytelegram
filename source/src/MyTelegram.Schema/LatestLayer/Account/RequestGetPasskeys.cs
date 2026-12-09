@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
+/// List the passkeys associated to the current account that can be used to log in, see <a href="https://corefork.telegram.org/api/passkeys#list-passkeys">here »</a> for more info on passkeys.
 /// <para>See <a href="https://corefork.telegram.org/method/account.getPasskeys" /></para>
 /// </summary>
 /// <remarks>

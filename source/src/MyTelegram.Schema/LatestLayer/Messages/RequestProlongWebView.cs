@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Indicate to the server (from the user side) that the user is still using a web app.If the method returns a <code>QUERY_ID_INVALID</code> error, the webview must be closed.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BOT_INVALID This is not a valid bot. </c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.prolongWebView" /></para>
 /// </summary>
 /// <remarks>

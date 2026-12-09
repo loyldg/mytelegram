@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Contains info about a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a> for a <a href="https://corefork.telegram.org/constructor/webPage">webPage</a> preview of an <a href="https://corefork.telegram.org/api/auctions">auction »</a> (the <a href="https://corefork.telegram.org/constructor/webPage">webPage</a> will have a <code>type</code> of <code>telegram_auction</code>).
 /// <para>See <a href="https://corefork.telegram.org/constructor/webPageAttributeStarGiftAuction" /></para>
 /// </summary>
 [TlObject(0x1c641c2)]
@@ -10,13 +11,13 @@ public sealed partial class TWebPageAttributeStarGiftAuction : IWebPageAttribute
 {
     public uint ConstructorId => 0x1c641c2;
     /// <summary>
-    ///  
+    /// The gift linked to the auction
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     public MyTelegram.Schema.IStarGift Gift { get; set; }
 
     /// <summary>
-    ///  
+    /// Date when the auction will end (UNIX timestamp)
     /// </summary>
     public int EndDate { get; set; }
 

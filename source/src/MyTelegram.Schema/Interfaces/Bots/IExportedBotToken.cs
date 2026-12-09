@@ -3,14 +3,18 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The bot token of a managed bot, exported by the manager bot.
+/// <para>See <a href="https://corefork.telegram.org/type/bots.ExportedBotToken" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TExportedBotToken"/> See <a href="" /><br/>
+/// <see cref="TExportedBotToken"/> See <a href="https://corefork.telegram.org/constructor/bots.exportedBotToken" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TExportedBotToken), nameof(TExportedBotToken))]
 public partial interface IExportedBotToken : IObject
 {
+    /// <summary>
+    /// The bot token of the managed bot
+    /// </summary>
     string Token { get; set; }
 }

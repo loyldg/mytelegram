@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Communities;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/communities.toggleCommunityCollapsedInDialogs" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xd766e3ea)]
 public sealed partial class RequestToggleCommunityCollapsedInDialogs : IRequest<MyTelegram.Schema.IUpdates>

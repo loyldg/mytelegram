@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Used to pay for for the removal of the <a href="https://corefork.telegram.org/constructor/starGiftAttributeOriginalDetails">starGiftAttributeOriginalDetails</a> attribute from a collectible gift, see <a href="https://corefork.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift">here »</a> for the full flow.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputInvoiceStarGiftDropOriginalDetails" /></para>
 /// </summary>
 [TlObject(0x923d8d1)]
@@ -10,7 +11,7 @@ public sealed partial class TInputInvoiceStarGiftDropOriginalDetails : IInputInv
 {
     public uint ConstructorId => 0x923d8d1;
     /// <summary>
-    ///  
+    /// The collectible gift whose <a href="https://corefork.telegram.org/constructor/starGiftAttributeOriginalDetails">starGiftAttributeOriginalDetails</a> attribute should be removed.
     /// See <a href="https://corefork.telegram.org/type/InputSavedStarGift" />
     /// </summary>
     public MyTelegram.Schema.IInputSavedStarGift Stargift { get; set; }

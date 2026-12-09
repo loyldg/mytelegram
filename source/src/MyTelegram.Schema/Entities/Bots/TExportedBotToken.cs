@@ -3,12 +3,16 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The bot token of a <a href="https://corefork.telegram.org/api/bots/managed-bots#managing-a-managed-bot">managed bot »</a>, exported by the manager bot.
+/// <para>See <a href="https://corefork.telegram.org/constructor/bots.exportedBotToken" /></para>
 /// </summary>
 [TlObject(0x3c60b621)]
 public sealed partial class TExportedBotToken : IExportedBotToken
 {
     public uint ConstructorId => 0x3c60b621;
+    /// <summary>
+    /// The bot token of the managed bot
+    /// </summary>
     public string Token { get; set; }
 
 

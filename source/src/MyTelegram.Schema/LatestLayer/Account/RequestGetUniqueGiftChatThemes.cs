@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// Obtain all <a href="https://corefork.telegram.org/api/themes#chat-themes">chat themes »</a> associated to owned <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gifts »</a>.
+/// Obtain all <a href="https://corefork.telegram.org/api/themes#chat-themes">chat themes »</a> associated to owned or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gifts »</a>.
 /// <para>See <a href="https://corefork.telegram.org/method/account.getUniqueGiftChatThemes" /></para>
 /// </summary>
 /// <remarks>
@@ -15,12 +15,12 @@ public sealed partial class RequestGetUniqueGiftChatThemes : IRequest<MyTelegram
     public uint ConstructorId => 0xe42ce9c9;
 
     /// <summary>
-    /// Offset for <a href="https://corefork.telegram.org/api/offsets">pagination</a>.
+    /// Offset for <a href="https://corefork.telegram.org/api/offsets">pagination</a>, intially an empty string, then equal the value of the last returned <a href="https://corefork.telegram.org/constructor/account.chatThemes">account.chatThemes</a>.<code>next_offset</code> (if set).
     /// </summary>
     public string Offset { get; set; }
 
     /// <summary>
-    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>. Note that the server may return less than <code>limit</code> results, even if the actual number of remaining results is <code>&gt;= limit</code>, paginate to fetch them all.
     /// </summary>
     public int Limit { get; set; }
 

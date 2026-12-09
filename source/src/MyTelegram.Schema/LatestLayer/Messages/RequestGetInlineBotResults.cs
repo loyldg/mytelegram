@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>406 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>-503 Timeout Timeout while fetching data. </c></para>
+/// <para><c>-503 Timeout Timeout while fetching data.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getInlineBotResults" /></para>
 /// </summary>
 /// <remarks>

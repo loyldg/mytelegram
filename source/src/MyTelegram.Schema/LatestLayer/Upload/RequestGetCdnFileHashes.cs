@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Upload;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CDN_METHOD_INVALID You can't call this method in a CDN DC.</c></para>
 /// <para><c>400 FILE_TOKEN_INVALID The master DC did not accept the <code>file_token</code> (e.g., the token has expired). Continue downloading the file from the master DC using upload.getFile.</c></para>
-/// <para><c>400 RSA_DECRYPT_FAILED Internal RSA decryption failed. </c></para>
+/// <para><c>400 RSA_DECRYPT_FAILED Internal RSA decryption failed.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/upload.getCdnFileHashes" /></para>
 /// </summary>
 /// <remarks>

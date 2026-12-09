@@ -20,26 +20,28 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 NO_PAYMENT_NEEDED The upgrade/transfer of the specified gift was already paid for or is free.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 PREMIUM_PURPOSE_INVALID  </c></para>
+/// <para><c>400 PREMIUM_PURPOSE_INVALID The specified InputStorePaymentPurpose is invalid.</c></para>
 /// <para><c>400 SLUG_INVALID The specified invoice slug is invalid.</c></para>
 /// <para><c>400 STARGIFT_ALREADY_CONVERTED The specified star gift was already converted to Stars.</c></para>
 /// <para><c>400 STARGIFT_ALREADY_REFUNDED The specified star gift was already refunded.</c></para>
 /// <para><c>400 STARGIFT_ALREADY_UPGRADED The specified gift was already upgraded to a collectible gift.</c></para>
 /// <para><c>406 STARGIFT_EXPORT_IN_PROGRESS A gift export is in progress, a detailed and localized description for the error will be emitted via an <a href="https://corefork.telegram.org/api/errors#406-not-acceptable">updateServiceNotification as specified here »</a>.</c></para>
 /// <para><c>400 STARGIFT_INVALID The passed gift is invalid.</c></para>
-/// <para><c>400 STARGIFT_MESSAGE_INVALID  </c></para>
+/// <para><c>400 STARGIFT_MESSAGE_INVALID The specified inputInvoiceStarGift.message is invalid.</c></para>
 /// <para><c>400 STARGIFT_NOT_FOUND The specified gift was not found.</c></para>
-/// <para><c>400 STARGIFT_NOT_OWNER  </c></para>
+/// <para><c>400 STARGIFT_NOT_OWNER You're not the owner of the gift you trying to transfer.</c></para>
+/// <para><c>400 STARGIFT_NOT_UNIQUE You can't transfer a non-collectible gift.</c></para>
 /// <para><c>400 STARGIFT_OWNER_INVALID You cannot transfer or sell a gift owned by another user.</c></para>
 /// <para><c>400 STARGIFT_PEER_INVALID The specified inputSavedStarGiftChat.peer is invalid.</c></para>
 /// <para><c>400 STARGIFT_RESELL_CURRENCY_NOT_ALLOWED You can't buy the gift using the specified currency (i.e. trying to pay in Stars for TON gifts).</c></para>
-/// <para><c>400 STARGIFT_RESELL_TOO_EARLY_%d  </c></para>
+/// <para><c>400 STARGIFT_RESELL_TOO_EARLY_%d You will be able to resell this gift in %d seconds.</c></para>
 /// <para><c>400 STARGIFT_SLUG_INVALID The specified gift slug is invalid.</c></para>
 /// <para><c>400 STARGIFT_TRANSFER_TOO_EARLY_%d You cannot transfer this gift yet, wait %d seconds.</c></para>
 /// <para><c>400 STARGIFT_UPGRADE_UNAVAILABLE A received gift can only be upgraded to a collectible gift if the <a href="https://corefork.telegram.org/constructor/messageActionStarGift">messageActionStarGift</a>/<a href="https://corefork.telegram.org/constructor/savedStarGift">savedStarGift</a>.<code>can_upgrade</code> flag is set.</c></para>
 /// <para><c>406 STARS_FORM_AMOUNT_MISMATCH The form amount has changed, please fetch the new form using <a href="https://corefork.telegram.org/method/payments.getPaymentForm">payments.getPaymentForm</a> and restart the process.</c></para>
 /// <para><c>400 TO_ID_INVALID The specified <code>to_id</code> of the passed inputInvoiceStarGiftResale or inputInvoiceStarGiftTransfer is invalid.</c></para>
-/// <para><c>400 UNTIL_DATE_INVALID Invalid until date provided. </c></para>
+/// <para><c>400 UNTIL_DATE_INVALID Invalid until date provided.</c></para>
+/// <para><c>403 USER_DISALLOWED_STARGIFTS The recipient user has configured restrictions on which categories of star gifts they're willing to accept (unique, limited, or unlimited): the sender attempted to get a payment form for a gift that falls into a category the recipient has blocked.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getPaymentForm" /></para>
 /// </summary>
 /// <remarks>

@@ -3,12 +3,16 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// References a custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> by its public slug, used when opening an <a href="https://corefork.telegram.org/api/links#ai-compose-tone-links">AI compose tone link »</a>.
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneSlug" /></para>
 /// </summary>
 [TlObject(0x1fa01357)]
 public sealed partial class TInputAiComposeToneSlug : IInputAiComposeTone
 {
     public uint ConstructorId => 0x1fa01357;
+    /// <summary>
+    /// Public tone slug, as returned in <a href="https://corefork.telegram.org/constructor/aiComposeTone">aiComposeTone</a>.<code>slug</code>
+    /// </summary>
     public string Slug { get; set; }
 
 

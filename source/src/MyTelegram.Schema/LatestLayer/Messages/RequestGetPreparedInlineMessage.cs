@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 ID_EXPIRED The passed prepared inline message ID has expired.</c></para>
-/// <para><c>400 ID_INVALID The passed ID is invalid. </c></para>
+/// <para><c>400 ID_INVALID The passed ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getPreparedInlineMessage" /></para>
 /// </summary>
 /// <remarks>

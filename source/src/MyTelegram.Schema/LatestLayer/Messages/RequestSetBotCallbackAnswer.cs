@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 MESSAGE_TOO_LONG The provided message is too long.</c></para>
 /// <para><c>400 QUERY_ID_INVALID The query ID is invalid.</c></para>
 /// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
-/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot. </c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.setBotCallbackAnswer" /></para>
 /// </summary>
 /// <remarks>

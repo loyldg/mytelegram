@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.editChatAbout" /></para>
 /// </summary>
 /// <remarks>

@@ -42,7 +42,7 @@ public partial interface IGroupParticipants : IObject
     TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    /// Version info
+    /// Current participant-list version, used to apply and detect gaps in versioned <a href="https://corefork.telegram.org/constructor/updateGroupCallParticipants">updateGroupCallParticipants</a> updates
     /// </summary>
     int Version { get; set; }
 }

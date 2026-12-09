@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// A new birthday was suggested using <a href="https://corefork.telegram.org/method/users.suggestBirthday">users.suggestBirthday</a>, see <a href="https://corefork.telegram.org/api/profile#birthday">here »</a> for more info on birthdays in the API.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionSuggestBirthday" /></para>
 /// </summary>
 [TlObject(0x2c8f2a25)]
@@ -10,7 +11,7 @@ public sealed partial class TMessageActionSuggestBirthday : IMessageAction
 {
     public uint ConstructorId => 0x2c8f2a25;
     /// <summary>
-    ///  
+    /// The suggested birthday.
     /// See <a href="https://corefork.telegram.org/type/Birthday" />
     /// </summary>
     public MyTelegram.Schema.IBirthday Birthday { get; set; }

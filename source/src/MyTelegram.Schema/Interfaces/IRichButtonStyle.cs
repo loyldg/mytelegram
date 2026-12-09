@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/RichButtonStyle" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TRichButtonStyle"/> See <a href="" /><br/>
+/// <see cref="TRichButtonStyle"/> See <a href="https://corefork.telegram.org/constructor/richButtonStyle" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TRichButtonStyle), nameof(TRichButtonStyle))]
 public partial interface IRichButtonStyle : IObject

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.Card" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TCard"/> See <a href="" /><br/>
+/// <see cref="TCard"/> See <a href="https://corefork.telegram.org/constructor/wallet.card" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TCard), nameof(TCard))]
 public partial interface ICard : IObject

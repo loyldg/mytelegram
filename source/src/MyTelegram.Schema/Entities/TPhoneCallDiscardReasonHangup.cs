@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// The phone call was ended normally
+/// The phone call was ended normally, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallDiscardReasonHangup" /></para>
 /// </summary>
 [TlObject(0x57adc690)]

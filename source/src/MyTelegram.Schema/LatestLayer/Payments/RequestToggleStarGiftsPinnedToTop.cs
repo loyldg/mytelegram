@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Pins a received gift on top of the profile of the user or owned channels by using <a href="https://corefork.telegram.org/method/payments.toggleStarGiftsPinnedToTop">payments.toggleStarGiftsPinnedToTop</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.toggleStarGiftsPinnedToTop" /></para>
 /// </summary>
 /// <remarks>

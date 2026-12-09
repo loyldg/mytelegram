@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHANNEL_PARICIPANT_MISSING The current user is not in the channel.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 CHANNEL_TOO_BIG This channel has too many participants (&gt;1000) to be deleted.</c></para>
-/// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this. </c></para>
+/// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.deleteHistory" /></para>
 /// </summary>
 /// <remarks>

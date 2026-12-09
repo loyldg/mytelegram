@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Represents a table in an <a href="https://instantview.telegram.org/">instant view table</a>
+/// Represents a table in an <a href="https://instantview.telegram.org">instant view table</a>
 /// <para>See <a href="https://corefork.telegram.org/type/PageTableCell" /></para>
 /// </summary>
 /// <remarks>

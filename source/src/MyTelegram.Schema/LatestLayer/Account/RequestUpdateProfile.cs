@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 ABOUT_TOO_LONG About string too long.</c></para>
 /// <para><c>400 BUSINESS_CONNECTION_INVALID The <code>connection_id</code> passed to the wrapping <a href="https://corefork.telegram.org/api/business">invokeWithBusinessConnection</a> call is invalid.</c></para>
-/// <para><c>400 FIRSTNAME_INVALID The first name is invalid. </c></para>
+/// <para><c>400 FIRSTNAME_INVALID The first name is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.updateProfile" /></para>
 /// </summary>
 /// <remarks>

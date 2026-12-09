@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Delete one or more messages from a <a href="https://corefork.telegram.org/api/business#quick-reply-shortcuts">quick reply shortcut</a>. This will also emit an <a href="https://corefork.telegram.org/constructor/updateDeleteQuickReplyMessages">updateDeleteQuickReplyMessages</a> update.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 SHORTCUT_INVALID The specified shortcut is invalid. </c></para>
+/// <para><c>400 SHORTCUT_INVALID The specified shortcut is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.deleteQuickReplyMessages" /></para>
 /// </summary>
 /// <remarks>

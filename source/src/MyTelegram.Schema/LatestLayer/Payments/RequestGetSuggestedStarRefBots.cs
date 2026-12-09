@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Obtain a list of suggested <a href="https://corefork.telegram.org/api/bots/webapps">mini apps</a> with available <a href="https://corefork.telegram.org/api/bots/referrals">affiliate programs</a><code>order_by_revenue</code> and <code>order_by_date</code> are mutually exclusive: if neither is set, results are sorted by profitability.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>403 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getSuggestedStarRefBots" /></para>
 /// </summary>
 /// <remarks>

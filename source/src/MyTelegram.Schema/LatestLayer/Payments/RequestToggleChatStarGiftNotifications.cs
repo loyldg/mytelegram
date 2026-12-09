@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Enables or disables the reception of notifications every time a <a href="https://corefork.telegram.org/api/gifts">gift »</a> is received by the specified channel, can only be invoked by admins with <code>post_messages</code> <a href="https://corefork.telegram.org/constructor/chatAdminRights">admin rights</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.toggleChatStarGiftNotifications" /></para>
 /// </summary>
 /// <remarks>

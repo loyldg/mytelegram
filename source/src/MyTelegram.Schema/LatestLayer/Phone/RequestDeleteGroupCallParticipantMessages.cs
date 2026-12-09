@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// As an admin, delete all messages from a specific participant in the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a> of a video chat/livestream or live story, including in RTMP mode.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.deleteGroupCallParticipantMessages" /></para>
 /// </summary>
 /// <remarks>
@@ -22,18 +23,18 @@ public sealed partial class RequestDeleteGroupCallParticipantMessages : IRequest
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Also report the participant's messages as spam
     /// </summary>
     public bool ReportSpam { get; set; }
 
     /// <summary>
-    ///  
+    /// Video chat/livestream or live story containing the messages
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant whose messages should be deleted
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Participant { get; set; }

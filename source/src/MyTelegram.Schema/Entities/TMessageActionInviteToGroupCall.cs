@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// A set of users was invited to the group call
+/// A set of users was invited to a <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionInviteToGroupCall" /></para>
 /// </summary>
 [TlObject(0x502f92f7)]
@@ -11,7 +11,7 @@ public sealed partial class TMessageActionInviteToGroupCall : IMessageAction
 {
     public uint ConstructorId => 0x502f92f7;
     /// <summary>
-    /// The group call
+    /// Video chat/livestream to which the users were invited
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

@@ -3,18 +3,29 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Validate the match code selected by the user against the code shown on the login page, as part of the <a href="https://corefork.telegram.org/api/url-authorization#oauth-authorization">OAuth authorization flow »</a>.Only usable when both <code>match_codes</code> and <code>match_codes_first</code> are set in the <a href="https://corefork.telegram.org/constructor/urlAuthResultRequest">urlAuthResultRequest</a> returned by <a href="https://corefork.telegram.org/method/messages.requestUrlAuth">messages.requestUrlAuth</a>.<br/>
+/// If <a href="https://corefork.telegram.org/constructor/boolTrue">boolTrue</a> is returned, proceed with the login flow and pass the verified code to <a href="https://corefork.telegram.org/method/messages.acceptUrlAuth">messages.acceptUrlAuth</a>.<code>match_code</code>.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.checkUrlAuthMatchCode" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xc9a47b0b)]
 public sealed partial class RequestCheckUrlAuthMatchCode : IRequest<IBool>
 {
     public uint ConstructorId => 0xc9a47b0b;
 
+    /// <summary>
+    /// The OAuth deep link
+    /// </summary>
     public string Url { get; set; }
 
+    /// <summary>
+    /// The emoji or code selected by the user from the list in <a href="https://corefork.telegram.org/constructor/urlAuthResultRequest">urlAuthResultRequest</a>.<code>match_codes</code>
+    /// </summary>
     public string MatchCode { get; set; }
 
 

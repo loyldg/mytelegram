@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Terminate a group call
+/// Terminate a group call, ending the room for all participants. This method can be used with all group call types, see <a href="https://corefork.telegram.org/api/group-calls#managing-an-active-group-call">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 GROUPCALL_ALREADY_DISCARDED The group call was already discarded.</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.discardGroupCall" /></para>
 /// </summary>
 /// <remarks>

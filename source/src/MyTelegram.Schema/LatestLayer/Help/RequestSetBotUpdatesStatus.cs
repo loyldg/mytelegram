@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Help;
 /// Informs the server about the number of pending bot updates if they haven't been processed for a long time; for bots only
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot. </c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/help.setBotUpdatesStatus" /></para>
 /// </summary>
 /// <remarks>

@@ -2,8 +2,6 @@
 
 public class Layers
 {
-    public const int Layer221 = 221;
-    public const int Layer222 = 222;
     public const int Layer223 = 223;
     public const int Layer224 = 224;
     public const int Layer225 = 225;
@@ -11,6 +9,10 @@ public class Layers
     public const int Layer228 = 228;
     public const int Layer229 = 229;
     public const int Layer232 = 232;
+    public const int Layer233 = 233;
+    public const int Layer234 = 234;
+    public const int Layer236 = 236;
+    public const int Layer237 = 237;
 
-    public const int LayerLatest = Layer232;
+    public const int LayerLatest = Layer237;
 }

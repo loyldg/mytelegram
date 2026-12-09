@@ -17,7 +17,7 @@ namespace MyTelegram.Schema;
 /// <see cref="TTopPeerCategoryForwardUsers"/> See <a href="https://corefork.telegram.org/constructor/topPeerCategoryForwardUsers" /><br/>
 /// <see cref="TTopPeerCategoryForwardChats"/> See <a href="https://corefork.telegram.org/constructor/topPeerCategoryForwardChats" /><br/>
 /// <see cref="TTopPeerCategoryBotsApp"/> See <a href="https://corefork.telegram.org/constructor/topPeerCategoryBotsApp" /><br/>
-/// <see cref="TTopPeerCategoryBotsGuestChat"/> See <a href="" /><br/>
+/// <see cref="TTopPeerCategoryBotsGuestChat"/> See <a href="https://corefork.telegram.org/constructor/topPeerCategoryBotsGuestChat" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTopPeerCategoryBotsPM), nameof(TTopPeerCategoryBotsPM))]
 [JsonDerivedType(typeof(TTopPeerCategoryBotsInline), nameof(TTopPeerCategoryBotsInline))]

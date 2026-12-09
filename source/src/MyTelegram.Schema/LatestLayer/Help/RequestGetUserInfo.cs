@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Help;
 /// Can only be used by TSF members to obtain internal information.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 USER_INVALID Invalid user provided. </c></para>
+/// <para><c>403 USER_INVALID Invalid user provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/help.getUserInfo" /></para>
 /// </summary>
 /// <remarks>

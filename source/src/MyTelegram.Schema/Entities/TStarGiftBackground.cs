@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Contains the default background palette of a <a href="https://corefork.telegram.org/api/gifts#listing-all-possible-collectible-variants">gift type »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftBackground" /></para>
 /// </summary>
 [TlObject(0xaff56398)]
@@ -10,17 +11,17 @@ public sealed partial class TStarGiftBackground : IStarGiftBackground
 {
     public uint ConstructorId => 0xaff56398;
     /// <summary>
-    ///  
+    /// Center color of the background palette, in RGB24 format.
     /// </summary>
     public int CenterColor { get; set; }
 
     /// <summary>
-    ///  
+    /// Edge color of the background palette, in RGB24 format.
     /// </summary>
     public int EdgeColor { get; set; }
 
     /// <summary>
-    ///  
+    /// Text color to use on top of the background palette, in RGB24 format.
     /// </summary>
     public int TextColor { get; set; }
 

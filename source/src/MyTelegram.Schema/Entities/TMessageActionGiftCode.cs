@@ -32,7 +32,7 @@ public sealed partial class TMessageActionGiftCode : IMessageAction
     public MyTelegram.Schema.IPeer? BoostPeer { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration of the gifted Telegram Premium subscription, in days.
     /// </summary>
     public int Days { get; set; }
 

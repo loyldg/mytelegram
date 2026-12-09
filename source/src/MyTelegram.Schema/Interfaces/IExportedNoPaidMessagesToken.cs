@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ExportedNoPaidMessagesToken" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TExportedNoPaidMessagesToken"/> See <a href="" /><br/>
+/// <see cref="TExportedNoPaidMessagesToken"/> See <a href="https://corefork.telegram.org/constructor/exportedNoPaidMessagesToken" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TExportedNoPaidMessagesToken), nameof(TExportedNoPaidMessagesToken))]
 public partial interface IExportedNoPaidMessagesToken : IObject

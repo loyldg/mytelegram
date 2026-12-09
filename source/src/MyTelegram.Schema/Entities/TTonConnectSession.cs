@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/tonConnectSession" /></para>
 /// </summary>
 [TlObject(0x126556c6)]
 public sealed partial class TTonConnectSession : ITonConnectSession

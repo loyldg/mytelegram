@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action. </c></para>
+/// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendQuickReplyMessages" /></para>
 /// </summary>
 /// <remarks>
@@ -35,7 +35,7 @@ public sealed partial class RequestSendQuickReplyMessages : IRequest<MyTelegram.
     public TVector<int> Id { get; set; }
 
     /// <summary>
-    /// Unique client IDs required to prevent message resending, one for each message we're sending, may be empty (but not recommended).
+    /// Unique client IDs required to prevent message resending, one for each message we're sending, may be empty (but not recommended). See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public TVector<long> RandomId { get; set; }
 

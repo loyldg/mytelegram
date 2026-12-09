@@ -3,9 +3,12 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Edit <a href="https://corefork.telegram.org/api/forum">forum topic</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
+/// <para><c>400 TOPIC_CLOSE_SEPARATELY The <code>close</code> flag cannot be provided together with any of the other flags.</c></para>
+/// <para><c>400 TOPIC_NOT_MODIFIED The updated topic info is equal to the current topic info, nothing was changed.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.editForumTopic" /></para>
 /// </summary>
 /// <remarks>
@@ -22,34 +25,34 @@ public sealed partial class RequestEditForumTopic : IRequest<MyTelegram.Schema.I
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Topic ID
     /// </summary>
     public int TopicId { get; set; }
 
     /// <summary>
-    ///  
+    /// If present, will update the topic title (maximum UTF-8 length: 128).
     /// </summary>
     public string? Title { get; set; }
 
     /// <summary>
-    ///  
+    /// If present, updates the <a href="https://corefork.telegram.org/api/custom-emoji">custom emoji</a> used as topic icon. <a href="https://corefork.telegram.org/api/premium">Telegram Premium</a> users can use any custom emoji, other users can only use the custom emojis contained in the <a href="https://corefork.telegram.org/constructor/inputStickerSetEmojiDefaultTopicIcons">inputStickerSetEmojiDefaultTopicIcons</a> emoji pack. Pass 0 to switch to the fallback topic icon.
     /// </summary>
     public long? IconEmojiId { get; set; }
 
     /// <summary>
-    ///  
+    /// If present, will update the open/closed status of the topic.
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? Closed { get; set; }
 
     /// <summary>
-    ///  
+    /// If present, will hide/unhide the topic (only valid for the "General" topic, <code>id=1</code>).
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? Hidden { get; set; }

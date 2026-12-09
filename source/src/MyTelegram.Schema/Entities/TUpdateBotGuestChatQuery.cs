@@ -3,26 +3,38 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Sent to <a href="https://corefork.telegram.org/api/bots/guest-mode">guest bots »</a> when a user invokes the bot as a guest in a chat. The bot should reply by invoking <a href="https://corefork.telegram.org/method/messages.setBotGuestChatResult">messages.setBotGuestChatResult</a>, see <a href="https://corefork.telegram.org/api/bots/guest-mode#handling-guest-queries-bot-side">here »</a> for more info.
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateBotGuestChatQuery" /></para>
 /// </summary>
 [TlObject(0xcdd4093d)]
 public sealed partial class TUpdateBotGuestChatQuery : IUpdate
 {
     public uint ConstructorId => 0xcdd4093d;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// Query identifier, to be passed to <a href="https://corefork.telegram.org/method/messages.setBotGuestChatResult">messages.setBotGuestChatResult</a> when replying
+    /// </summary>
     public long QueryId { get; set; }
 
     /// <summary>
+    /// The message that triggered the query
     /// See <a href="https://corefork.telegram.org/type/Message" />
     /// </summary>
     public MyTelegram.Schema.IMessage Message { get; set; }
 
     /// <summary>
+    /// Additional context messages referenced by the triggering message (for example replied-to messages)
     /// See <a href="https://corefork.telegram.org/type/Message" />
     /// </summary>
     public TVector<MyTelegram.Schema.IMessage>? ReferenceMessages { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/updates">Persistent timestamp</a> (<code>qts</code>) of the update, used by bots to receive updates of this type
+    /// </summary>
     public int Qts { get; set; }
 
     public int CalculateFlags()

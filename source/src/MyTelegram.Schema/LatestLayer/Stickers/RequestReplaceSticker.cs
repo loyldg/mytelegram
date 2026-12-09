@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stickers;
 /// Replace a sticker in a <a href="https://corefork.telegram.org/api/stickers">stickerset »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STICKER_INVALID The provided sticker is invalid. </c></para>
+/// <para><c>400 STICKER_INVALID The provided sticker is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.replaceSticker" /></para>
 /// </summary>
 /// <remarks>

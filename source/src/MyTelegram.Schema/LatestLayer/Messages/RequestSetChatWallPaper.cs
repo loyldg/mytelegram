@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 WALLPAPER_INVALID The specified wallpaper is invalid.</c></para>
-/// <para><c>400 WALLPAPER_NOT_FOUND The specified wallpaper could not be found. </c></para>
+/// <para><c>400 WALLPAPER_NOT_FOUND The specified wallpaper could not be found.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.setChatWallPaper" /></para>
 /// </summary>
 /// <remarks>

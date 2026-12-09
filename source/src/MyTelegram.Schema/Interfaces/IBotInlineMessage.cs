@@ -15,7 +15,8 @@ namespace MyTelegram.Schema;
 /// <see cref="TBotInlineMessageMediaContact"/> See <a href="https://corefork.telegram.org/constructor/botInlineMessageMediaContact" /><br/>
 /// <see cref="TBotInlineMessageMediaInvoice"/> See <a href="https://corefork.telegram.org/constructor/botInlineMessageMediaInvoice" /><br/>
 /// <see cref="TBotInlineMessageMediaWebPage"/> See <a href="https://corefork.telegram.org/constructor/botInlineMessageMediaWebPage" /><br/>
-/// <see cref="TBotInlineMessageRichMessage"/> See <a href="" /><br/>
+/// <see cref="TBotInlineMessageRichMessage"/> See <a href="https://corefork.telegram.org/constructor/botInlineMessageRichMessage" /><br/>
+/// <see cref="TBotInlineMessageWidget"/> See <a href="https://corefork.telegram.org/constructor/botInlineMessageWidget" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TBotInlineMessageMediaAuto), nameof(TBotInlineMessageMediaAuto))]
 [JsonDerivedType(typeof(TBotInlineMessageText), nameof(TBotInlineMessageText))]
@@ -25,6 +26,7 @@ namespace MyTelegram.Schema;
 [JsonDerivedType(typeof(TBotInlineMessageMediaInvoice), nameof(TBotInlineMessageMediaInvoice))]
 [JsonDerivedType(typeof(TBotInlineMessageMediaWebPage), nameof(TBotInlineMessageMediaWebPage))]
 [JsonDerivedType(typeof(TBotInlineMessageRichMessage), nameof(TBotInlineMessageRichMessage))]
+[JsonDerivedType(typeof(TBotInlineMessageWidget), nameof(TBotInlineMessageWidget))]
 public partial interface IBotInlineMessage : IObject
 {
     int Flags { get; set; }

@@ -3,16 +3,26 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// A participant's <a href="https://corefork.telegram.org/api/rank">tag »</a> was changed.
+/// <para>See <a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionParticipantEditRank" /></para>
 /// </summary>
 [TlObject(0x5806b4ec)]
 public sealed partial class TChannelAdminLogEventActionParticipantEditRank : IChannelAdminLogEventAction
 {
     public uint ConstructorId => 0x5806b4ec;
+    /// <summary>
+    /// The user ID.
+    /// </summary>
     public long UserId { get; set; }
 
+    /// <summary>
+    /// The previous tag.
+    /// </summary>
     public string PrevRank { get; set; }
 
+    /// <summary>
+    /// The new tag.
+    /// </summary>
     public string NewRank { get; set; }
 
 

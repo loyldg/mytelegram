@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Contains info about <a href="https://corefork.telegram.org/api/auctions">an auction where the user has placed a bid »</a>.
 /// <para>See <a href="https://corefork.telegram.org/type/StarGiftActiveAuctionState" /></para>
 /// </summary>
 /// <remarks>
@@ -13,19 +14,19 @@ namespace MyTelegram.Schema;
 public partial interface IStarGiftActiveAuctionState : IObject
 {
     /// <summary>
-    ///  
+    /// The <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a> currently being distributed in the auction.
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     MyTelegram.Schema.IStarGift Gift { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionState" />
     /// </summary>
     MyTelegram.Schema.IStarGiftAuctionState State { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state related to the current user (i.e. info about placed bids, won gifts and so on).
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionUserState" />
     /// </summary>
     MyTelegram.Schema.IStarGiftAuctionUserState UserState { get; set; }

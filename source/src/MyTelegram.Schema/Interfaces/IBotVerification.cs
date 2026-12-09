@@ -22,6 +22,4 @@ public partial interface IBotVerification : IObject
     /// Verification icon
     /// </summary>
     long Icon { get; set; }
-
-    MyTelegram.Schema.ITextWithEntities Description { get; set; }
 }

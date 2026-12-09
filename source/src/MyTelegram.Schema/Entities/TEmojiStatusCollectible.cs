@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// An <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">owned collectible gift »</a> as emoji status.<strong>Cannot</strong> be passed to <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, must be converted to an <a href="https://corefork.telegram.org/constructor/inputEmojiStatusCollectible">inputEmojiStatusCollectible</a> first before passing it to that method.
+/// An owned or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gift »</a> as emoji status.<strong>Cannot</strong> be passed to <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, must be converted to an <a href="https://corefork.telegram.org/constructor/inputEmojiStatusCollectible">inputEmojiStatusCollectible</a> first before passing it to that method.
 /// <para>See <a href="https://corefork.telegram.org/constructor/emojiStatusCollectible" /></para>
 /// </summary>
 [TlObject(0x7184603b)]

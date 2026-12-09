@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 RESULT_ID_INVALID One of the specified result IDs is invalid.</c></para>
 /// <para><c>400 SEND_MESSAGE_GAME_INVALID An inputBotInlineMessageGame can only be contained in an inputBotInlineResultGame, not in an inputBotInlineResult/inputBotInlineResultPhoto/etc.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.savePreparedInlineMessage" /></para>
 /// </summary>
 /// <remarks>

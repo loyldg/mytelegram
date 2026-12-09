@@ -6,10 +6,17 @@ namespace MyTelegram.Schema.Messages;
 /// Full list of chats with messages and auxiliary data.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.dialogs" /></para>
 /// </summary>
-[TlObject(0x15ba6c40)]
+[TlObject(0x2dfdd993)]
 public sealed partial class TDialogs : IDialogs
 {
-    public uint ConstructorId => 0x15ba6c40;
+    public uint ConstructorId => 0x2dfdd993;
+    public int Flags { get; set; }
+
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/ForumTopic" />
+    /// </summary>
+    public TVector<MyTelegram.Schema.IForumTopic>? Topics { get; set; }
+
     /// <summary>
     /// List of chats
     /// See <a href="https://corefork.telegram.org/type/Dialog" />
@@ -34,10 +41,19 @@ public sealed partial class TDialogs : IDialogs
     /// </summary>
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (Topics?.Count > 0) { flags = flags.SetBit(0); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
+        writer.Write(flags);
+        if (flags.IsBitSet(0)) { writer.Write(Topics); }
         writer.Write(Dialogs);
         writer.Write(Messages);
         writer.Write(Chats);
@@ -46,6 +62,8 @@ public sealed partial class TDialogs : IDialogs
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { Topics = buffer.Read<TVector<MyTelegram.Schema.IForumTopic>>(); }
         Dialogs = buffer.Read<TVector<MyTelegram.Schema.IDialog>>();
         Messages = buffer.Read<TVector<MyTelegram.Schema.IMessage>>();
         Chats = buffer.Read<TVector<MyTelegram.Schema.IChat>>();

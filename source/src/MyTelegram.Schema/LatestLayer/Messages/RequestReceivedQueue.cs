@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MAX_QTS_INVALID The specified max_qts is invalid.</c></para>
-/// <para><c>500 MSG_WAIT_FAILED A waiting call returned an error. </c></para>
+/// <para><c>500 MSG_WAIT_FAILED A waiting call returned an error.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.receivedQueue" /></para>
 /// </summary>
 /// <remarks>

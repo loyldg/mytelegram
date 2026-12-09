@@ -3,10 +3,11 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Report viewport read metrics for visible messages, indicating how long each message stayed in the chat viewport, see <a href="https://corefork.telegram.org/api/views#read-metrics">here »</a> for more info on the full flow.
+/// <para>See <a href="https://corefork.telegram.org/method/messages.reportReadMetrics" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x4067c5e6)]
 public sealed partial class RequestReportReadMetrics : IRequest<IBool>
@@ -14,11 +15,13 @@ public sealed partial class RequestReportReadMetrics : IRequest<IBool>
     public uint ConstructorId => 0x4067c5e6;
 
     /// <summary>
+    /// Peer where the messages are located
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
+    /// List of read metrics for individual messages
     /// See <a href="https://corefork.telegram.org/type/InputMessageReadMetric" />
     /// </summary>
     public TVector<MyTelegram.Schema.IInputMessageReadMetric> Metrics { get; set; }

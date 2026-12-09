@@ -59,7 +59,7 @@ namespace MyTelegram.Schema;
 /// <see cref="TChannelAdminLogEventActionToggleSignatureProfiles"/> See <a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionToggleSignatureProfiles" /><br/>
 /// <see cref="TChannelAdminLogEventActionParticipantSubExtend"/> See <a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionParticipantSubExtend" /><br/>
 /// <see cref="TChannelAdminLogEventActionToggleAutotranslation"/> See <a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionToggleAutotranslation" /><br/>
-/// <see cref="TChannelAdminLogEventActionParticipantEditRank"/> See <a href="" /><br/>
+/// <see cref="TChannelAdminLogEventActionParticipantEditRank"/> See <a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionParticipantEditRank" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TChannelAdminLogEventActionChangeTitle), nameof(TChannelAdminLogEventActionChangeTitle))]
 [JsonDerivedType(typeof(TChannelAdminLogEventActionChangeAbout), nameof(TChannelAdminLogEventActionChangeAbout))]

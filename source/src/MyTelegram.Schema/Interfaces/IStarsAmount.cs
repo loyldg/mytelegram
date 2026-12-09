@@ -16,7 +16,7 @@ namespace MyTelegram.Schema;
 public partial interface IStarsAmount : IObject
 {
     /// <summary>
-    /// The amount in nanotons.
+    /// The amount in nanograms.
     /// </summary>
     long Amount { get; set; }
 }

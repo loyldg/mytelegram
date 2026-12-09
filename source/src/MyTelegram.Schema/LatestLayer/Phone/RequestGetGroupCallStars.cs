@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// Fetch a live story's total donations and top donors, see <a href="https://corefork.telegram.org/api/group-calls#paid-live-story-donations">paid live story donations »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupCallStars" /></para>
 /// </summary>
 /// <remarks>
@@ -17,7 +18,7 @@ public sealed partial class RequestGetGroupCallStars : IRequest<MyTelegram.Schem
     public uint ConstructorId => 0x6f636302;
 
     /// <summary>
-    ///  
+    /// Live story group call
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

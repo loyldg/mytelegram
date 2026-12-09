@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Styled text with <a href="https://corefork.telegram.org/api/entities">message entities</a>
+/// Styled text with <a href="https://corefork.telegram.org/api/entities">message entities</a>API schema:
 /// <para>See <a href="https://corefork.telegram.org/type/TextWithEntities" /></para>
 /// </summary>
 /// <remarks>

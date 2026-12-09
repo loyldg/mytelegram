@@ -16,12 +16,19 @@ public sealed partial class TUpdateMessagePoll : IUpdate
     public int Flags { get; set; }
 
     /// <summary>
+    /// Peer of the message containing the poll
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? Peer { get; set; }
 
+    /// <summary>
+    /// Message ID of the poll
+    /// </summary>
     public int? MsgId { get; set; }
 
+    /// <summary>
+    /// If the poll is in a forum topic, the ID of the top message of the topic
+    /// </summary>
     public int? TopMsgId { get; set; }
 
     /// <summary>

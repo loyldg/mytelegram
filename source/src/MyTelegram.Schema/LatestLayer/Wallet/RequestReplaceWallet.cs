@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/wallet.replaceWallet" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xd8c72eec)]
 public sealed partial class RequestReplaceWallet : IRequest<MyTelegram.Schema.IWalletState>

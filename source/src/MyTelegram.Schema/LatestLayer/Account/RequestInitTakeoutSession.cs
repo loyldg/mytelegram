@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Initialize a <a href="https://corefork.telegram.org/api/takeout">takeout session, see here » for more info</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>420 TAKEOUT_INIT_DELAY_%d Sorry, for security reasons, you will be able to begin downloading your data in %d seconds. We have notified all your devices about the export request to make sure it's authorized and to give you time to react if it's not. </c></para>
+/// <para><c>420 TAKEOUT_INIT_DELAY_%d Sorry, for security reasons, you will be able to begin downloading your data in %d seconds. We have notified all your devices about the export request to make sure it's authorized and to give you time to react if it's not.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.initTakeoutSession" /></para>
 /// </summary>
 /// <remarks>

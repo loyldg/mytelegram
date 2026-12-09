@@ -3,26 +3,39 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Edit the <a href="https://corefork.telegram.org/api/bots/managed-bots#managing-a-managed-bot">access restriction settings »</a> of a managed bot; can only be called by the manager bot.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.editAccessSettings" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x31813cd8)]
 public sealed partial class RequestEditAccessSettings : IRequest<IBool>
 {
     public uint ConstructorId => 0x31813cd8;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// If set, restricts access to the managed bot to only the owner and the users in <code>add_users</code>
+    /// </summary>
     public bool Restricted { get; set; }
 
     /// <summary>
+    /// The managed bot whose access settings to edit
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Bot { get; set; }
 
     /// <summary>
+    /// Additional users (max 10, excluding the owner) allowed to access the managed bot when <code>restricted</code> is set
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public TVector<MyTelegram.Schema.IInputUser>? AddUsers { get; set; }

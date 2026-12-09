@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Enable or disable <a href="https://corefork.telegram.org/api/bots/attach">web bot attachment menu »</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BOT_INVALID This is not a valid bot. </c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.toggleBotInAttachMenu" /></para>
 /// </summary>
 /// <remarks>

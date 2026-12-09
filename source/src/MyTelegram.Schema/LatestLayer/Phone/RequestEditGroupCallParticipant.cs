@@ -3,16 +3,17 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Edit information about a given group call participantNote: <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">flags</a>.N?<a href="https://corefork.telegram.org/type/Bool">Bool</a> parameters can have three possible values:
+/// Edit information about a participant of a non-RTMP video chat/livestream or conference. The <code>raise_hand</code> field is only supported in video chats/livestreams, see <a href="https://corefork.telegram.org/api/group-calls#managing-an-active-group-call">here »</a> for more info.Note: <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">flags</a>.N?<a href="https://corefork.telegram.org/type/Bool">Bool</a> parameters can have three possible values:
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para><c>400 PARTICIPANT_JOIN_MISSING Trying to enable a presentation, when the user hasn't joined the Video Chat with <a href="https://corefork.telegram.org/method/phone.joinGroupCall">phone.joinGroupCall</a>.</c></para>
 /// <para><c>400 RAISE_HAND_FORBIDDEN You cannot raise your hand.</c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para><c>400 USER_VOLUME_INVALID The specified user volume is invalid.</c></para>
 /// <para><c>400 VIDEO_PAUSE_FORBIDDEN You cannot pause the video stream.</c></para>
-/// <para><c>400 VIDEO_STOP_FORBIDDEN You cannot stop the video stream. </c></para>
+/// <para><c>400 VIDEO_STOP_FORBIDDEN You cannot stop the video stream.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.editGroupCallParticipant" /></para>
 /// </summary>
 /// <remarks>
@@ -29,7 +30,7 @@ public sealed partial class RequestEditGroupCallParticipant : IRequest<MyTelegra
     public int Flags { get; set; }
 
     /// <summary>
-    /// The group call
+    /// Non-RTMP video chat/livestream or conference
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
@@ -41,36 +42,36 @@ public sealed partial class RequestEditGroupCallParticipant : IRequest<MyTelegra
     public MyTelegram.Schema.IInputPeer Participant { get; set; }
 
     /// <summary>
-    /// Whether to mute or unmute the specified participant
+    /// Change the participant's mute state; allowing a forcibly muted participant to self-unmute does not immediately unmute them
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? Muted { get; set; }
 
     /// <summary>
-    /// New volume
+    /// New volume, between <code>1</code> and <code>20000</code>; <code>10000</code> represents 100%. Without moderation rights, changing another participant's volume affects only local playback
     /// </summary>
     public int? Volume { get; set; }
 
     /// <summary>
-    /// Raise or lower hand
+    /// Raise or lower hand; only supported in video chats/livestreams
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? RaiseHand { get; set; }
 
     /// <summary>
-    /// Start or stop the video stream
+    /// Start or stop the current user's video stream
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? VideoStopped { get; set; }
 
     /// <summary>
-    /// Pause or resume the video stream
+    /// Pause or resume the current user's video stream
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? VideoPaused { get; set; }
 
     /// <summary>
-    /// Pause or resume the screen sharing stream
+    /// Pause or resume the current user's presentation stream
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? PresentationPaused { get; set; }

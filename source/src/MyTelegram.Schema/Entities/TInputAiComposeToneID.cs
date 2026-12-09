@@ -3,14 +3,21 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// References a custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> by its ID and access hash.
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneID" /></para>
 /// </summary>
 [TlObject(0x773c080)]
 public sealed partial class TInputAiComposeToneID : IInputAiComposeTone
 {
     public uint ConstructorId => 0x773c080;
+    /// <summary>
+    /// Tone identifier, as returned in <a href="https://corefork.telegram.org/constructor/aiComposeTone">aiComposeTone</a>.<code>id</code>
+    /// </summary>
     public long Id { get; set; }
 
+    /// <summary>
+    /// Tone <a href="https://corefork.telegram.org/api/peers#access-hash">access hash</a>, as returned in <a href="https://corefork.telegram.org/constructor/aiComposeTone">aiComposeTone</a>.<code>access_hash</code>
+    /// </summary>
     public long AccessHash { get; set; }
 
 

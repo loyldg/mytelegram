@@ -29,7 +29,7 @@ public partial interface ISponsoredMessage : IObject
     bool CanReport { get; set; }
 
     /// <summary>
-    /// Message ID
+    /// Message ID. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     ReadOnlyMemory<byte> RandomId { get; set; }
 

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Represents the creator of the group
+/// Represents the creator of the <a href="https://corefork.telegram.org/api/channel#basic-groups">basic group »</a>
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatParticipantCreator" /></para>
 /// </summary>
 [TlObject(0xe1f867b8)]
@@ -21,7 +21,7 @@ public sealed partial class TChatParticipantCreator : IChatParticipant
     public long UserId { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     public string? Rank { get; set; }
 

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/CommunityPeer" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TCommunityPeer"/> See <a href="" /><br/>
+/// <see cref="TCommunityPeer"/> See <a href="https://corefork.telegram.org/constructor/communityPeer" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TCommunityPeer), nameof(TCommunityPeer))]
 public partial interface ICommunityPeer : IObject

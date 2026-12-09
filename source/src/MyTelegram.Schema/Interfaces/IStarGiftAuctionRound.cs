@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Describes one or more rounds of a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>, optionally extendable.
 /// <para>See <a href="https://corefork.telegram.org/type/StarGiftAuctionRound" /></para>
 /// </summary>
 /// <remarks>
@@ -15,12 +16,12 @@ namespace MyTelegram.Schema;
 public partial interface IStarGiftAuctionRound : IObject
 {
     /// <summary>
-    ///  
+    /// This object describes all rounds starting from <code>num</code> up until <code>next.num-1</code> inclusively (<code>next</code> is the next <a href="https://corefork.telegram.org/type/StarGiftAuctionRound">StarGiftAuctionRound</a>).
     /// </summary>
     int Num { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration in seconds of the round(s).
     /// </summary>
     int Duration { get; set; }
 }

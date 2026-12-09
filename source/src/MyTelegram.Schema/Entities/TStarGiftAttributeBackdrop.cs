@@ -41,11 +41,16 @@ public sealed partial class TStarGiftAttributeBackdrop : IStarGiftAttribute
     public int TextColor { get; set; }
 
     /// <summary>
-    ///  
+    /// Rarity of this backdrop.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAttributeRarity" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAttributeRarity Rarity { get; set; }
+
+    /// <summary>
+    /// Compatibility field preserved for historical data.
+    /// </summary>
     public int RarityPermille { get; set; }
+
 
     public void Serialize(IBufferWriter<byte> writer)
     {

@@ -3,13 +3,15 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// A new answer option was added to an <a href="https://corefork.telegram.org/api/poll#open-answer-polls">open-answer poll »</a>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageActionPollAppendAnswer" /></para>
 /// </summary>
 [TlObject(0x9da1cd6c)]
 public sealed partial class TMessageActionPollAppendAnswer : IMessageAction
 {
     public uint ConstructorId => 0x9da1cd6c;
     /// <summary>
+    /// The answer that was added
     /// See <a href="https://corefork.telegram.org/type/PollAnswer" />
     /// </summary>
     public MyTelegram.Schema.IPollAnswer Answer { get; set; }

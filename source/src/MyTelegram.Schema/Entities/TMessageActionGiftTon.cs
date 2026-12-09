@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// You were gifted some toncoins.This service message should be displayed below the appropriate sticker from the <a href="https://corefork.telegram.org/constructor/inputStickerSetTonGifts">inputStickerSetTonGifts »</a> <a href="https://corefork.telegram.org/api/stickers#stickersets">stickerset »</a>:
+/// You were gifted some Grams.This service message should be displayed below the appropriate sticker from the <a href="https://corefork.telegram.org/constructor/inputStickerSetTonGifts">inputStickerSetTonGifts »</a> <a href="https://corefork.telegram.org/api/stickers#stickersets">stickerset »</a>:
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionGiftTon" /></para>
 /// </summary>
 [TlObject(0xa8a3c699)]
@@ -31,7 +31,7 @@ public sealed partial class TMessageActionGiftTon : IMessageAction
     public string CryptoCurrency { get; set; }
 
     /// <summary>
-    /// Amount in the smallest unit of the cryptocurrency (for TONs, one billionth of a ton, AKA a nanoton).
+    /// Amount in the smallest unit of the cryptocurrency (for TONs, one billionth of a ton, AKA a nanogram).
     /// </summary>
     public long CryptoAmount { get; set; }
 

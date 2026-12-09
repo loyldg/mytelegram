@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Send paid reactions as the specified peer, fetched using <a href="https://corefork.telegram.org/method/channels.getSendAs">channels.getSendAs</a>.
+/// Send paid reactions as the specified peer, fetched using <a href="https://corefork.telegram.org/method/channels.getSendAs">channels.getSendAs</a> with the <code>for_paid_reactions</code> flag set.
 /// <para>See <a href="https://corefork.telegram.org/constructor/paidReactionPrivacyPeer" /></para>
 /// </summary>
 [TlObject(0xdc6cfcf0)]

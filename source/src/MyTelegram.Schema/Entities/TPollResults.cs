@@ -20,8 +20,14 @@ public sealed partial class TPollResults : IPollResults
     /// </summary>
     public bool Min { get; set; }
 
+    /// <summary>
+    /// Whether there are unread votes in this non-anonymous poll, see <a href="https://corefork.telegram.org/api/poll#unread-poll-votes">polls »</a>
+    /// </summary>
     public bool HasUnreadVotes { get; set; }
 
+    /// <summary>
+    /// Whether the current user can view detailed <a href="https://corefork.telegram.org/api/stats#poll-statistics">poll statistics »</a>
+    /// </summary>
     public bool CanViewStats { get; set; }
 
     /// <summary>
@@ -53,6 +59,7 @@ public sealed partial class TPollResults : IPollResults
     public TVector<MyTelegram.Schema.IMessageEntity>? SolutionEntities { get; set; }
 
     /// <summary>
+    /// Optional media attachment shown alongside the quiz solution explanation
     /// See <a href="https://corefork.telegram.org/type/MessageMedia" />
     /// </summary>
     public MyTelegram.Schema.IMessageMedia? SolutionMedia { get; set; }

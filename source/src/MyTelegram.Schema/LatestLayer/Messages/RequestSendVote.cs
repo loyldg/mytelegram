@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// Vote in a <a href="https://corefork.telegram.org/constructor/poll">poll</a>Starting from layer 159, the vote will be sent from the peer specified using <a href="https://corefork.telegram.org/method/messages.saveDefaultSendAs">messages.saveDefaultSendAs</a>.
+/// Vote in a <a href="https://corefork.telegram.org/constructor/poll">poll</a>Starting from layer 159, the vote will be sent from the peer specified using <a href="https://corefork.telegram.org/method/messages.saveDefaultSendAs">messages.saveDefaultSendAs</a>.Before voting, clients should check that the user is actually allowed to vote: voting is not possible if the poll is closed, if it is <a href="https://corefork.telegram.org/api/poll#subscriber-only-polls">subscriber-only »</a> and the user is not an eligible subscriber, or if it is <a href="https://corefork.telegram.org/api/poll#country-restricted-polls">country-restricted »</a> and the user's <a href="https://corefork.telegram.org/api/config#phone-country-iso2"><code>phone_country_iso2</code> »</a> is not in the poll's allowed country list. See <a href="https://corefork.telegram.org/api/poll#vote-restrictions">vote restrictions »</a> for the full list of conditions.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
@@ -14,7 +14,9 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 OPTIONS_TOO_MUCH Too many options provided.</c></para>
 /// <para><c>400 OPTION_INVALID Invalid option selected.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 REVOTE_NOT_ALLOWED You cannot change your vote. </c></para>
+/// <para><c>406 POLL_COUNTRY_RESTRICTED Users from the current user's country cannot vote in this <a href="https://corefork.telegram.org/api/poll#country-restricted-polls">country-restricted poll »</a>.</c></para>
+/// <para><c>406 POLL_MEMBER_RESTRICTED Only channel subscribers can vote in this poll.</c></para>
+/// <para><c>400 REVOTE_NOT_ALLOWED You cannot change your vote.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendVote" /></para>
 /// </summary>
 /// <remarks>

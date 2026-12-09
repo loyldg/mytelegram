@@ -6,7 +6,7 @@ namespace MyTelegram.Schema;
 /// Initialize connection
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CONNECTION_LAYER_INVALID Layer invalid. </c></para>
+/// <para><c>400 CONNECTION_LAYER_INVALID Layer invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/initConnection" /></para>
 /// </summary>
 /// <remarks>

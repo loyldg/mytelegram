@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateEphemeralBotCallbackQuery" /></para>
 /// </summary>
 [TlObject(0x7c1079d6)]
 public sealed partial class TUpdateEphemeralBotCallbackQuery : IUpdate

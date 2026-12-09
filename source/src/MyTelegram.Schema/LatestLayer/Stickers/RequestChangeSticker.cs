@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stickers;
 /// Update the keywords, emojis or <a href="https://corefork.telegram.org/api/stickers#mask-stickers">mask coordinates</a> of a sticker.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STICKER_INVALID The provided sticker is invalid. </c></para>
+/// <para><c>400 STICKER_INVALID The provided sticker is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.changeSticker" /></para>
 /// </summary>
 /// <remarks>

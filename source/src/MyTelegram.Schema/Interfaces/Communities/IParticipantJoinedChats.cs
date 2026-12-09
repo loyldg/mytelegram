@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Communities;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/communities.ParticipantJoinedChats" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TParticipantJoinedChats"/> See <a href="" /><br/>
+/// <see cref="TParticipantJoinedChats"/> See <a href="https://corefork.telegram.org/constructor/communities.participantJoinedChats" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TParticipantJoinedChats), nameof(TParticipantJoinedChats))]
 public partial interface IParticipantJoinedChats : IObject

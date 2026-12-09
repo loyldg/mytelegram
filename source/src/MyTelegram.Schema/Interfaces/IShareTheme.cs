@@ -3,14 +3,14 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ShareTheme" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TShareThemeDefault"/> See <a href="" /><br/>
-/// <see cref="TShareThemeEmojiBackdrop"/> See <a href="" /><br/>
-/// <see cref="TShareThemeGift"/> See <a href="" /><br/>
-/// <see cref="TInputShareThemeGift"/> See <a href="" /><br/>
+/// <see cref="TShareThemeDefault"/> See <a href="https://corefork.telegram.org/constructor/shareThemeDefault" /><br/>
+/// <see cref="TShareThemeEmojiBackdrop"/> See <a href="https://corefork.telegram.org/constructor/shareThemeEmojiBackdrop" /><br/>
+/// <see cref="TShareThemeGift"/> See <a href="https://corefork.telegram.org/constructor/shareThemeGift" /><br/>
+/// <see cref="TInputShareThemeGift"/> See <a href="https://corefork.telegram.org/constructor/inputShareThemeGift" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TShareThemeDefault), nameof(TShareThemeDefault))]
 [JsonDerivedType(typeof(TShareThemeEmojiBackdrop), nameof(TShareThemeEmojiBackdrop))]

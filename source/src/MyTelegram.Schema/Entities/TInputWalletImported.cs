@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputWalletImported" /></para>
 /// </summary>
 [TlObject(0x66a66a3b)]
 public sealed partial class TInputWalletImported : IInputWalletReplacement

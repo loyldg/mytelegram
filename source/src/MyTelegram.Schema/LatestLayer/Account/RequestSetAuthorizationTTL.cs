@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>406 FRESH_RESET_AUTHORISATION_FORBIDDEN You can't logout other sessions if less than 24 hours have passed since you logged on the current session.</c></para>
-/// <para><c>400 TTL_DAYS_INVALID The provided TTL is invalid. </c></para>
+/// <para><c>400 TTL_DAYS_INVALID The provided TTL is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.setAuthorizationTTL" /></para>
 /// </summary>
 /// <remarks>

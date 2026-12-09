@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// The participant list of a certain group call has changed
+/// The participant list of a <a href="https://corefork.telegram.org/api/group-calls#applying-group-call-updates">group call</a> has changed.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCallParticipants" /></para>
 /// </summary>
 [TlObject(0xf2ebdb4e)]
@@ -11,19 +11,19 @@ public sealed partial class TUpdateGroupCallParticipants : IUpdate
 {
     public uint ConstructorId => 0xf2ebdb4e;
     /// <summary>
-    /// Group call
+    /// Group call whose participants changed
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// New participant list
+    /// Participants whose state changed
     /// See <a href="https://corefork.telegram.org/type/GroupCallParticipant" />
     /// </summary>
     public TVector<MyTelegram.Schema.IGroupCallParticipant> Participants { get; set; }
 
     /// <summary>
-    /// Version
+    /// Group call revision used by the <a href="https://corefork.telegram.org/api/group-calls#applying-group-call-updates">update application rules »</a>
     /// </summary>
     public int Version { get; set; }
 

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
-/// <para><c>400 REACTION_INVALID The specified reaction is invalid. </c></para>
+/// <para><c>400 REACTION_INVALID The specified reaction is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.updateSavedReactionTag" /></para>
 /// </summary>
 /// <remarks>

@@ -6,10 +6,10 @@ namespace MyTelegram.Schema.Messages;
 /// A set of sponsored messages associated to a channel
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.sponsoredMessages" /></para>
 /// </summary>
-[TlObject(0xffda656d)]
+[TlObject(0x9aa4ce9f)]
 public sealed partial class TSponsoredMessages : ISponsoredMessages
 {
-    public uint ConstructorId => 0xffda656d;
+    public uint ConstructorId => 0x9aa4ce9f;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -29,6 +29,8 @@ public sealed partial class TSponsoredMessages : ISponsoredMessages
     /// For <a href="https://corefork.telegram.org/api/sponsored-messages#getting-sponsored-video-advertisements">sponsored messages to show on channel videos »</a>, the number of seconds to wait after the previous ad is hidden, before showing the next ad.
     /// </summary>
     public int? BetweenDelay { get; set; }
+
+    public int? FirstAfterPosts { get; set; }
 
     /// <summary>
     /// Sponsored messages
@@ -54,6 +56,7 @@ public sealed partial class TSponsoredMessages : ISponsoredMessages
         if (/*PostsBetween != 0 && */PostsBetween.HasValue) { flags = flags.SetBit(0); }
         if (/*StartDelay != 0 && */StartDelay.HasValue) { flags = flags.SetBit(1); }
         if (/*BetweenDelay != 0 && */BetweenDelay.HasValue) { flags = flags.SetBit(2); }
+        if (/*FirstAfterPosts != 0 && */FirstAfterPosts.HasValue) { flags = flags.SetBit(3); }
         return flags;
     }
 
@@ -65,6 +68,7 @@ public sealed partial class TSponsoredMessages : ISponsoredMessages
         if (flags.IsBitSet(0)) { writer.Write(PostsBetween.Value); }
         if (flags.IsBitSet(1)) { writer.Write(StartDelay.Value); }
         if (flags.IsBitSet(2)) { writer.Write(BetweenDelay.Value); }
+        if (flags.IsBitSet(3)) { writer.Write(FirstAfterPosts.Value); }
         writer.Write(Messages);
         writer.Write(Chats);
         writer.Write(Users);
@@ -76,6 +80,7 @@ public sealed partial class TSponsoredMessages : ISponsoredMessages
         if (Flags.IsBitSet(0)) { PostsBetween = buffer.ReadInt32(); }
         if (Flags.IsBitSet(1)) { StartDelay = buffer.ReadInt32(); }
         if (Flags.IsBitSet(2)) { BetweenDelay = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(3)) { FirstAfterPosts = buffer.ReadInt32(); }
         Messages = buffer.Read<TVector<MyTelegram.Schema.ISponsoredMessage>>();
         Chats = buffer.Read<TVector<MyTelegram.Schema.IChat>>();
         Users = buffer.Read<TVector<MyTelegram.Schema.IUser>>();

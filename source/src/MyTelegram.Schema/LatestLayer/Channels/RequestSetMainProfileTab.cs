@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Channels;
 /// Changes the main profile tab of a channel, see <a href="https://corefork.telegram.org/api/profile#tabs">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.setMainProfileTab" /></para>
 /// </summary>
 /// <remarks>

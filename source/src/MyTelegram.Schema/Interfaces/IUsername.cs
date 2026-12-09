@@ -19,7 +19,7 @@ public partial interface IUsername : IObject
     int Flags { get; set; }
 
     /// <summary>
-    /// Whether the username is editable, meaning it wasn't bought on <a href="https://fragment.com/">fragment</a>.
+    /// Whether the username is editable, meaning it wasn't bought on <a href="https://fragment.com">fragment</a>.
     /// </summary>
     bool Editable { get; set; }
 

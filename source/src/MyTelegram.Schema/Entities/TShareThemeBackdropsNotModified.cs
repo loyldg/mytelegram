@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/shareThemeBackdropsNotModified" /></para>
 /// </summary>
 [TlObject(0x7a3f6dff)]
 public sealed partial class TShareThemeBackdropsNotModified : IShareThemeBackdrops

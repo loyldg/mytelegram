@@ -25,7 +25,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para><c>400 USER_KICKED This user was kicked from this supergroup/channel.</c></para>
 /// <para><c>403 USER_NOT_MUTUAL_CONTACT The provided user is not a mutual contact.</c></para>
-/// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this. </c></para>
+/// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.inviteToChannel" /></para>
 /// </summary>
 /// <remarks>

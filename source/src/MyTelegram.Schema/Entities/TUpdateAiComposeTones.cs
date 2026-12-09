@@ -3,7 +3,8 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The list of saved <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tones »</a> of the current user has changed, and should be refetched using <a href="https://corefork.telegram.org/method/aicompose.getTones">aicompose.getTones</a>.
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateAiComposeTones" /></para>
 /// </summary>
 [TlObject(0x8c0f91fb)]
 public sealed partial class TUpdateAiComposeTones : IUpdate

@@ -3,7 +3,8 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// URL with chat statistics
+/// <para>See <a href="https://corefork.telegram.org/type/StatsURL" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>

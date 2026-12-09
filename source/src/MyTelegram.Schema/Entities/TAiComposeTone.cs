@@ -3,33 +3,65 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// A custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, used to rephrase messages in a specific style with the <a href="https://corefork.telegram.org/api/ai#compose-messages">AI message composer</a>.
+/// <para>See <a href="https://corefork.telegram.org/constructor/aiComposeTone" /></para>
 /// </summary>
 [TlObject(0xcff63ea9)]
 public sealed partial class TAiComposeTone : IAiComposeTone
 {
     public uint ConstructorId => 0xcff63ea9;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// Whether the current user is the creator of this tone
+    /// </summary>
     public bool Creator { get; set; }
 
+    /// <summary>
+    /// Tone identifier
+    /// </summary>
     public long Id { get; set; }
 
+    /// <summary>
+    /// Tone access hash
+    /// </summary>
     public long AccessHash { get; set; }
 
+    /// <summary>
+    /// Unique tone slug, used to share and install the tone via <a href="https://corefork.telegram.org/api/links#ai-compose-tone-links">AI compose tone links »</a>
+    /// </summary>
     public string Slug { get; set; }
 
+    /// <summary>
+    /// Human-readable tone name, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-title-length-max">aicompose_tone_title_length_max »</a> UTF-8 characters long
+    /// </summary>
     public string Title { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID</a> of the tone's icon
+    /// </summary>
     public long? EmojiId { get; set; }
 
+    /// <summary>
+    /// The prompt that describes how the AI should rephrase messages using this tone, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-prompt-length-max">aicompose_tone_prompt_length_max »</a> UTF-8 characters long; only present for tones created by the current user
+    /// </summary>
     public string? Prompt { get; set; }
 
+    /// <summary>
+    /// Number of users that have installed this tone
+    /// </summary>
     public int? InstallsCount { get; set; }
 
+    /// <summary>
+    /// ID of the user that created this tone, if made public by the author.
+    /// </summary>
     public long? AuthorId { get; set; }
 
     /// <summary>
+    /// An example showing how a sample English message is rephrased by this tone; use <a href="https://corefork.telegram.org/method/aicompose.getToneExample">aicompose.getToneExample</a> to fetch more examples.
     /// See <a href="https://corefork.telegram.org/type/AiComposeToneExample" />
     /// </summary>
     public MyTelegram.Schema.IAiComposeToneExample? ExampleEnglish { get; set; }

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Chatlists;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 FILTER_ID_INVALID The specified filter ID is invalid.</c></para>
-/// <para><c>400 FILTER_INCLUDE_EMPTY The include_peers vector of the filter is empty. </c></para>
+/// <para><c>400 FILTER_INCLUDE_EMPTY The include_peers vector of the filter is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/chatlists.joinChatlistUpdates" /></para>
 /// </summary>
 /// <remarks>

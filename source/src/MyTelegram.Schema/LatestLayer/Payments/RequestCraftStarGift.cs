@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Craft a new <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a> by combining 1 to 4 owned collectible gifts of the same base gift type.The passed gifts must all have the same <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a>.<code>gift_id</code>, must be usable for crafting, and must not be blocked by a future <code>can_craft_at</code> timestamp.The first passed gift must not be <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">located on the TON blockchain</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 SAVED_ID_EMPTY The passed inputSavedStarGiftChat.saved_id is empty. </c></para>
+/// <para><c>400 SAVED_ID_EMPTY The passed inputSavedStarGiftChat.saved_id is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.craftStarGift" /></para>
 /// </summary>
 /// <remarks>
@@ -17,7 +18,7 @@ public sealed partial class RequestCraftStarGift : IRequest<MyTelegram.Schema.IU
     public uint ConstructorId => 0xb0f9684f;
 
     /// <summary>
-    ///  
+    /// 1 to 4 owned collectible gifts of the same type to use for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>. The first gift's ID is reused if crafting succeeds.
     /// See <a href="https://corefork.telegram.org/type/InputSavedStarGift" />
     /// </summary>
     public TVector<MyTelegram.Schema.IInputSavedStarGift> Stargift { get; set; }

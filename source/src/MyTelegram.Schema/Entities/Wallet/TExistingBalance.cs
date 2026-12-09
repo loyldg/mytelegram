@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.existingBalance" /></para>
 /// </summary>
 [TlObject(0xbde90a8d)]
 public sealed partial class TExistingBalance : IExistingBalance

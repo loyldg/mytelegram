@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// Delete specific messages from the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a> of a video chat/livestream or live story, including in RTMP mode.Non-admin participants may delete messages they sent; admins may delete any message.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.deleteGroupCallMessages" /></para>
 /// </summary>
 /// <remarks>
@@ -22,18 +23,18 @@ public sealed partial class RequestDeleteGroupCallMessages : IRequest<MyTelegram
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// When moderating another participant's messages, also report them as spam
     /// </summary>
     public bool ReportSpam { get; set; }
 
     /// <summary>
-    ///  
+    /// Video chat/livestream or live story containing the messages
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// IDs of the messages to delete
     /// </summary>
     public TVector<int> Messages { get; set; }
 

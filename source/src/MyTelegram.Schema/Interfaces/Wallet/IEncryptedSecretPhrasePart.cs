@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.EncryptedSecretPhrasePart" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TEncryptedSecretPhrasePart"/> See <a href="" /><br/>
+/// <see cref="TEncryptedSecretPhrasePart"/> See <a href="https://corefork.telegram.org/constructor/wallet.encryptedSecretPhrasePart" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TEncryptedSecretPhrasePart), nameof(TEncryptedSecretPhrasePart))]
 public partial interface IEncryptedSecretPhrasePart : IObject

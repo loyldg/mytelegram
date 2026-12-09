@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/account.getWebBrowserSettings" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x56655768)]
 public sealed partial class RequestGetWebBrowserSettings : IRequest<MyTelegram.Schema.Account.IWebBrowserSettings>

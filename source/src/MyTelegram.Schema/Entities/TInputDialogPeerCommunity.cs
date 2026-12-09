@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputDialogPeerCommunity" /></para>
 /// </summary>
 [TlObject(0x69ef72c4)]
 public sealed partial class TInputDialogPeerCommunity : IInputDialogPeer

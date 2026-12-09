@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageService" /></para>
 /// </summary>
 [TlObject(0x7a800e0a)]
-public sealed partial class TMessageService : IMessage, ILayeredServiceMessage
+public sealed partial class TMessageService : IMessage
 {
     public uint ConstructorId => 0x7a800e0a;
     /// <summary>

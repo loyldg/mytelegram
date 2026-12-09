@@ -8,14 +8,14 @@ namespace MyTelegram.Schema.Channels.LayerN;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
-/// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information. </c></para>
+/// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getChannelRecommendations" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x83b70d97)]
-public sealed partial class RequestGetChannelRecommendations : IRequest<MyTelegram.Schema.Messages.IChats>, ILayeredData
+public sealed partial class RequestGetChannelRecommendations : IRequest<MyTelegram.Schema.Messages.IChats>
 {
     public uint ConstructorId => 0x83b70d97;
 

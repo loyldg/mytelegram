@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageActionGramTransfer" /></para>
 /// </summary>
-[TlObject(0x9329ea33)]
+[TlObject(0x34f87469)]
 public sealed partial class TMessageActionGramTransfer : IMessageAction
 {
-    public uint ConstructorId => 0x9329ea33;
+    public uint ConstructorId => 0x34f87469;
     public int Flags { get; set; }
 
     public bool CommentEncrypted { get; set; }
@@ -21,11 +21,14 @@ public sealed partial class TMessageActionGramTransfer : IMessageAction
 
     public string? Comment { get; set; }
 
+    public string? OnrampProviderName { get; set; }
+
     public int CalculateFlags()
     {
         var flags = 0;
         if (CommentEncrypted) { flags = flags.SetBit(1); }
         if (Comment != null) { flags = flags.SetBit(0); }
+        if (OnrampProviderName != null) { flags = flags.SetBit(2); }
         return flags;
     }
 
@@ -38,6 +41,7 @@ public sealed partial class TMessageActionGramTransfer : IMessageAction
         writer.Write(PeerAddress);
         writer.Write(TransactionId);
         if (flags.IsBitSet(0)) { writer.Write(Comment); }
+        if (flags.IsBitSet(2)) { writer.Write(OnrampProviderName); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -48,5 +52,6 @@ public sealed partial class TMessageActionGramTransfer : IMessageAction
         PeerAddress = buffer.ReadString();
         TransactionId = buffer.ReadString();
         if (Flags.IsBitSet(0)) { Comment = buffer.ReadString(); }
+        if (Flags.IsBitSet(2)) { OnrampProviderName = buffer.ReadString(); }
     }
 }

@@ -6,7 +6,9 @@ namespace MyTelegram.Schema.Payments;
 /// Get <a href="https://corefork.telegram.org/api/stars">Telegram Star revenue statistics »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
+/// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarsRevenueStats" /></para>
 /// </summary>
 /// <remarks>

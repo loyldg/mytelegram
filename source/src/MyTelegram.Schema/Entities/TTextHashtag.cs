@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textHashtag" /></para>
 /// </summary>
 [TlObject(0x519524ea)]
 public sealed partial class TTextHashtag : IRichText

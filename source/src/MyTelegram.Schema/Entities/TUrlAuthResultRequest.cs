@@ -21,15 +21,18 @@ public sealed partial class TUrlAuthResultRequest : IUrlAuthResult
     public bool RequestWriteAccess { get; set; }
 
     /// <summary>
-    ///  
+    /// The app/website is requesting the user's phone number; if the user consents, set <code>share_phone_number</code> when calling <a href="https://corefork.telegram.org/method/messages.acceptUrlAuth">messages.acceptUrlAuth</a>
     /// </summary>
     public bool RequestPhoneNumber { get; set; }
 
     /// <summary>
-    ///  
+    /// Can only be set if <code>match_codes</code> is also set; if set, clients must ask the user to select the matching code <em>before</em> showing the rest of the login confirmation UI, and must validate the selection with <a href="https://corefork.telegram.org/method/messages.checkUrlAuthMatchCode">messages.checkUrlAuthMatchCode</a> before proceeding
     /// </summary>
     public bool MatchCodesFirst { get; set; }
 
+    /// <summary>
+    /// Set if an OAuth request originated from an app rather than a website; when set, <code>domain</code> must be replaced in the confirmation prompt by <code>verified_app_name</code> (if present) or "Unverified App"
+    /// </summary>
     public bool IsApp { get; set; }
 
     public bool RequestWallet { get; set; }
@@ -46,35 +49,38 @@ public sealed partial class TUrlAuthResultRequest : IUrlAuthResult
     public string Domain { get; set; }
 
     /// <summary>
-    ///  
+    /// The browser the user used to make the OAuth request
     /// </summary>
     public string? Browser { get; set; }
 
     /// <summary>
-    ///  
+    /// The platform (operating system) of the user that made the OAuth request
     /// </summary>
     public string? Platform { get; set; }
 
     /// <summary>
-    ///  
+    /// The IP address of the user making the OAuth request
     /// </summary>
     public string? Ip { get; set; }
 
     /// <summary>
-    ///  
+    /// The location of the user, inferred from the IP address
     /// </summary>
     public string? Region { get; set; }
 
     /// <summary>
-    ///  
+    /// A list of emojis or codes, one of which is currently being shown on the login page of the website/app; the user must select the matching one and pass it to <a href="https://corefork.telegram.org/method/messages.acceptUrlAuth">messages.acceptUrlAuth</a>.<code>match_code</code>
     /// </summary>
     public TVector<string>? MatchCodes { get; set; }
 
     /// <summary>
-    ///  
+    /// May contain the ID of the account for which the login request was created; if it matches a logged-in account, clients should automatically switch to that account and re-invoke <a href="https://corefork.telegram.org/method/messages.requestUrlAuth">messages.requestUrlAuth</a> before showing the prompt
     /// </summary>
     public long? UserIdHint { get; set; }
 
+    /// <summary>
+    /// Can only be set if <code>is_app</code> is set and the app is verified; must replace <code>domain</code> in the confirmation prompt when present
+    /// </summary>
     public string? VerifiedAppName { get; set; }
 
     public long? TcSessionId { get; set; }

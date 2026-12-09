@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeCopy" /></para>
 /// </summary>
 [TlObject(0xb41d3272)]
 public sealed partial class TInlineButtonTypeCopy : IInlineButtonType

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Dice game information.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.emojiGameUnavailable" /></para>
 /// </summary>
 [TlObject(0x59e65335)]

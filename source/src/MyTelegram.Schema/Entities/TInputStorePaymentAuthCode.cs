@@ -30,6 +30,9 @@ public sealed partial class TInputStorePaymentAuthCode : IInputStorePaymentPurpo
     /// </summary>
     public string PhoneCodeHash { get; set; }
 
+    /// <summary>
+    /// Duration in days of the <a href="https://corefork.telegram.org/api/premium">Telegram Premium</a> subscription granted by this purchase, as indicated in <a href="https://corefork.telegram.org/constructor/auth.sentCodePaymentRequired">auth.sentCodePaymentRequired</a>.<code>premium_days</code>.
+    /// </summary>
     public int PremiumDays { get; set; }
 
     /// <summary>

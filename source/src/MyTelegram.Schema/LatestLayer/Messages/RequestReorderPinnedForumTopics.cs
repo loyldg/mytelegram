@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Reorder pinned forum topics
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.reorderPinnedForumTopics" /></para>
 /// </summary>
 /// <remarks>
@@ -22,18 +23,18 @@ public sealed partial class RequestReorderPinnedForumTopics : IRequest<MyTelegra
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If not set, the order of only the topics present both server-side and in <code>order</code> will be changed (i.e. mentioning topics not pinned server-side in <code>order</code> will not pin them, and not mentioning topics pinned server-side will not unpin them).  <br/>If set, the entire server-side pinned topic list will be replaced with <code>order</code> (i.e. mentioning topics not pinned server-side in <code>order</code> will pin them, and not mentioning topics pinned server-side will unpin them)
     /// </summary>
     public bool Force { get; set; }
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/forum">Topic IDs »</a>
     /// </summary>
     public TVector<int> Order { get; set; }
 

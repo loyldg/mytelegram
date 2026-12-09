@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Contacts;
 /// Obtain user info from a <a href="https://corefork.telegram.org/api/links#temporary-profile-links">temporary profile link</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 IMPORT_TOKEN_INVALID The specified token is invalid. </c></para>
+/// <para><c>400 IMPORT_TOKEN_INVALID The specified token is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.importContactToken" /></para>
 /// </summary>
 /// <remarks>

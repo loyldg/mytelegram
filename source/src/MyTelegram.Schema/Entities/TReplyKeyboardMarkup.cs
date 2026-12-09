@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Bot keyboard
+/// Represents a reply keyboard
 /// <para>See <a href="https://corefork.telegram.org/constructor/replyKeyboardMarkup" /></para>
 /// </summary>
 [TlObject(0x85dd99d1)]

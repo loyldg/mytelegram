@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Bots;
 /// Fetch <a href="https://corefork.telegram.org/api/bots/webapps#main-mini-app-previews">main mini app previews, see here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BOT_INVALID This is not a valid bot. </c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.getPreviewMedias" /></para>
 /// </summary>
 /// <remarks>

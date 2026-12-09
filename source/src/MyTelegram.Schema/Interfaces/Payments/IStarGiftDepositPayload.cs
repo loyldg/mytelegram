@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/payments.StarGiftDepositPayload" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TStarGiftDepositPayload"/> See <a href="" /><br/>
+/// <see cref="TStarGiftDepositPayload"/> See <a href="https://corefork.telegram.org/constructor/payments.starGiftDepositPayload" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TStarGiftDepositPayload), nameof(TStarGiftDepositPayload))]
 public partial interface IStarGiftDepositPayload : IObject

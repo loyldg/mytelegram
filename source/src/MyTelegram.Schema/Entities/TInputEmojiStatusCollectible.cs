@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// An <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">owned collectible gift »</a> as emoji status: can only be used in <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, is never returned by the API.Note that once set, the status will be returned to users as a <a href="https://corefork.telegram.org/constructor/emojiStatusCollectible">emojiStatusCollectible</a> constructor, instead (which <strong>cannot</strong> be passed to <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, and must be converted to an <a href="https://corefork.telegram.org/constructor/inputEmojiStatusCollectible">inputEmojiStatusCollectible</a> first).
+/// An owned or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gift »</a> as emoji status: can only be used in <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, is never returned by the API.Note that once set, the status will be returned to users as a <a href="https://corefork.telegram.org/constructor/emojiStatusCollectible">emojiStatusCollectible</a> constructor, instead (which <strong>cannot</strong> be passed to <a href="https://corefork.telegram.org/method/account.updateEmojiStatus">account.updateEmojiStatus</a>, and must be converted to an <a href="https://corefork.telegram.org/constructor/inputEmojiStatusCollectible">inputEmojiStatusCollectible</a> first).
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputEmojiStatusCollectible" /></para>
 /// </summary>
 [TlObject(0x7141dbf)]

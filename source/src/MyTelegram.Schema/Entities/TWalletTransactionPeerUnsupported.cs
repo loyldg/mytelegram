@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerUnsupported" /></para>
 /// </summary>
 [TlObject(0x728bed5a)]
 public sealed partial class TWalletTransactionPeerUnsupported : IWalletTransactionPeer

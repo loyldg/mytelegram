@@ -17,7 +17,7 @@ namespace MyTelegram.Schema.Updates;
 /// <para><c>400 PERSISTENT_TIMESTAMP_INVALID Persistent timestamp invalid.</c></para>
 /// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
-/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel. </c></para>
+/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/updates.getDifference" /></para>
 /// </summary>
 /// <remarks>

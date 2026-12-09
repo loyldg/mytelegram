@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.removeUsername" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xc704147d)]
 public sealed partial class RequestRemoveUsername : IRequest<IBool>

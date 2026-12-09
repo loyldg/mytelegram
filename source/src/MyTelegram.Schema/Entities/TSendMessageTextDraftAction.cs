@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Used by bots to implement <a href="https://corefork.telegram.org/api/bots/ai#live-response-streaming">live message streaming »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/sendMessageTextDraftAction" /></para>
 /// </summary>
 [TlObject(0x3630b85a)]
@@ -16,12 +17,12 @@ public sealed partial class TSendMessageTextDraftAction : ISendMessageAction
     public bool KeepOnStop { get; set; }
 
     /// <summary>
-    ///  
+    /// Live draft ID: used by graphical clients to slightly change the rendering behavior, see <a href="https://corefork.telegram.org/api/bots/ai#live-response-streaming">here »</a> for more info. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
     /// <summary>
-    ///  
+    /// The contents of the live draft.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities Text { get; set; }

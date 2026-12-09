@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 FROZEN_PARTICIPANT_MISSING The current account is <a href="https://corefork.telegram.org/api/auth#frozen-accounts">frozen</a>, and cannot access the specified peer.</c></para>
 /// <para><c>400 MESSAGE_IDS_EMPTY No message ids were provided.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels. </c></para>
+/// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getMessages" /></para>
 /// </summary>
 /// <remarks>

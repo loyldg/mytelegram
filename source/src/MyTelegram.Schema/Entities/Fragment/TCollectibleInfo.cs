@@ -36,7 +36,7 @@ public sealed partial class TCollectibleInfo : ICollectibleInfo
     public long CryptoAmount { get; set; }
 
     /// <summary>
-    /// <a href="https://fragment.com/">Fragment</a> URL with more info about the collectible
+    /// <a href="https://fragment.com">Fragment</a> URL with more info about the collectible
     /// </summary>
     public string Url { get; set; }
 

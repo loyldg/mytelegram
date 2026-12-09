@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
-/// <para><c>400 URL_INVALID Invalid URL provided. </c></para>
+/// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestSimpleWebView" /></para>
 /// </summary>
 /// <remarks>

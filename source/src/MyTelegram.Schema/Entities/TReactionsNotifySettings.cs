@@ -28,6 +28,7 @@ public sealed partial class TReactionsNotifySettings : IReactionsNotifySettings
     public MyTelegram.Schema.IReactionNotificationsFrom? StoriesNotifyFrom { get; set; }
 
     /// <summary>
+    /// <a href="https://corefork.telegram.org/api/poll#unread-poll-votes">Non-anonymous poll vote »</a> notification settings, if not set completely disables notifications/updates about votes cast in the user's non-anonymous polls.
     /// See <a href="https://corefork.telegram.org/type/ReactionNotificationsFrom" />
     /// </summary>
     public MyTelegram.Schema.IReactionNotificationsFrom? PollVotesNotifyFrom { get; set; }

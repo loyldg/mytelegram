@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Account.LayerN;
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x7ae43737)]
-public sealed partial class RequestInstallTheme : IRequest<IBool>, ILayeredData
+public sealed partial class RequestInstallTheme : IRequest<IBool>
 {
     public uint ConstructorId => 0x7ae43737;
 

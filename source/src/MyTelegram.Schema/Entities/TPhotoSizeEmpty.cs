@@ -11,7 +11,7 @@ public sealed partial class TPhotoSizeEmpty : IPhotoSize
 {
     public uint ConstructorId => 0xe17e23c;
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/files#image-thumbnail-types">Thumbnail type »</a>
+    /// <a href="https://corefork.telegram.org/api/files#photosizetype-values">PhotoSize.type value »</a>
     /// </summary>
     public string Type { get; set; }
 

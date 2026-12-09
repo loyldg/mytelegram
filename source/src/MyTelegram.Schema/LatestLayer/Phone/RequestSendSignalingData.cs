@@ -3,10 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Send VoIP signaling data
+/// Send VoIP <a href="https://corefork.telegram.org/api/calls#signaling-data">signaling data</a> for an ongoing phone call.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid. </c></para>
+/// <para><c>400 CALL_NOT_ACTIVE The specified call is not active.</c></para>
+/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.sendSignalingData" /></para>
 /// </summary>
 /// <remarks>

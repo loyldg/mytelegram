@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Represents an active or pending <a href="https://corefork.telegram.org/api/auctions">auction »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftAuctionState" /></para>
 /// </summary>
 [TlObject(0x771a4e66)]
@@ -10,63 +11,63 @@ public sealed partial class TStarGiftAuctionState : IStarGiftAuctionState
 {
     public uint ConstructorId => 0x771a4e66;
     /// <summary>
-    ///  
+    /// Only apply incoming <a href="https://corefork.telegram.org/constructor/starGiftAuctionState">starGiftAuctionState</a> constructors if the received <code>version</code> is bigger than the locally cached <code>version</code>.
     /// </summary>
     public int Version { get; set; }
 
     /// <summary>
-    ///  
+    /// UNIX timestamp indicating when the auction will start (or when it started, if it's in the past).
     /// </summary>
     public int StartDate { get; set; }
 
     /// <summary>
-    ///  
+    /// UNIX timestamp indicating when the auction will end
     /// </summary>
     public int EndDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Minumum allowed bid amount in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a>: only applicable if the user hasn't made a bid yet, otherwise must be overridden to the value of <a href="https://corefork.telegram.org/constructor/starGiftAuctionUserState">starGiftAuctionUserState</a>.<code>min_bid_amount</code> (which will be set if and only if the user already made a bid to this auction).
     /// </summary>
     public long MinBidAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains a sparse list of bids starting from the top bids, a more detailed description is available in <a href="https://corefork.telegram.org/api/auctions">the docs</a>.
     /// See <a href="https://corefork.telegram.org/type/AuctionBidLevel" />
     /// </summary>
     public TVector<MyTelegram.Schema.IAuctionBidLevel> BidLevels { get; set; }
 
     /// <summary>
-    ///  
+    /// User IDs of the top 3 bidders (the <a href="https://corefork.telegram.org/constructor/user">user</a> constructors will be returned as <a href="https://corefork.telegram.org/api/min">min</a> constructors in the containing object).
     /// </summary>
     public TVector<long> TopBidders { get; set; }
 
     /// <summary>
-    ///  
+    /// UNIX timestamp indicating when the current auction round will end, distributing <a href="https://corefork.telegram.org/constructor/starGift">starGift</a>.<code>gifts_per_round</code> gifts to the top <a href="https://corefork.telegram.org/constructor/starGift">starGift</a>.<code>gifts_per_round</code> bidders.
     /// </summary>
     public int NextRoundAt { get; set; }
 
     /// <summary>
-    ///  
+    /// The number of gifts that were distributed in the previous round (also used to compute the approximated index of the gift that the current user will receive, <code>last_gift_num + approx_pos</code>, see <a href="https://corefork.telegram.org/api/auctions">here »</a> for more info).
     /// </summary>
     public int LastGiftNum { get; set; }
 
     /// <summary>
-    ///  
+    /// The remaining number of gifts that are yet to be distributed.
     /// </summary>
     public int GiftsLeft { get; set; }
 
     /// <summary>
-    ///  
+    /// The current round number (starting from 1).
     /// </summary>
     public int CurrentRound { get; set; }
 
     /// <summary>
-    ///  
+    /// The total number of rounds in this auction.
     /// </summary>
     public int TotalRounds { get; set; }
 
     /// <summary>
-    ///  
+    /// Detailed round information.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionRound" />
     /// </summary>
     public TVector<MyTelegram.Schema.IStarGiftAuctionRound> Rounds { get; set; }

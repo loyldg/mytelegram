@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/pageBlockDocument" /></para>
 /// </summary>
 [TlObject(0x38fa3ba3)]
 public sealed partial class TPageBlockDocument : IPageBlock

@@ -8,13 +8,14 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BALANCE_TOO_LOW The transaction cannot be completed because the current <a href="https://corefork.telegram.org/api/stars">Telegram Stars balance</a> is too low.</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
+/// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 RANDOM_ID_EMPTY Random ID empty.</c></para>
-/// <para><c>400 RANDOM_ID_EXPIRED The specified <code>random_id</code> was expired (most likely it didn't follow the required <code>uint64_t random_id = (time() &lt;&lt; 32) | ((uint64_t)random_uint32_t())</code> format, or the specified time is too far in the past).</c></para>
+/// <para><c>400 RANDOM_ID_EXPIRED The specified <code>random_id</code> was expired (most likely it didn't follow the required `uint64_t random_id = (time() &lt;&lt; 32)</c></para>
 /// <para><c>400 REACTIONS_COUNT_INVALID The specified number of reactions is invalid.</c></para>
-/// <para><c>400 SEND_AS_PEER_INVALID You can't send messages as the specified peer. </c></para>
+/// <para><c>400 SEND_AS_PEER_INVALID You can't send messages as the specified peer.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendPaidReaction" /></para>
 /// </summary>
 /// <remarks>
@@ -47,7 +48,7 @@ public sealed partial class RequestSendPaidReaction : IRequest<MyTelegram.Schema
     public int Count { get; set; }
 
     /// <summary>
-    /// Unique client message ID required to prevent message resending. <br/><strong>Note</strong>: this argument <strong>must</strong> be composed of a 64-bit integer where the lower 32 bits are random, and the higher 32 bits <strong>are equal to the current unixtime</strong>, i.e. <code>uint64_t random_id = (time() &lt;&lt; 32) | ((uint64_t)random_uint32_t())</code>: this differs from the <code>random_id</code> format of all other methods in the API, which just take 64 random bits.
+    /// Unique client message ID required to prevent message resending. <strong>Note</strong>: this argument <strong>must</strong> be composed of a 64-bit integer where the lower 32 bits are random, and the higher 32 bits <strong>are equal to the current unixtime</strong>, i.e. `uint64_t random_id = (time() &lt;&lt; 32). See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

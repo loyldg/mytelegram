@@ -6,10 +6,10 @@ namespace MyTelegram.Schema;
 /// List of actions that are possible when interacting with this user, to be shown as suggested actions in the <a href="https://corefork.telegram.org/api/action-bar">chat action bar »</a>, see <a href="https://corefork.telegram.org/api/action-bar">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/peerSettings" /></para>
 /// </summary>
-[TlObject(0xf47741f7)]
+[TlObject(0x2441c84b)]
 public sealed partial class TPeerSettings : IPeerSettings
 {
-    public uint ConstructorId => 0xf47741f7;
+    public uint ConstructorId => 0x2441c84b;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -70,6 +70,8 @@ public sealed partial class TPeerSettings : IPeerSettings
     /// </summary>
     public bool BusinessBotCanReply { get; set; }
 
+    public bool Spam { get; set; }
+
     /// <summary>
     /// Distance in meters between us and this peer
     /// </summary>
@@ -120,6 +122,10 @@ public sealed partial class TPeerSettings : IPeerSettings
     /// </summary>
     public int? PhotoChangeDate { get; set; }
 
+    public long? BotInviterId { get; set; }
+
+    public long? BotOwnerId { get; set; }
+
     public int CalculateFlags()
     {
         var flags = 0;
@@ -134,6 +140,7 @@ public sealed partial class TPeerSettings : IPeerSettings
         if (RequestChatBroadcast) { flags = flags.SetBit(10); }
         if (BusinessBotPaused) { flags = flags.SetBit(11); }
         if (BusinessBotCanReply) { flags = flags.SetBit(12); }
+        if (Spam) { flags = flags.SetBit(21); }
         if (/*GeoDistance != 0 && */GeoDistance.HasValue) { flags = flags.SetBit(6); }
         if (RequestChatTitle != null) { flags = flags.SetBit(9); }
         if (/*RequestChatDate != 0 && */RequestChatDate.HasValue) { flags = flags.SetBit(9); }
@@ -144,6 +151,8 @@ public sealed partial class TPeerSettings : IPeerSettings
         if (PhoneCountry != null) { flags = flags.SetBit(16); }
         if (/*NameChangeDate != 0 && */NameChangeDate.HasValue) { flags = flags.SetBit(17); }
         if (/*PhotoChangeDate != 0 && */PhotoChangeDate.HasValue) { flags = flags.SetBit(18); }
+        if (/*BotInviterId != 0 &&*/ BotInviterId.HasValue) { flags = flags.SetBit(19); }
+        if (/*BotOwnerId != 0 &&*/ BotOwnerId.HasValue) { flags = flags.SetBit(20); }
         return flags;
     }
 
@@ -162,6 +171,8 @@ public sealed partial class TPeerSettings : IPeerSettings
         if (flags.IsBitSet(16)) { writer.Write(PhoneCountry); }
         if (flags.IsBitSet(17)) { writer.Write(NameChangeDate.Value); }
         if (flags.IsBitSet(18)) { writer.Write(PhotoChangeDate.Value); }
+        if (flags.IsBitSet(19)) { writer.Write(BotInviterId.Value); }
+        if (flags.IsBitSet(20)) { writer.Write(BotOwnerId.Value); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -178,6 +189,7 @@ public sealed partial class TPeerSettings : IPeerSettings
         if (Flags.IsBitSet(10)) { RequestChatBroadcast = true; }
         if (Flags.IsBitSet(11)) { BusinessBotPaused = true; }
         if (Flags.IsBitSet(12)) { BusinessBotCanReply = true; }
+        if (Flags.IsBitSet(21)) { Spam = true; }
         if (Flags.IsBitSet(6)) { GeoDistance = buffer.ReadInt32(); }
         if (Flags.IsBitSet(9)) { RequestChatTitle = buffer.ReadString(); }
         if (Flags.IsBitSet(9)) { RequestChatDate = buffer.ReadInt32(); }
@@ -188,5 +200,7 @@ public sealed partial class TPeerSettings : IPeerSettings
         if (Flags.IsBitSet(16)) { PhoneCountry = buffer.ReadString(); }
         if (Flags.IsBitSet(17)) { NameChangeDate = buffer.ReadInt32(); }
         if (Flags.IsBitSet(18)) { PhotoChangeDate = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(19)) { BotInviterId = buffer.ReadInt64(); }
+        if (Flags.IsBitSet(20)) { BotOwnerId = buffer.ReadInt64(); }
     }
 }

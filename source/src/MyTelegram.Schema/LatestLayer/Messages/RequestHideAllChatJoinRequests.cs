@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 HIDE_REQUESTER_MISSING The join request was missing or was already handled.</c></para>
 /// <para><c>400 INVITE_HASH_EXPIRED The invite link has expired.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups. </c></para>
+/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.hideAllChatJoinRequests" /></para>
 /// </summary>
 /// <remarks>

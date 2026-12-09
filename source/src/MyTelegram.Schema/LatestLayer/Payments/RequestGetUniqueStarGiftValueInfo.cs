@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Get information about the value of a <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARGIFT_SLUG_INVALID The specified gift slug is invalid. </c></para>
+/// <para><c>400 STARGIFT_SLUG_INVALID The specified gift slug is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getUniqueStarGiftValueInfo" /></para>
 /// </summary>
 /// <remarks>

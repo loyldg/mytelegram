@@ -6,10 +6,17 @@ namespace MyTelegram.Schema.Messages;
 /// Dialog info of multiple peers
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.peerDialogs" /></para>
 /// </summary>
-[TlObject(0x3371c354)]
+[TlObject(0xa749f3e5)]
 public sealed partial class TPeerDialogs : IPeerDialogs
 {
-    public uint ConstructorId => 0x3371c354;
+    public uint ConstructorId => 0xa749f3e5;
+    public int Flags { get; set; }
+
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/ForumTopic" />
+    /// </summary>
+    public TVector<MyTelegram.Schema.IForumTopic>? Topics { get; set; }
+
     /// <summary>
     /// Dialog info
     /// See <a href="https://corefork.telegram.org/type/Dialog" />
@@ -40,10 +47,19 @@ public sealed partial class TPeerDialogs : IPeerDialogs
     /// </summary>
     public MyTelegram.Schema.Updates.IState State { get; set; }
 
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (Topics?.Count > 0) { flags = flags.SetBit(0); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
+        writer.Write(flags);
+        if (flags.IsBitSet(0)) { writer.Write(Topics); }
         writer.Write(Dialogs);
         writer.Write(Messages);
         writer.Write(Chats);
@@ -53,6 +69,8 @@ public sealed partial class TPeerDialogs : IPeerDialogs
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { Topics = buffer.Read<TVector<MyTelegram.Schema.IForumTopic>>(); }
         Dialogs = buffer.Read<TVector<MyTelegram.Schema.IDialog>>();
         Messages = buffer.Read<TVector<MyTelegram.Schema.IMessage>>();
         Chats = buffer.Read<TVector<MyTelegram.Schema.IChat>>();

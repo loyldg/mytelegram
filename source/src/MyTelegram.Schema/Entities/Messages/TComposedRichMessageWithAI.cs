@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messages.composedRichMessageWithAI" /></para>
 /// </summary>
 [TlObject(0x4c4537c8)]
 public sealed partial class TComposedRichMessageWithAI : IComposedRichMessageWithAI

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Fetch the blocks of a <a href="https://corefork.telegram.org/api/end-to-end/group-calls">conference blockchain »</a>.
+/// Fetch blocks from a conference call <a href="https://corefork.telegram.org/api/end-to-end/group-calls#subchains">subchain »</a>; handle the returned <a href="https://corefork.telegram.org/constructor/updateGroupCallChainBlocks">updateGroupCallChainBlocks</a> as <a href="https://corefork.telegram.org/api/end-to-end/group-calls#handling-updates">specified here »</a>.If the number of blocks returned by <em>any</em> call to this method is equal to <code>limit</code>, this method must be re-invoked immediately after processing the returned <a href="https://corefork.telegram.org/constructor/updateGroupCallChainBlocks">updateGroupCallChainBlocks</a>, with the newly committed <code>offset</code> (usually equal to the returned <code>next_offset</code>).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupCallChainBlocks" /></para>
 /// </summary>
 /// <remarks>
@@ -18,23 +18,23 @@ public sealed partial class RequestGetGroupCallChainBlocks : IRequest<MyTelegram
     public uint ConstructorId => 0xee9f88a6;
 
     /// <summary>
-    /// The conference.
+    /// Conference whose subchain blocks should be fetched
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Subchain ID.
+    /// <code>0</code> for the main state blockchain, <code>1</code> for the call verification subchain
     /// </summary>
     public int SubChainId { get; set; }
 
     /// <summary>
-    /// Offset for pagination.
+    /// Fetch blocks starting from this height; pass <code>-1</code> to fetch the latest block
     /// </summary>
     public int Offset { get; set; }
 
     /// <summary>
-    /// Maximum number of blocks to return in this call, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// Maximum number of blocks to return in this call, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>, max 100.
     /// </summary>
     public int Limit { get; set; }
 

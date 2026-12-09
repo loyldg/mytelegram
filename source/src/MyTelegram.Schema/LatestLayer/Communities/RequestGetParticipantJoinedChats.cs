@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Communities;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/communities.getParticipantJoinedChats" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xf87eabab)]
 public sealed partial class RequestGetParticipantJoinedChats : IRequest<MyTelegram.Schema.Communities.IParticipantJoinedChats>

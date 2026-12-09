@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputButtonTypeRequestPeer" /></para>
 /// </summary>
 [TlObject(0x3fe268fe)]
 public sealed partial class TInputButtonTypeRequestPeer : IButtonType

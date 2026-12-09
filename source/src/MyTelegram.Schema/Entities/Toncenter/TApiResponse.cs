@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/toncenter.apiResponse" /></para>
 /// </summary>
 [TlObject(0xac8dfe19)]
 public sealed partial class TApiResponse : IApiResponse

@@ -3,19 +3,28 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Bots may use this method to answer a <a href="https://corefork.telegram.org/api/bots/guest-mode">guest mode »</a> query received via an <a href="https://corefork.telegram.org/constructor/updateBotGuestChatQuery">updateBotGuestChatQuery</a> update, providing the message to post into the chat as a guest, see <a href="https://corefork.telegram.org/api/bots/guest-mode#handling-guest-queries-bot-side">here »</a> for more info.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>403 USER_BOT_INVALID User accounts must provide the <code>bot</code> method parameter when calling this method. If there is no such method parameter, this method can only be invoked by bot accounts.</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.setBotGuestChatResult" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xb8f106e3)]
 public sealed partial class RequestSetBotGuestChatResult : IRequest<MyTelegram.Schema.IInputBotInlineMessageID>
 {
     public uint ConstructorId => 0xb8f106e3;
 
+    /// <summary>
+    /// Query identifier from the <a href="https://corefork.telegram.org/constructor/updateBotGuestChatQuery">updateBotGuestChatQuery</a>.<code>query_id</code> field
+    /// </summary>
     public long QueryId { get; set; }
 
     /// <summary>
+    /// The result to send as the answer to the query
     /// See <a href="https://corefork.telegram.org/type/InputBotInlineResult" />
     /// </summary>
     public MyTelegram.Schema.IInputBotInlineResult Result { get; set; }

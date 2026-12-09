@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.composeRichMessageWithAI" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x8d7ae6af)]
 public sealed partial class RequestComposeRichMessageWithAI : IRequest<MyTelegram.Schema.Messages.IComposedRichMessageWithAI>

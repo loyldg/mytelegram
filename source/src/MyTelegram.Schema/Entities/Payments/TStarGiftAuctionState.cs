@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Describes a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/payments.starGiftAuctionState" /></para>
 /// </summary>
 [TlObject(0x6b39f4ec)]
@@ -10,36 +11,36 @@ public sealed partial class TStarGiftAuctionState : IStarGiftAuctionState
 {
     public uint ConstructorId => 0x6b39f4ec;
     /// <summary>
-    ///  
+    /// The gift currently being distributed in the auction.
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     public MyTelegram.Schema.IStarGift Gift { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionState" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAuctionState State { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state related to the current user (i.e. info about placed bids, won gifts, and so on).
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionUserState" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAuctionUserState UserState { get; set; }
 
     /// <summary>
-    ///  
+    /// Re-invoke the <a href="https://corefork.telegram.org/method/payments.getStarGiftAuctionState">payments.getStarGiftAuctionState</a> method after <code>timeout</code> seconds to keep receiving auction updates, see <a href="https://corefork.telegram.org/api/auctions">here »</a> for more info on the full flow.
     /// </summary>
     public int Timeout { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned users
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned chats
     /// See <a href="https://corefork.telegram.org/type/Chat" />
     /// </summary>
     public TVector<MyTelegram.Schema.IChat> Chats { get; set; }

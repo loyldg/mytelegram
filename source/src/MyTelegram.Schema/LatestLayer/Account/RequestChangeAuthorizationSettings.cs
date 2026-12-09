@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Change settings related to a session.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 HASH_INVALID The provided hash is invalid. </c></para>
+/// <para><c>400 HASH_INVALID The provided hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.changeAuthorizationSettings" /></para>
 /// </summary>
 /// <remarks>

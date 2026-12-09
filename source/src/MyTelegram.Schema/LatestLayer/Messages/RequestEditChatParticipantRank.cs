@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Edit a group participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.editChatParticipantRank" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xa00f32b0)]
 public sealed partial class RequestEditChatParticipantRank : IRequest<MyTelegram.Schema.IUpdates>
@@ -14,15 +18,20 @@ public sealed partial class RequestEditChatParticipantRank : IRequest<MyTelegram
     public uint ConstructorId => 0xa00f32b0;
 
     /// <summary>
+    /// The basic group/supergroup.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
+    /// The participant.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Participant { get; set; }
 
+    /// <summary>
+    /// The new tag.
+    /// </summary>
     public string Rank { get; set; }
 
 

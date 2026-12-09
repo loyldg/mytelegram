@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Message entity representing a <a href="https://google.com/">text url</a>: for in-text urls like <a href="https://google.com/">https://google.com</a> use <a href="https://corefork.telegram.org/constructor/messageEntityUrl">messageEntityUrl</a>.Note that an additional confirmation popup with the full URL must be displayed to the user before opening this link, unless the domain satisfies the conditions specified in the <a href="https://corefork.telegram.org/api/config#whitelisted-domains">domain whitelist documentation »</a>.
+/// Message entity representing a <a href="https://google.com">text url</a>: for in-text urls like <a href="https://google.com">https://google.com</a> use <a href="https://corefork.telegram.org/constructor/messageEntityUrl">messageEntityUrl</a>.Note that an additional confirmation popup with the full URL must be displayed to the user before opening this link, unless the domain satisfies the conditions specified in the <a href="https://corefork.telegram.org/api/config#whitelisted-domains">domain whitelist documentation »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageEntityTextUrl" /></para>
 /// </summary>
 [TlObject(0x76a6d327)]

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Open a <a href="https://corefork.telegram.org/api/bots/webapps#main-mini-apps">Main Mini App</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BOT_INVALID This is not a valid bot. </c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestMainWebView" /></para>
 /// </summary>
 /// <remarks>

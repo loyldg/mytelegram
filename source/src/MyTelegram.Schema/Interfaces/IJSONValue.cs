@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// JSON value
+/// JSON valueAPI schema:
 /// <para>See <a href="https://corefork.telegram.org/type/JSONValue" /></para>
 /// </summary>
 /// <remarks>

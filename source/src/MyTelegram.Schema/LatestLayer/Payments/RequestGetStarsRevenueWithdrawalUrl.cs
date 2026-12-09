@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid.</c></para>
 /// <para><c>400 PASSWORD_MISSING You must <a href="https://corefork.telegram.org/api/srp">enable 2FA</a> before executing this operation.</c></para>
 /// <para><c>400 PASSWORD_TOO_FRESH_%d The password was modified less than 24 hours ago, try again in %d seconds.</c></para>
-/// <para><c>400 SESSION_TOO_FRESH_%d This session was created less than 24 hours ago, try again in %d seconds. </c></para>
+/// <para><c>400 SESSION_TOO_FRESH_%d This session was created less than 24 hours ago, try again in %d seconds.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarsRevenueWithdrawalUrl" /></para>
 /// </summary>
 /// <remarks>
@@ -37,7 +37,7 @@ public sealed partial class RequestGetStarsRevenueWithdrawalUrl : IRequest<MyTel
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// The amount of stars or nanotons to withdraw.
+    /// The amount of stars or nanograms to withdraw.
     /// </summary>
     public long? Amount { get; set; }
 

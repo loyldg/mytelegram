@@ -3,14 +3,14 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/dialogCommunity" /></para>
 /// </summary>
 [TlObject(0xf78a0973)]
 public sealed partial class TDialogCommunity : IDialog
 {
     public uint ConstructorId => 0xf78a0973;
     public int Flags { get; set; }
-    public int TopMessage { get; set; }
+
     public bool Pinned { get; set; }
 
     public long CommunityId { get; set; }

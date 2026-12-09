@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.holderDc" /></para>
 /// </summary>
 [TlObject(0xf9d612ef)]
 public sealed partial class THolderDc : IHolderDc

@@ -39,6 +39,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 SWITCH_PM_TEXT_EMPTY The switch_pm.text field was empty.</c></para>
 /// <para><c>400 SWITCH_WEBVIEW_URL_INVALID The URL specified in switch_webview.url is invalid!</c></para>
 /// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
+/// <para><c>403 USER_BOT_INVALID User accounts must provide the <code>bot</code> method parameter when calling this method. If there is no such method parameter, this method can only be invoked by bot accounts.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para><c>400 VIDEO_CONTENT_TYPE_INVALID The video's content type is invalid.</c></para>
 /// <para><c>400 VIDEO_TITLE_EMPTY The specified video title is empty.</c></para>
@@ -46,7 +47,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 WEBDOCUMENT_MIME_INVALID Invalid webdocument mime type provided.</c></para>
 /// <para><c>400 WEBDOCUMENT_SIZE_TOO_BIG Webdocument is too big!</c></para>
 /// <para><c>400 WEBDOCUMENT_URL_EMPTY The passed web document URL is empty.</c></para>
-/// <para><c>400 WEBDOCUMENT_URL_INVALID The specified webdocument URL is invalid. </c></para>
+/// <para><c>400 WEBDOCUMENT_URL_INVALID The specified webdocument URL is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.setInlineBotResults" /></para>
 /// </summary>
 /// <remarks>

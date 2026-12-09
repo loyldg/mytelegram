@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_INVALID Invalid chat.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>400 CHAT_TITLE_EMPTY No chat title provided.</c></para>
-/// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat. </c></para>
+/// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.editTitle" /></para>
 /// </summary>
 /// <remarks>

@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 PARTICIPANTS_TOO_FEW Not enough participants.</c></para>
-/// <para><c>406 STICKERSET_OWNER_ANONYMOUS Provided stickerset can't be installed as group stickerset to prevent admin deanonymization. </c></para>
+/// <para><c>406 STICKERSET_OWNER_ANONYMOUS Provided stickerset can't be installed as group stickerset to prevent admin deanonymization.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.setStickers" /></para>
 /// </summary>
 /// <remarks>

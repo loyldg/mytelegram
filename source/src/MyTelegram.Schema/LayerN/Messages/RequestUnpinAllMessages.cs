@@ -9,14 +9,14 @@ namespace MyTelegram.Schema.Messages.LayerN;
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.unpinAllMessages" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xf025bc8b)]
-public sealed partial class RequestUnpinAllMessages : IRequest<MyTelegram.Schema.Messages.IAffectedHistory>, ILayeredData
+public sealed partial class RequestUnpinAllMessages : IRequest<MyTelegram.Schema.Messages.IAffectedHistory>
 {
     public uint ConstructorId => 0xf025bc8b;
 

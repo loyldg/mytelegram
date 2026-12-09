@@ -15,7 +15,7 @@ public sealed partial class RequestReportSponsoredMessage : IRequest<MyTelegram.
     public uint ConstructorId => 0x12cbf0c4;
 
     /// <summary>
-    /// The ad's unique ID.
+    /// The ad's unique ID. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public ReadOnlyMemory<byte> RandomId { get; set; }
 

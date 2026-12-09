@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.tonConnectSessions" /></para>
 /// </summary>
 [TlObject(0xe1f6896)]
 public sealed partial class TTonConnectSessions : ITonConnectSessions

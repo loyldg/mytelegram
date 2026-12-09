@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Upload;
 /// <para><c>400 FILE_PART_SIZE_CHANGED Provided file part size has changed.</c></para>
 /// <para><c>400 FILE_PART_SIZE_INVALID The provided file part size is invalid.</c></para>
 /// <para><c>400 FILE_PART_TOO_BIG The uploaded file part is too big.</c></para>
-/// <para><c>400 FILE_PART_TOO_SMALL The size of the uploaded file part is too small, please see the documentation for the allowed sizes. </c></para>
+/// <para><c>400 FILE_PART_TOO_SMALL The size of the uploaded file part is too small, please see the documentation for the allowed sizes.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/upload.saveBigFilePart" /></para>
 /// </summary>
 /// <remarks>

@@ -3,30 +3,61 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Represents a specific point in time, rendered as specified <a href="https://corefork.telegram.org/api/entities#date-entities">here »</a>All flags are optional, with the following limitations:If any of the flags are combined, their rendering order in the text is the following:
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageEntityFormattedDate" /></para>
 /// </summary>
 [TlObject(0x904ac7c7)]
 public sealed partial class TMessageEntityFormattedDate : IMessageEntity
 {
     public uint ConstructorId => 0x904ac7c7;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// If set, render a relative date, see <a href="https://corefork.telegram.org/api/entities#date-entities">here »</a> for more info. Cannot be combined with any of the other flags.
+    /// </summary>
     public bool Relative { get; set; }
 
+    /// <summary>
+    /// Renders the time in short format: hours and minutes, according to the user's locale settings; cannot be combined with <code>long_time</code>.
+    /// </summary>
     public bool ShortTime { get; set; }
 
+    /// <summary>
+    /// Renders the time in long format: hours, minutes, seconds and maybe timezone, according to the user's locale settings; cannot be combined with <code>short_time</code>.
+    /// </summary>
     public bool LongTime { get; set; }
 
+    /// <summary>
+    /// Renders the time in short format: month, date, (and year, if different from the current one), all according the user's locale settings; cannot be combined with <code>long_date</code>.
+    /// </summary>
     public bool ShortDate { get; set; }
 
+    /// <summary>
+    /// Renders the time in long format: always month, date and year, all according the user's locale settings; cannot be combined with <code>short_date</code>.
+    /// </summary>
     public bool LongDate { get; set; }
 
+    /// <summary>
+    /// Renders the day of the week according to the user's locale settings.
+    /// </summary>
     public bool DayOfWeek { get; set; }
 
+    /// <summary>
+    /// Offset of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Offset { get; set; }
 
+    /// <summary>
+    /// Length of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Length { get; set; }
 
+    /// <summary>
+    /// The date as a UNIX timestamp: the allowed value ranges from <code>0</code> to the current date plus 1098 days (<code>time()+1098*86400</code>).
+    /// </summary>
     public int Date { get; set; }
 
     public int CalculateFlags()

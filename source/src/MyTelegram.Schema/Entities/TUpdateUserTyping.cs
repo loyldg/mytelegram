@@ -21,7 +21,7 @@ public sealed partial class TUpdateUserTyping : IUpdate
     public long UserId { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this notification was sent within a <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forum topic »</a>.
     /// </summary>
     public int? TopMsgId { get; set; }
 

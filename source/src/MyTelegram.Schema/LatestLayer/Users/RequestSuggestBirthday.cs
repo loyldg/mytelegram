@@ -3,9 +3,11 @@
 namespace MyTelegram.Schema.Users;
 
 /// <summary>
+/// Suggest a birthday to another user, see <a href="https://corefork.telegram.org/api/profile#birthday">here »</a> for more info on birthdays in the API.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 BIRTHDAY_ALREADY The target user already has a birthday set.</c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/users.suggestBirthday" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +19,13 @@ public sealed partial class RequestSuggestBirthday : IRequest<MyTelegram.Schema.
     public uint ConstructorId => 0xfc533372;
 
     /// <summary>
-    ///  
+    /// The user that will receive the suggested birthday date.
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Id { get; set; }
 
     /// <summary>
-    ///  
+    /// The birthday to suggest.
     /// See <a href="https://corefork.telegram.org/type/Birthday" />
     /// </summary>
     public MyTelegram.Schema.IBirthday Birthday { get; set; }

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textMath" /></para>
 /// </summary>
 [TlObject(0x9d2eac97)]
 public sealed partial class TTextMath : IRichText

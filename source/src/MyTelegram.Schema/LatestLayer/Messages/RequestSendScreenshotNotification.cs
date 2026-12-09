@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 REPLY_MESSAGE_ID_INVALID The specified reply-to message ID is invalid.</c></para>
 /// <para><c>400 STORY_ID_INVALID The specified story ID is invalid.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendScreenshotNotification" /></para>
 /// </summary>
 /// <remarks>
@@ -34,7 +34,7 @@ public sealed partial class RequestSendScreenshotNotification : IRequest<MyTeleg
     public MyTelegram.Schema.IInputReplyTo ReplyTo { get; set; }
 
     /// <summary>
-    /// Random ID to avoid message resending
+    /// Random ID to avoid message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

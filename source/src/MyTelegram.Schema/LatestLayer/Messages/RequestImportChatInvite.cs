@@ -19,7 +19,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 STARS_PAYMENT_REQUIRED To import this chat invite link, you must first <a href="https://corefork.telegram.org/api/subscriptions#channel-subscriptions">pay for the associated Telegram Star subscription »</a>.</c></para>
 /// <para><c>400 USERS_TOO_MUCH The maximum number of users has been exceeded (to create a chat, for example).</c></para>
 /// <para><c>400 USER_ALREADY_PARTICIPANT The user is already in the group.</c></para>
-/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups. </c></para>
+/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.importChatInvite" /></para>
 /// </summary>
 /// <remarks>

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Describes all the gifts that the current user won in an <a href="https://corefork.telegram.org/api/auctions">auction</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/payments.starGiftAuctionAcquiredGifts" /></para>
 /// </summary>
 [TlObject(0x7d5bd1f0)]
@@ -10,19 +11,19 @@ public sealed partial class TStarGiftAuctionAcquiredGifts : IStarGiftAuctionAcqu
 {
     public uint ConstructorId => 0x7d5bd1f0;
     /// <summary>
-    ///  
+    /// The gifts
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionAcquiredGift" />
     /// </summary>
     public TVector<MyTelegram.Schema.IStarGiftAuctionAcquiredGift> Gifts { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned users
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned chats
     /// See <a href="https://corefork.telegram.org/type/Chat" />
     /// </summary>
     public TVector<MyTelegram.Schema.IChat> Chats { get; set; }

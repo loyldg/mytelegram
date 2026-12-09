@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/message" /></para>
 /// </summary>
 [TlObject(0x7600b9d3)]
-public sealed partial class TMessage : IMessage, ILayeredMessage
+public sealed partial class TMessage : IMessage
 {
     public uint ConstructorId => 0x7600b9d3;
     /// <summary>
@@ -26,7 +26,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public bool Mentioned { get; set; }
 
     /// <summary>
-    /// Whether there are unread media attachments in this message
+    /// Whether there are unread media attachments in this message, see <a href="https://corefork.telegram.org/api/views#read-message-contents">here »</a> for more info on how to clear this flag.
     /// </summary>
     public bool MediaUnread { get; set; }
 
@@ -61,7 +61,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public bool Pinned { get; set; }
 
     /// <summary>
-    /// Whether this message is <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">protected</a> and thus cannot be forwarded; clients should also prevent users from saving attached media (i.e. videos should only be streamed, photos should be kept in RAM, et cetera).
+    /// Whether this message is <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">protected</a> and thus cannot be forwarded; clients should also prevent users from saving attached media (i.e. videos should only be streamed, photos should be kept in RAM, et cetera).
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -91,7 +91,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public bool PaidSuggestedPostStars { get; set; }
 
     /// <summary>
-    /// Set if this is a <a href="https://corefork.telegram.org/api/suggested-posts">suggested channel post »</a> that was paid using Toncoins.
+    /// Set if this is a <a href="https://corefork.telegram.org/api/suggested-posts">suggested channel post »</a> that was paid using Grams.
     /// </summary>
     public bool PaidSuggestedPostTon { get; set; }
 
@@ -112,7 +112,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public int? FromBoostsApplied { get; set; }
 
     /// <summary>
-    ///  
+    /// Only in <a href="https://corefork.telegram.org/api/channel#supergroups">supergroups »</a> (never basic groups, where this information is contained <a href="https://corefork.telegram.org/api/rank">elsewhere »</a>), contains the sender's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     public string? FromRank { get; set; }
 
@@ -145,6 +145,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public long? ViaBusinessBotId { get; set; }
 
     /// <summary>
+    /// If the message was posted by a <a href="https://corefork.telegram.org/api/bots/guest-mode#guest-messages">guest bot »</a>, the peer on whose behalf the bot sent the message.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? GuestchatViaFrom { get; set; }
@@ -264,12 +265,12 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public MyTelegram.Schema.ISuggestedPost? SuggestedPost { get; set; }
 
     /// <summary>
-    ///  
+    /// Once sent, this message will be automatically re-scheduled to be re-sent again this many seconds in the future, see <a href="https://corefork.telegram.org/api/scheduled-messages#repeating-scheduled-messages">here »</a> for more info on repeating scheduled messages.
     /// </summary>
     public int? ScheduleRepeatPeriod { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, clients should offer a <a href="https://corefork.telegram.org/api/ai#summarize-messages">summarization button »</a> for this message; contains the two-letter ISO 639-1 language code of the inferred language of the current message.
     /// </summary>
     public string? SummaryFromLanguage { get; set; }
 
@@ -337,7 +338,7 @@ public sealed partial class TMessage : IMessage, ILayeredMessage
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);

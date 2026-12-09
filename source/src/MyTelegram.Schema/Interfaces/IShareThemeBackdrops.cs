@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ShareThemeBackdrops" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TShareThemeBackdropsNotModified"/> See <a href="" /><br/>
-/// <see cref="TShareThemeBackdrops"/> See <a href="" /><br/>
+/// <see cref="TShareThemeBackdropsNotModified"/> See <a href="https://corefork.telegram.org/constructor/shareThemeBackdropsNotModified" /><br/>
+/// <see cref="TShareThemeBackdrops"/> See <a href="https://corefork.telegram.org/constructor/shareThemeBackdrops" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TShareThemeBackdropsNotModified), nameof(TShareThemeBackdropsNotModified))]
 [JsonDerivedType(typeof(TShareThemeBackdrops), nameof(TShareThemeBackdrops))]

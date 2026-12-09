@@ -10,6 +10,9 @@ namespace MyTelegram.Schema;
 public sealed partial class TMessageMediaPoll : IMessageMedia
 {
     public uint ConstructorId => 0x773f4e66;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
@@ -25,6 +28,7 @@ public sealed partial class TMessageMediaPoll : IMessageMedia
     public MyTelegram.Schema.IPollResults Results { get; set; }
 
     /// <summary>
+    /// Optional media attachment displayed alongside the poll
     /// See <a href="https://corefork.telegram.org/type/MessageMedia" />
     /// </summary>
     public MyTelegram.Schema.IMessageMedia? AttachedMedia { get; set; }

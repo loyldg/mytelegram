@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 MAX_DATE_INVALID The specified maximum date is invalid.</c></para>
-/// <para><c>400 MSG_WAIT_FAILED A waiting call returned an error. </c></para>
+/// <para><c>400 MSG_WAIT_FAILED A waiting call returned an error.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.readEncryptedHistory" /></para>
 /// </summary>
 /// <remarks>

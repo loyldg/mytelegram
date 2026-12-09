@@ -3,12 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Check whether the group call Server Forwarding Unit is currently receiving the streams with the specified WebRTC source IDs.<br/>
-/// Returns an intersection of the source IDs specified in <code>sources</code>, and the source IDs currently being forwarded by the SFU.
+/// Check which of the specified source IDs the server still recognizes as joined to a group call. This method can be used with all group call types, see <a href="https://corefork.telegram.org/api/group-calls#maintaining-group-call-connections">here »</a> for more info.After joining the main connection with <a href="https://corefork.telegram.org/method/phone.joinGroupCall">phone.joinGroupCall</a>, pass its non-zero SSRC/source ID to this method periodically. If a presentation connection is also active, include the separate source registered using <a href="https://corefork.telegram.org/method/phone.joinGroupCallPresentation">phone.joinGroupCallPresentation</a>.The method returns the subset of the supplied sources that are still joined. A missing source means that the corresponding connection must be recreated and joined again; it does not indicate whether media packets are currently flowing. If the method returns <code>GROUPCALL_JOIN_MISSING</code>, the main connection must be rejoined.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
-/// <para><c>400 GROUPCALL_JOIN_MISSING You haven't joined this group call. </c></para>
+/// <para><c>400 GROUPCALL_JOIN_MISSING You haven't joined this group call.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.checkGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -20,13 +19,13 @@ public sealed partial class RequestCheckGroupCall : IRequest<TVector<int>>
     public uint ConstructorId => 0xb59cf977;
 
     /// <summary>
-    /// Group call
+    /// Group call whose WebRTC connections should be checked
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Source IDs
+    /// Non-zero SSRC/source IDs of the caller's main and presentation connections
     /// </summary>
     public TVector<int> Sources { get; set; }
 

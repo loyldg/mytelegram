@@ -22,27 +22,29 @@ public sealed partial class TInputMediaPoll : IInputMedia
     public MyTelegram.Schema.IPoll Poll { get; set; }
 
     /// <summary>
-    /// Correct answer IDs (for quiz polls)
+    /// 0-based indices of the correct answers in the <code>answers</code> vector (for quiz polls)
     /// </summary>
     public TVector<int>? CorrectAnswers { get; set; }
 
     /// <summary>
+    /// Optional media attachment to display alongside the poll
     /// See <a href="https://corefork.telegram.org/type/InputMedia" />
     /// </summary>
     public MyTelegram.Schema.IInputMedia? AttachedMedia { get; set; }
 
     /// <summary>
-    /// Explanation of quiz solution
+    /// Text that is shown when a user chooses an incorrect answer or taps on the lamp icon in a quiz-style poll, 0-200 characters with at most 2 line feeds.
     /// </summary>
     public string? Solution { get; set; }
 
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/entities">Message entities for styled text</a>
+    /// <a href="https://corefork.telegram.org/api/entities">Styled text message entities</a> for the <code>solution</code> explanation.
     /// See <a href="https://corefork.telegram.org/type/MessageEntity" />
     /// </summary>
     public TVector<MyTelegram.Schema.IMessageEntity>? SolutionEntities { get; set; }
 
     /// <summary>
+    /// Optional media attachment shown alongside the quiz solution explanation
     /// See <a href="https://corefork.telegram.org/type/InputMedia" />
     /// </summary>
     public MyTelegram.Schema.IInputMedia? SolutionMedia { get; set; }

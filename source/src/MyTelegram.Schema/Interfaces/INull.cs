@@ -3,7 +3,8 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Object corresponds to an arbitrary empty object.
+/// <para>See <a href="https://corefork.telegram.org/type/Null" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>

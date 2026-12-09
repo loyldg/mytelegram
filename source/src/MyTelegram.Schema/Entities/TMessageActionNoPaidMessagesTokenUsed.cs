@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageActionNoPaidMessagesTokenUsed" /></para>
 /// </summary>
 [TlObject(0xc1d2f1c6)]
 public sealed partial class TMessageActionNoPaidMessagesTokenUsed : IMessageAction

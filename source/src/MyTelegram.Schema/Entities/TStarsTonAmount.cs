@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Describes an amount of toncoin in nanotons (i.e. <code>1/1_000_000_000</code> of a toncoin).
+/// Describes an amount of Gram in nanograms (i.e. <code>1/1_000_000_000</code> of a Gram).
 /// <para>See <a href="https://corefork.telegram.org/constructor/starsTonAmount" /></para>
 /// </summary>
 [TlObject(0x74aee3e0)]
@@ -11,7 +11,7 @@ public sealed partial class TStarsTonAmount : IStarsAmount
 {
     public uint ConstructorId => 0x74aee3e0;
     /// <summary>
-    /// The amount in nanotons.
+    /// The amount in nanograms.
     /// </summary>
     public long Amount { get; set; }
 

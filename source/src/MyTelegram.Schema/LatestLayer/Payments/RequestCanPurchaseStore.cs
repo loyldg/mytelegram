@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 INPUT_PURPOSE_INVALID The specified payment purpose is invalid.</c></para>
-/// <para><c>406 PREMIUM_CURRENTLY_UNAVAILABLE You cannot currently purchase a Premium subscription. </c></para>
+/// <para><c>406 PREMIUM_CURRENTLY_UNAVAILABLE You cannot currently purchase a Premium subscription.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.canPurchaseStore" /></para>
 /// </summary>
 /// <remarks>

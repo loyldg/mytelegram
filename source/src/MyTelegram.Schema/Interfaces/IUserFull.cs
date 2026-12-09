@@ -109,12 +109,12 @@ public partial interface IUserFull : IObject
     bool DisplayGiftsButton { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, <a href="https://corefork.telegram.org/api/content-protection#for-users">content protection »</a> was enabled in this private chat by us.
     /// </summary>
     bool NoforwardsMyEnabled { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, <a href="https://corefork.telegram.org/api/content-protection#for-users">content protection »</a> was enabled in this private chat by this user.
     /// </summary>
     bool NoforwardsPeerEnabled { get; set; }
 
@@ -323,7 +323,7 @@ public partial interface IUserFull : IObject
     MyTelegram.Schema.IDocument? SavedMusic { get; set; }
 
     /// <summary>
-    ///  
+    /// A private note for this contact, only visible to us; see <a href="https://corefork.telegram.org/api/contacts#private-notes-for-contacts">here »</a> for more info on contact notes.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     MyTelegram.Schema.ITextWithEntities? Note { get; set; }

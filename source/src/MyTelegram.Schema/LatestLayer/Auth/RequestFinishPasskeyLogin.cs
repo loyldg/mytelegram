@@ -3,11 +3,12 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
+/// Complete login with a passkey over an unauthenticated connection, see <a href="https://corefork.telegram.org/api/passkeys#logging-in-with-a-passkey">here »</a> for more info.Must be sent to the user's native DC, as specified by the <code>user_handle</code> (<code>dcId:userId</code>) returned in the passkey assertion, see <a href="https://corefork.telegram.org/api/passkeys#logging-in-with-a-passkey">here »</a> for the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>500 AUTH_RESTART Restart the authorization process.</c></para>
-/// <para><c>400 CREDENTIAL_INVALID  </c></para>
-/// <para><c>500 PASSKEY_AUTH_RESTART   </c></para>
+/// <para><c>400 CREDENTIAL_INVALID The specified credential is invalid.</c></para>
+/// <para><c>400 PASSKEY_ORIGIN_MISMATCH Third-party clients currently don't support passkeys even when changing the origin.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.finishPasskeyLogin" /></para>
 /// </summary>
 /// <remarks>
@@ -24,18 +25,18 @@ public sealed partial class RequestFinishPasskeyLogin : IRequest<MyTelegram.Sche
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Passkey assertion result.
     /// See <a href="https://corefork.telegram.org/type/InputPasskeyCredential" />
     /// </summary>
     public MyTelegram.Schema.IInputPasskeyCredential Credential { get; set; }
 
     /// <summary>
-    ///  
+    /// DC ID used for the initial <a href="https://corefork.telegram.org/method/auth.initPasskeyLogin">auth.initPasskeyLogin</a> request; set only if the user's DC is different from the DC used for the initial <a href="https://corefork.telegram.org/method/auth.initPasskeyLogin">auth.initPasskeyLogin</a>.
     /// </summary>
     public int? FromDcId { get; set; }
 
     /// <summary>
-    ///  
+    /// Auth key ID for the connection to <code>from_dc_id</code> (use the permanent auth key ID if PFS is enabled); set only if the user's DC is different from the DC used for the initial <a href="https://corefork.telegram.org/method/auth.initPasskeyLogin">auth.initPasskeyLogin</a>.
     /// </summary>
     public long? FromAuthKeyId { get; set; }
 

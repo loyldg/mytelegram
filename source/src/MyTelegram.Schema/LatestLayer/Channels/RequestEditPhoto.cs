@@ -9,6 +9,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>403 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
+/// <para><c>400 CHAT_INVALID Invalid chat.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 FILE_PARTS_INVALID The number of file parts is invalid.</c></para>
@@ -19,7 +20,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 PHOTO_EXT_INVALID The extension of the photo is invalid.</c></para>
 /// <para><c>400 PHOTO_FILE_MISSING Profile photo file missing.</c></para>
 /// <para><c>400 PHOTO_INVALID Photo invalid.</c></para>
-/// <para><c>400 STICKER_MIME_INVALID The specified sticker MIME type is invalid. </c></para>
+/// <para><c>400 STICKER_MIME_INVALID The specified sticker MIME type is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.editPhoto" /></para>
 /// </summary>
 /// <remarks>

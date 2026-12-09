@@ -3,16 +3,20 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// An <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, used to rephrase messages in a specific style with the <a href="https://corefork.telegram.org/api/ai#compose-messages">AI message composer</a>.
+/// <para>See <a href="https://corefork.telegram.org/type/AiComposeTone" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TAiComposeTone"/> See <a href="" /><br/>
-/// <see cref="TAiComposeToneDefault"/> See <a href="" /><br/>
+/// <see cref="TAiComposeTone"/> See <a href="https://corefork.telegram.org/constructor/aiComposeTone" /><br/>
+/// <see cref="TAiComposeToneDefault"/> See <a href="https://corefork.telegram.org/constructor/aiComposeToneDefault" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TAiComposeTone), nameof(TAiComposeTone))]
 [JsonDerivedType(typeof(TAiComposeToneDefault), nameof(TAiComposeToneDefault))]
 public partial interface IAiComposeTone : IObject
 {
+    /// <summary>
+    /// Localized, human-readable name of the tone
+    /// </summary>
     string Title { get; set; }
 }

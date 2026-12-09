@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/WalletOwnershipProof" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TWalletOwnershipProof"/> See <a href="" /><br/>
+/// <see cref="TWalletOwnershipProof"/> See <a href="https://corefork.telegram.org/constructor/walletOwnershipProof" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TWalletOwnershipProof), nameof(TWalletOwnershipProof))]
 public partial interface IWalletOwnershipProof : IObject

@@ -24,7 +24,7 @@ public partial interface IGroupCallParticipant : IObject
     bool Muted { get; set; }
 
     /// <summary>
-    /// Whether the participant has left
+    /// Whether the participant left the media layer; in conferences, another participant must then prune them from the E2E blockchain
     /// </summary>
     bool Left { get; set; }
 
@@ -39,7 +39,7 @@ public partial interface IGroupCallParticipant : IObject
     bool JustJoined { get; set; }
 
     /// <summary>
-    /// If set, and <a href="https://corefork.telegram.org/constructor/updateGroupCallParticipants">updateGroupCallParticipants</a>.version &lt; locally stored call.version, info about this participant should be ignored. If (...), and <a href="https://corefork.telegram.org/constructor/updateGroupCallParticipants">updateGroupCallParticipants</a>.version &gt; call.version+1, the participant list should be refetched using <a href="https://corefork.telegram.org/method/phone.getGroupParticipants">phone.getGroupParticipants</a>.
+    /// If set, the application logic for this update is slightly different, see <a href="https://corefork.telegram.org/api/group-calls#applying-group-call-updates">here »</a> for more info on the full flow.
     /// </summary>
     bool Versioned { get; set; }
 
@@ -69,7 +69,7 @@ public partial interface IGroupCallParticipant : IObject
     bool VideoJoined { get; set; }
 
     /// <summary>
-    /// Peer information
+    /// Peer represented by this participant
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     MyTelegram.Schema.IPeer Peer { get; set; }
@@ -85,12 +85,12 @@ public partial interface IGroupCallParticipant : IObject
     int? ActiveDate { get; set; }
 
     /// <summary>
-    /// Source ID
+    /// Source ID of the participant's main audio stream
     /// </summary>
     int Source { get; set; }
 
     /// <summary>
-    /// Volume, if not set the volume is set to 100%.
+    /// Volume, between <code>1</code> and <code>20000</code>; <code>10000</code> represents 100% volume. If not set, the volume is set to 100%.
     /// </summary>
     int? Volume { get; set; }
 
@@ -117,7 +117,7 @@ public partial interface IGroupCallParticipant : IObject
     MyTelegram.Schema.IGroupCallParticipantVideo? Presentation { get; set; }
 
     /// <summary>
-    ///  
+    /// Total Stars donated by this participant in a live story
     /// </summary>
     long? PaidStarsTotal { get; set; }
 }

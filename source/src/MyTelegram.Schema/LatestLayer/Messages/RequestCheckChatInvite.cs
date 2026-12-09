@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>406 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 INVITE_HASH_EMPTY The invite hash is empty.</c></para>
 /// <para><c>406 INVITE_HASH_EXPIRED The invite link has expired.</c></para>
-/// <para><c>400 INVITE_HASH_INVALID The invite hash is invalid. </c></para>
+/// <para><c>400 INVITE_HASH_INVALID The invite hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.checkChatInvite" /></para>
 /// </summary>
 /// <remarks>

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/sendMessageStopDraftAction" /></para>
 /// </summary>
 [TlObject(0xfbf902b0)]
 public sealed partial class TSendMessageStopDraftAction : ISendMessageAction

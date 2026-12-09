@@ -14,6 +14,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 BUTTON_DATA_INVALID The data of one or more of the buttons you provided is invalid.</c></para>
 /// <para><c>400 BUTTON_TYPE_INVALID The type of one or more of the buttons you provided is invalid.</c></para>
 /// <para><c>400 BUTTON_URL_INVALID Button URL invalid.</c></para>
+/// <para><c>400 BUTTON_USER_PRIVACY_RESTRICTED The privacy setting of the user specified in a <a href="https://corefork.telegram.org/constructor/inputKeyboardButtonUserProfile">inputKeyboardButtonUserProfile</a> button do not allow creating such a button.</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>406 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>403 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
@@ -21,6 +22,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>403 CHAT_SEND_GIFS_FORBIDDEN You can't send gifs in this chat.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 DOCUMENT_INVALID The specified document is invalid.</c></para>
+/// <para><c>406 EDIT_MESSAGE_TEMP_RESTRICTED Message editing is temporarily forbidden for this user due to regulatory restrictions.</c></para>
 /// <para><c>400 ENTITIES_TOO_LONG You provided too many styled message entities.</c></para>
 /// <para><c>400 ENTITY_BOUNDS_INVALID A specified <a href="https://corefork.telegram.org/api/entities#entity-length">entity offset or length</a> is invalid, see <a href="https://corefork.telegram.org/api/entities#entity-length">here »</a> for info on how to properly compute the entity offset/length.</c></para>
 /// <para><c>400 FILE_PARTS_INVALID The number of file parts is invalid.</c></para>
@@ -53,7 +55,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 TODO_ITEMS_EMPTY A checklist was specified, but no <a href="https://corefork.telegram.org/api/todo">checklist items</a> were passed.</c></para>
 /// <para><c>400 TODO_ITEM_DUPLICATE Duplicate <a href="https://corefork.telegram.org/api/todo">checklist items</a> detected.</c></para>
 /// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
-/// <para><c>400 WEBPAGE_NOT_FOUND A preview for the specified webpage <code>url</code> could not be generated. </c></para>
+/// <para><c>400 WEBPAGE_NOT_FOUND A preview for the specified webpage <code>url</code> could not be generated.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.editMessage" /></para>
 /// </summary>
 /// <remarks>
@@ -119,7 +121,7 @@ public sealed partial class RequestEditMessage : IRequest<MyTelegram.Schema.IUpd
     public int? ScheduleDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Once sent, this message will be automatically re-scheduled to be re-sent again this many seconds in the future, see <a href="https://corefork.telegram.org/api/scheduled-messages#repeating-scheduled-messages">here »</a> for more info on repeating scheduled messages.
     /// </summary>
     public int? ScheduleRepeatPeriod { get; set; }
 

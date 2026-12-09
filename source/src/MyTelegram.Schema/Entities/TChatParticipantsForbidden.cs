@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Info on members is unavailable
+/// The full list of members of <a href="https://corefork.telegram.org/api/channel#basic-groups">basic groups »</a> is not available to you, because you were banned.
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatParticipantsForbidden" /></para>
 /// </summary>
 [TlObject(0x8763d3e1)]

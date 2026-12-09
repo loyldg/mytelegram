@@ -3,10 +3,16 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Bots may use this method to prepare a peer request button for a <a href="https://corefork.telegram.org/api/bots/webapps">Mini App</a>, see <a href="https://corefork.telegram.org/api/bots/buttons#requesting-peers-via-mini-apps">here »</a> for more info.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BUTTON_INVALID The specified button is invalid.</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.requestWebViewButton" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x31a2a35e)]
 public sealed partial class RequestRequestWebViewButton : IRequest<MyTelegram.Schema.Bots.IRequestedButton>
@@ -14,11 +20,13 @@ public sealed partial class RequestRequestWebViewButton : IRequest<MyTelegram.Sc
     public uint ConstructorId => 0x31a2a35e;
 
     /// <summary>
+    /// The user that will use the prepared button in the Mini App
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser UserId { get; set; }
 
     /// <summary>
+    /// The button to prepare, an <a href="https://corefork.telegram.org/constructor/inputKeyboardButtonRequestPeer">inputKeyboardButtonRequestPeer</a> of any <a href="https://corefork.telegram.org/type/RequestPeerType">RequestPeerType</a>
     /// See <a href="https://corefork.telegram.org/type/KeyboardButton" />
     /// </summary>
     public MyTelegram.Schema.IKeyboardButton Button { get; set; }

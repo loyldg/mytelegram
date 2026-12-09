@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/richMessage" /></para>
 /// </summary>
 [TlObject(0xbaf39d8b)]
 public sealed partial class TRichMessage : IRichMessage

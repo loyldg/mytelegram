@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 BUSINESS_CONNECTION_INVALID The <code>connection_id</code> passed to the wrapping <a href="https://corefork.telegram.org/api/business">invokeWithBusinessConnection</a> call is invalid.</c></para>
 /// <para><c>403 MESSAGE_DELETE_FORBIDDEN You can't delete one of the messages you tried to delete, most likely because it is a service message.</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
-/// <para><c>400 SELF_DELETE_RESTRICTED Business bots can't delete messages just for the user, <code>revoke</code> <strong>must</strong> be set. </c></para>
+/// <para><c>400 SELF_DELETE_RESTRICTED Business bots can't delete messages just for the user, <code>revoke</code> <strong>must</strong> be set.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.deleteMessages" /></para>
 /// </summary>
 /// <remarks>

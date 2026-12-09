@@ -3,32 +3,50 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Edit a custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> previously created by the current user. Only the fields whose flag is set will be modified.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_INVALID The specified tone is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.updateTone" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x903bcf59)]
 public sealed partial class RequestUpdateTone : IRequest<MyTelegram.Schema.IAiComposeTone>
 {
     public uint ConstructorId => 0x903bcf59;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
+    /// The tone to edit
     /// See <a href="https://corefork.telegram.org/type/InputAiComposeTone" />
     /// </summary>
     public MyTelegram.Schema.IInputAiComposeTone Tone { get; set; }
 
     /// <summary>
+    /// If set, changes whether the current user is publicly credited as the author of the tone (ternary value, can be not set, set and true, set and false).
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? DisplayAuthor { get; set; }
 
+    /// <summary>
+    /// If set, the new <a href="https://corefork.telegram.org/api/custom-emoji">custom emoji ID</a> of the tone's icon
+    /// </summary>
     public long? EmojiId { get; set; }
 
+    /// <summary>
+    /// If set, the new human-readable tone name, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-title-length-max">aicompose_tone_title_length_max »</a> UTF-8 characters long
+    /// </summary>
     public string? Title { get; set; }
 
+    /// <summary>
+    /// If set, the new prompt that describes how the AI should rephrase messages using this tone, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-prompt-length-max">aicompose_tone_prompt_length_max »</a> UTF-8 characters long
+    /// </summary>
     public string? Prompt { get; set; }
 
     public int CalculateFlags()

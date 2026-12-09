@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputReplyToEphemeralMessage" /></para>
 /// </summary>
 [TlObject(0x4119b95e)]
 public sealed partial class TInputReplyToEphemeralMessage : IInputReplyTo

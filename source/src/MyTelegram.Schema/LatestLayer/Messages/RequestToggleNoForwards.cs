@@ -3,12 +3,13 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// Enable or disable <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">content protection</a> on a channel or chat
+/// Enable or disable <a href="https://corefork.telegram.org/api/content-protection">content protection</a> on a channel, group or private chat.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para><c>400 REQUEST_MSG_EXPIRED The request specified in request_msg_id has already expired.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.toggleNoForwards" /></para>
 /// </summary>
 /// <remarks>
@@ -37,7 +38,7 @@ public sealed partial class RequestToggleNoForwards : IRequest<MyTelegram.Schema
     public bool Enabled { get; set; }
 
     /// <summary>
-    ///  
+    /// Used only inside private chats to accept or refuse a request to disable content protection, see <a href="https://corefork.telegram.org/api/content-protection#for-users">here »</a> for more info on the full flow.
     /// </summary>
     public int? RequestMsgId { get; set; }
 

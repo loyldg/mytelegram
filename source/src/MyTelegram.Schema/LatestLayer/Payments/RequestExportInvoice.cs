@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 STARS_INVOICE_INVALID The specified Telegram Star invoice is invalid.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para><c>400 WEBDOCUMENT_MIME_INVALID Invalid webdocument mime type provided.</c></para>
-/// <para><c>400 WEBDOCUMENT_URL_EMPTY The passed web document URL is empty. </c></para>
+/// <para><c>400 WEBDOCUMENT_URL_EMPTY The passed web document URL is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.exportInvoice" /></para>
 /// </summary>
 /// <remarks>

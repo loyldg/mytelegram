@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// A user has joined or left a specific chat
+/// A user has joined or left a specific <a href="https://corefork.telegram.org/api/channel#basic-groups">basic group »</a>: this update can only be received by bots, see <a href="https://corefork.telegram.org/api/peers#basic-group-updates">here »</a> for the user version of this update.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateChatParticipant" /></para>
 /// </summary>
 [TlObject(0xd087663a)]

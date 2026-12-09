@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PASSWORD_MISSING You must <a href="https://corefork.telegram.org/api/srp">enable 2FA</a> before executing this operation.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>-503 Timeout Timeout while fetching data. </c></para>
+/// <para><c>-503 Timeout Timeout while fetching data.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getBotCallbackAnswer" /></para>
 /// </summary>
 /// <remarks>

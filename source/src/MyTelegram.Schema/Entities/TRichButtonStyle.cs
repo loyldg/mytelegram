@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/richButtonStyle" /></para>
 /// </summary>
 [TlObject(0x3c610bd)]
 public sealed partial class TRichButtonStyle : IRichButtonStyle

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.ExistingBalance" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TExistingBalance"/> See <a href="" /><br/>
+/// <see cref="TExistingBalance"/> See <a href="https://corefork.telegram.org/constructor/wallet.existingBalance" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TExistingBalance), nameof(TExistingBalance))]
 public partial interface IExistingBalance : IObject

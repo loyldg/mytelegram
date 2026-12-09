@@ -7,6 +7,10 @@ namespace MyTelegram.Schema.Extensions;
 
 public static class TlObjectExtensions
 {
+    public static TVector<T> ToVector<T>(this IEnumerable<T> data)
+    {
+        return [.. data];
+    }
 
     public static TTextWithEntities? ToTextWithEntities(this string? text)
     {
@@ -46,7 +50,7 @@ public static class TlObjectExtensions
         return ((value >> bitIndex) & 1) == 1;
     }
 
-    public static ILayeredDocument ToNewDocument(this ILayeredDocument document)
+    public static IDocument ToNewDocument(this IDocument document)
     {
         switch (document)
         {
@@ -147,6 +151,27 @@ public static class TlObjectExtensions
             default:
                 throw new ArgumentOutOfRangeException(nameof(reaction));
         }
+    }
+
+    /// <summary>
+    /// Returns the number of uploaded parts declared by the client (inputFile.parts / inputFileBig.parts)
+    /// </summary>
+    public static int GetFileParts(this IInputFile? file)
+    {
+        return file switch
+        {
+            TInputFile inputFile => inputFile.Parts,
+            TInputFileBig inputFileBig => inputFileBig.Parts,
+            _ => 0
+        };
+    }
+
+    /// <summary>
+    /// Returns the md5 checksum declared by the client (only inputFile has one)
+    /// </summary>
+    public static string? GetFileMd5Checksum(this IInputFile? file)
+    {
+        return file is TInputFile inputFile ? inputFile.Md5Checksum : null;
     }
 
     public static long GetFileId(this IInputFile? file)

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Bot or inline keyboard
+/// Represents an inline keyboard
 /// <para>See <a href="https://corefork.telegram.org/constructor/replyInlineMarkup" /></para>
 /// </summary>
 [TlObject(0xb2b15770)]

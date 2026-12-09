@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Protocol info for libtgvoip
+/// Protocol info for the VoIP library, see <a href="https://corefork.telegram.org/api/calls#populating-phonecallprotocol">here »</a> for details on how to populate it.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallProtocol" /></para>
 /// </summary>
 [TlObject(0xfc878fc8)]

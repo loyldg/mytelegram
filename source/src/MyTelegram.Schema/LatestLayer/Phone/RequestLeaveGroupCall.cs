@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Leave a group call
+/// Leave a group call without ending it for other participants. This method can be used with all group call types, see <a href="https://corefork.telegram.org/api/group-calls#managing-an-active-group-call">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.leaveGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -18,13 +18,13 @@ public sealed partial class RequestLeaveGroupCall : IRequest<MyTelegram.Schema.I
     public uint ConstructorId => 0x500377f9;
 
     /// <summary>
-    /// The group call
+    /// Group call to leave
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Your source ID
+    /// Source ID of the main group call stream
     /// </summary>
     public int Source { get; set; }
 

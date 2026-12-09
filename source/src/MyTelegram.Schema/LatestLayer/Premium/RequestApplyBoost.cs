@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Premium;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOOSTS_EMPTY No boost slots were specified.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SLOTS_EMPTY The specified slot list is empty. </c></para>
+/// <para><c>400 SLOTS_EMPTY The specified slot list is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/premium.applyBoost" /></para>
 /// </summary>
 /// <remarks>

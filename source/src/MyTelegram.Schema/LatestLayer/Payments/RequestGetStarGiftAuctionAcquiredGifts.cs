@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Fetches all the gifts that the current user won in an <a href="https://corefork.telegram.org/api/auctions">auction</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARGIFT_INVALID The passed gift is invalid. </c></para>
+/// <para><c>400 STARGIFT_INVALID The passed gift is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarGiftAuctionAcquiredGifts" /></para>
 /// </summary>
 /// <remarks>
@@ -17,7 +18,7 @@ public sealed partial class RequestGetStarGiftAuctionAcquiredGifts : IRequest<My
     public uint ConstructorId => 0x6ba2cbec;
 
     /// <summary>
-    ///  
+    /// The gift ID linked to the auction.
     /// </summary>
     public long GiftId { get; set; }
 

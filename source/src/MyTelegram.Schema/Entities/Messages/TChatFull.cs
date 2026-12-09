@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.chatFull" /></para>
 /// </summary>
 [TlObject(0xe5d7d19c)]
-public sealed partial class TChatFull : IChatFull//, ILayeredChatFull
+public sealed partial class TChatFull : IChatFull
 {
     public uint ConstructorId => 0xe5d7d19c;
     /// <summary>

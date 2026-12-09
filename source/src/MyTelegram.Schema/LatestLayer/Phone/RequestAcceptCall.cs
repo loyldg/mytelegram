@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Accept incoming call
+/// Accept incoming call, see <a href="https://corefork.telegram.org/api/calls#one-to-one-calls">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CALL_ALREADY_ACCEPTED The call was already accepted.</c></para>
@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Phone;
 /// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid.</c></para>
 /// <para><c>406 CALL_PROTOCOL_COMPAT_LAYER_INVALID The other side of the call does not support any of the VoIP protocols supported by the local client, as specified by the <code>protocol.layer</code> and <code>protocol.library_versions</code> fields.</c></para>
 /// <para><c>400 CALL_PROTOCOL_FLAGS_INVALID Call protocol flags invalid.</c></para>
-/// <para><c>400 CALL_PROTOCOL_LAYER_INVALID The specified protocol layer version range is invalid. </c></para>
+/// <para><c>400 CALL_PROTOCOL_LAYER_INVALID The specified protocol layer version range is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.acceptCall" /></para>
 /// </summary>
 /// <remarks>

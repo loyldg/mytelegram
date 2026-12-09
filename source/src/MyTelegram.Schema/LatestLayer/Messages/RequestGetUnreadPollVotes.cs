@@ -3,33 +3,59 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Get messages containing polls with <a href="https://corefork.telegram.org/api/poll#unread-poll-votes">unread votes »</a>
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.getUnreadPollVotes" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x43286cf2)]
 public sealed partial class RequestGetUnreadPollVotes : IRequest<MyTelegram.Schema.Messages.IMessages>
 {
     public uint ConstructorId => 0x43286cf2;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
+    /// The chat to fetch unread poll votes from
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
+    /// <summary>
+    /// If the chat is a forum, restrict results to this topic
+    /// </summary>
     public int? TopMsgId { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>
+    /// </summary>
     public int OffsetId { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/offsets">Offsets for pagination, for more info click here</a>
+    /// </summary>
     public int AddOffset { get; set; }
 
+    /// <summary>
+    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// </summary>
     public int Limit { get; set; }
 
+    /// <summary>
+    /// Only return messages with IDs less than or equal to this value
+    /// </summary>
     public int MaxId { get; set; }
 
+    /// <summary>
+    /// Only return messages with IDs greater than or equal to this value
+    /// </summary>
     public int MinId { get; set; }
 
     public int CalculateFlags()

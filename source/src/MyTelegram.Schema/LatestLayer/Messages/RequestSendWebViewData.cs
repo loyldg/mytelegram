@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Used by the user to relay data from an opened <a href="https://corefork.telegram.org/api/bots/webapps">reply keyboard bot mini app</a> to the bot that owns it.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BOT_INVALID This is not a valid bot. </c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendWebViewData" /></para>
 /// </summary>
 /// <remarks>
@@ -24,7 +24,7 @@ public sealed partial class RequestSendWebViewData : IRequest<MyTelegram.Schema.
     public MyTelegram.Schema.IInputUser Bot { get; set; }
 
     /// <summary>
-    /// Unique client message ID to prevent duplicate sending of the same event
+    /// Unique client message ID to prevent duplicate sending of the same event. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

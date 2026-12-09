@@ -36,7 +36,7 @@ public sealed partial class TInputPhoneContact : IInputContact
     public string LastName { get; set; }
 
     /// <summary>
-    ///  
+    /// A private note for this contact, only visible to us; see <a href="https://corefork.telegram.org/api/contacts#private-notes-for-contacts">here »</a> for more info on contact notes.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities? Note { get; set; }

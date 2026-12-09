@@ -6,10 +6,10 @@ namespace MyTelegram.Schema.Messages;
 /// Contains information about multiple <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topics</a>
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.forumTopics" /></para>
 /// </summary>
-[TlObject(0x367617d3)]
+[TlObject(0xa9ce6e95)]
 public sealed partial class TForumTopics : IForumTopics
 {
-    public uint ConstructorId => 0x367617d3;
+    public uint ConstructorId => 0xa9ce6e95;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -19,6 +19,8 @@ public sealed partial class TForumTopics : IForumTopics
     /// Whether the returned topics are ordered by creation date; if set, pagination by <code>offset_date</code> should use <a href="https://corefork.telegram.org/constructor/forumTopic">forumTopic</a>.<code>date</code>; otherwise topics are ordered by the last message date, so paginate by the <code>date</code> of the <a href="https://corefork.telegram.org/type/Message">message</a> referenced by <a href="https://corefork.telegram.org/constructor/forumTopic">forumTopic</a>.<code>top_message</code>.
     /// </summary>
     public bool OrderByCreateDate { get; set; }
+
+    public TVector<long>? TopIcons { get; set; }
 
     /// <summary>
     /// Total number of topics matching query; may be more than the topics contained in <code>topics</code>, in which case <a href="https://corefork.telegram.org/api/offsets">pagination</a> is required.
@@ -58,6 +60,7 @@ public sealed partial class TForumTopics : IForumTopics
     {
         var flags = 0;
         if (OrderByCreateDate) { flags = flags.SetBit(0); }
+        if (TopIcons?.Count > 0) { flags = flags.SetBit(1); }
         return flags;
     }
 
@@ -66,6 +69,7 @@ public sealed partial class TForumTopics : IForumTopics
         var flags = CalculateFlags();
         writer.Write(ConstructorId);
         writer.Write(flags);
+        if (flags.IsBitSet(1)) { writer.Write(TopIcons); }
         writer.Write(Count);
         writer.Write(Topics);
         writer.Write(Messages);
@@ -78,6 +82,7 @@ public sealed partial class TForumTopics : IForumTopics
     {
         Flags = buffer.ReadInt32();
         if (Flags.IsBitSet(0)) { OrderByCreateDate = true; }
+        if (Flags.IsBitSet(1)) { TopIcons = buffer.Read<TVector<long>>(); }
         Count = buffer.ReadInt32();
         Topics = buffer.Read<TVector<MyTelegram.Schema.IForumTopic>>();
         Messages = buffer.Read<TVector<MyTelegram.Schema.IMessage>>();

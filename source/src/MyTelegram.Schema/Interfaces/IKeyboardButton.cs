@@ -19,7 +19,7 @@ public partial interface IKeyboardButton : IObject
     int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Button style, see <a href="https://corefork.telegram.org/api/bots/buttons#button-styles">here »</a> for more info on button styles.
     /// See <a href="https://corefork.telegram.org/type/KeyboardButtonStyle" />
     /// </summary>
     MyTelegram.Schema.IKeyboardButtonStyle? Style { get; set; }

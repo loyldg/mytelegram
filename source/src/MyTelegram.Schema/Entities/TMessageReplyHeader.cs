@@ -81,6 +81,9 @@ public sealed partial class TMessageReplyHeader : IMessageReplyHeader
     /// </summary>
     public int? TodoItemId { get; set; }
 
+    /// <summary>
+    /// If the message is a <a href="https://corefork.telegram.org/api/poll#replying-to-poll-options">reply to a specific poll answer option »</a>, the <code>option</code> bytes of the answer the reply is directed at.
+    /// </summary>
     public ReadOnlyMemory<byte>? PollOption { get; set; }
 
     /// <summary>

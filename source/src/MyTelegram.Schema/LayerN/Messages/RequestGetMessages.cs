@@ -4,13 +4,17 @@ namespace MyTelegram.Schema.Messages.LayerN;
 
 /// <summary>
 /// Returns the list of messages by their IDs.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getMessages" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x4222fa74)]
-public sealed partial class RequestGetMessages : IRequest<MyTelegram.Schema.Messages.IMessages>, ILayeredData
+public sealed partial class RequestGetMessages : IRequest<MyTelegram.Schema.Messages.IMessages>
 {
     public uint ConstructorId => 0x4222fa74;
 

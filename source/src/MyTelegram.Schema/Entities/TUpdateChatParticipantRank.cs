@@ -3,18 +3,31 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The <a href="https://corefork.telegram.org/api/rank">tag »</a> of a participant of a <a href="https://corefork.telegram.org/api/channel#basic-groups">basic group »</a> has changed.
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateChatParticipantRank" /></para>
 /// </summary>
 [TlObject(0xbd8367b9)]
 public sealed partial class TUpdateChatParticipantRank : IUpdate
 {
     public uint ConstructorId => 0xbd8367b9;
+    /// <summary>
+    /// Basic group ID.
+    /// </summary>
     public long ChatId { get; set; }
 
+    /// <summary>
+    /// User ID.
+    /// </summary>
     public long UserId { get; set; }
 
+    /// <summary>
+    /// The new tag.
+    /// </summary>
     public string Rank { get; set; }
 
+    /// <summary>
+    /// Used similarly to <code>pts</code> values to deduplicate/update outdated chat information as specified <a href="https://corefork.telegram.org/api/peers#basic-group-updates">here »</a>.
+    /// </summary>
     public int Version { get; set; }
 
 

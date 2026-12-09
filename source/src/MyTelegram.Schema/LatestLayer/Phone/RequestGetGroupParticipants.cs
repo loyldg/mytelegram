@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Get group call participants
+/// Get <a href="https://corefork.telegram.org/api/group-calls#getting-info-about-a-group-call">group call</a> participants.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupParticipants" /></para>
 /// </summary>
 /// <remarks>
@@ -18,7 +18,7 @@ public sealed partial class RequestGetGroupParticipants : IRequest<MyTelegram.Sc
     public uint ConstructorId => 0xc558d8ab;
 
     /// <summary>
-    /// Group call
+    /// Group call whose participants should be fetched
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
@@ -35,7 +35,7 @@ public sealed partial class RequestGetGroupParticipants : IRequest<MyTelegram.Sc
     public TVector<int> Sources { get; set; }
 
     /// <summary>
-    /// Offset for results, taken from the <code>next_offset</code> field of <a href="https://corefork.telegram.org/constructor/phone.groupParticipants">phone.groupParticipants</a>, initially an empty string. <br/>Note: if no more results are available, the method call will return an empty <code>next_offset</code>; thus, avoid providing the <code>next_offset</code> returned in <a href="https://corefork.telegram.org/constructor/phone.groupParticipants">phone.groupParticipants</a> if it is empty, to avoid an infinite loop.
+    /// Offset for results, taken from the <code>next_offset</code> field of <a href="https://corefork.telegram.org/constructor/phone.groupParticipants">phone.groupParticipants</a> or the <code>participants_next_offset</code> field of <a href="https://corefork.telegram.org/constructor/phone.groupCall">phone.groupCall</a>, initially an empty string. <br/>Note: if no more results are available, the method call will return an empty <code>next_offset</code>; thus, avoid providing the <code>next_offset</code> returned in <a href="https://corefork.telegram.org/constructor/phone.groupParticipants">phone.groupParticipants</a> if it is empty, to avoid an infinite loop.
     /// </summary>
     public string Offset { get; set; }
 

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CODE_HASH_INVALID Code hash invalid.</c></para>
-/// <para><c>400 PHONE_CODE_EMPTY phone_code is missing. </c></para>
+/// <para><c>400 PHONE_CODE_EMPTY phone_code is missing.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.confirmPhone" /></para>
 /// </summary>
 /// <remarks>

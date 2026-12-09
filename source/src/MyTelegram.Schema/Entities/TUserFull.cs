@@ -6,10 +6,10 @@ namespace MyTelegram.Schema;
 /// Extended user infoWhen updating the <a href="https://corefork.telegram.org/api/peers">local peer database »</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).
 /// <para>See <a href="https://corefork.telegram.org/constructor/userFull" /></para>
 /// </summary>
-[TlObject(0xb90c2afd)]
+[TlObject(0x12c774ad)]
 public sealed partial class TUserFull : IUserFull
 {
-    public uint ConstructorId => 0xb90c2afd;
+    public uint ConstructorId => 0x12c774ad;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -106,15 +106,18 @@ public sealed partial class TUserFull : IUserFull
     public bool DisplayGiftsButton { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, <a href="https://corefork.telegram.org/api/content-protection#for-users">content protection »</a> was enabled in this private chat by us.
     /// </summary>
     public bool NoforwardsMyEnabled { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, <a href="https://corefork.telegram.org/api/content-protection#for-users">content protection »</a> was enabled in this private chat by this user.
     /// </summary>
     public bool NoforwardsPeerEnabled { get; set; }
 
+    /// <summary>
+    /// If set, this user uses an unofficial Telegram client, and messages sent to them may be less secure; clients should display a warning in the user's profile.
+    /// </summary>
     public bool UnofficialSecurityRisk { get; set; }
 
     /// <summary>
@@ -322,11 +325,14 @@ public sealed partial class TUserFull : IUserFull
     public MyTelegram.Schema.IDocument? SavedMusic { get; set; }
 
     /// <summary>
-    ///  
+    /// A private note for this contact, only visible to us; see <a href="https://corefork.telegram.org/api/contacts#private-notes-for-contacts">here »</a> for more info on contact notes.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities? Note { get; set; }
 
+    /// <summary>
+    /// If this user is a <a href="https://corefork.telegram.org/api/bots/managed-bots">managed bot »</a>, the ID of the user or manager bot that manages it.
+    /// </summary>
     public long? BotManagerId { get; set; }
 
     /// <summary>
@@ -338,6 +344,11 @@ public sealed partial class TUserFull : IUserFull
     /// See <a href="https://corefork.telegram.org/type/ShareTheme" />
     /// </summary>
     public MyTelegram.Schema.IShareTheme? ShareTheme { get; set; }
+
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/BotProfileWidget" />
+    /// </summary>
+    public MyTelegram.Schema.IBotProfileWidget? BotProfileWidget { get; set; }
 
     public int CalculateFlags()
     {
@@ -403,13 +414,14 @@ public sealed partial class TUserFull : IUserFull
         if (/*BotManagerId != 0 &&*/ BotManagerId.HasValue) { flags2 = flags2.SetBit(25); }
         if (WalletCard != null) { flags2 = flags2.SetBit(19); }
         if (ShareTheme != null) { flags2 = flags2.SetBit(27); }
+        if (BotProfileWidget != null) { flags2 = flags2.SetBit(28); }
         return flags2;
     }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);
@@ -453,6 +465,7 @@ public sealed partial class TUserFull : IUserFull
         if (flags2.IsBitSet(25)) { writer.Write(BotManagerId.Value); }
         if (flags2.IsBitSet(19)) { writer.Write(WalletCard); }
         if (flags2.IsBitSet(27)) { writer.Write(ShareTheme); }
+        if (flags2.IsBitSet(28)) { writer.Write(BotProfileWidget); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -519,5 +532,6 @@ public sealed partial class TUserFull : IUserFull
         if (Flags2.IsBitSet(25)) { BotManagerId = buffer.ReadInt64(); }
         if (Flags2.IsBitSet(19)) { WalletCard = buffer.Read<MyTelegram.Schema.Wallet.ICard>(); }
         if (Flags2.IsBitSet(27)) { ShareTheme = buffer.Read<MyTelegram.Schema.IShareTheme>(); }
+        if (Flags2.IsBitSet(28)) { BotProfileWidget = buffer.Read<MyTelegram.Schema.IBotProfileWidget>(); }
     }
 }

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Contains updates to the blockchain of a conference call, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls">here »</a> for more info.
+/// Contains conference call blockchain blocks, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls#handling-updates">handling E2E group call updates »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCallChainBlocks" /></para>
 /// </summary>
 [TlObject(0xa477288f)]
@@ -11,23 +11,23 @@ public sealed partial class TUpdateGroupCallChainBlocks : IUpdate
 {
     public uint ConstructorId => 0xa477288f;
     /// <summary>
-    /// The conference call.
+    /// Conference whose specified subchain received these blocks
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Subchain ID.
+    /// <code>0</code> for the main state blockchain, <code>1</code> for the call verification subchain
     /// </summary>
     public int SubChainId { get; set; }
 
     /// <summary>
-    /// Blocks.
+    /// Serialized subchain blocks with the server-adjusted constructor IDs described in the <a href="https://corefork.telegram.org/api/end-to-end/group-calls#subchains">subchain documentation »</a>
     /// </summary>
     public TVector<ReadOnlyMemory<byte>> Blocks { get; set; }
 
     /// <summary>
-    /// Offset of the next block.
+    /// Height of the block located <em>after</em> the last block in <code>blocks</code>; the first returned block has height <code>next_offset - blocks.length</code>
     /// </summary>
     public int NextOffset { get; set; }
 

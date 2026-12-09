@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 FORUM_ENABLED You can't execute the specified action because the group is a <a href="https://corefork.telegram.org/api/forum">forum</a>, disable forum functionality to continue.</c></para>
-/// <para><c>400 PARTICIPANTS_TOO_FEW Not enough participants. </c></para>
+/// <para><c>400 PARTICIPANTS_TOO_FEW Not enough participants.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.convertToGigagroup" /></para>
 /// </summary>
 /// <remarks>

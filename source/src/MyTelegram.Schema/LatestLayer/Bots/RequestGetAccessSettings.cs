@@ -3,10 +3,15 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Get the <a href="https://corefork.telegram.org/api/bots/managed-bots#managing-a-managed-bot">access restriction settings »</a> of a managed bot; can only be called by the manager bot.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.getAccessSettings" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x213853a3)]
 public sealed partial class RequestGetAccessSettings : IRequest<MyTelegram.Schema.Bots.IAccessSettings>
@@ -14,6 +19,7 @@ public sealed partial class RequestGetAccessSettings : IRequest<MyTelegram.Schem
     public uint ConstructorId => 0x213853a3;
 
     /// <summary>
+    /// The managed bot whose access settings to retrieve
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Bot { get; set; }

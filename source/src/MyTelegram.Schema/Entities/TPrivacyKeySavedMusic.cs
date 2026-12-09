@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Whether the user can see the <a href="https://corefork.telegram.org/api/profile#music">songs we pinned to our profile »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/privacyKeySavedMusic" /></para>
 /// </summary>
 [TlObject(0xff7a571b)]

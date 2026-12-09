@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Declines a conference call invite.
+/// Decline a <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference call</a> invite.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid. </c></para>
+/// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.declineConferenceCallInvite" /></para>
 /// </summary>
 /// <remarks>

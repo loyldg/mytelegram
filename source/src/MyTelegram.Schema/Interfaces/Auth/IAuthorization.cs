@@ -8,11 +8,11 @@ namespace MyTelegram.Schema.Auth;
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TAuthorizationSignUpRequired"/> See <a href="https://corefork.telegram.org/constructor/auth.authorizationSignUpRequired" /><br/>
 /// <see cref="TAuthorization"/> See <a href="https://corefork.telegram.org/constructor/auth.authorization" /><br/>
+/// <see cref="TAuthorizationSignUpRequired"/> See <a href="https://corefork.telegram.org/constructor/auth.authorizationSignUpRequired" /><br/>
 /// </remarks>
-[JsonDerivedType(typeof(TAuthorizationSignUpRequired), nameof(TAuthorizationSignUpRequired))]
 [JsonDerivedType(typeof(TAuthorization), nameof(TAuthorization))]
+[JsonDerivedType(typeof(TAuthorizationSignUpRequired), nameof(TAuthorizationSignUpRequired))]
 public partial interface IAuthorization : IObject
 {
     /// <summary>

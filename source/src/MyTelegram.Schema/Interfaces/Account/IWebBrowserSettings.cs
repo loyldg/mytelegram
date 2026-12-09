@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/account.WebBrowserSettings" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TWebBrowserSettingsNotModified"/> See <a href="" /><br/>
-/// <see cref="TWebBrowserSettings"/> See <a href="" /><br/>
+/// <see cref="TWebBrowserSettingsNotModified"/> See <a href="https://corefork.telegram.org/constructor/account.webBrowserSettingsNotModified" /><br/>
+/// <see cref="TWebBrowserSettings"/> See <a href="https://corefork.telegram.org/constructor/account.webBrowserSettings" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TWebBrowserSettingsNotModified), nameof(TWebBrowserSettingsNotModified))]
 [JsonDerivedType(typeof(TWebBrowserSettings), nameof(TWebBrowserSettings))]

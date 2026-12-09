@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.tonConnectPending" /></para>
 /// </summary>
 [TlObject(0x85c0f124)]
 public sealed partial class TTonConnectPending : ITonConnectPending

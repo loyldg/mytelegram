@@ -48,7 +48,7 @@ public sealed partial class TInputStorePaymentPremiumGiveaway : IInputStorePayme
     public string? PrizeDescription { get; set; }
 
     /// <summary>
-    /// Random ID to avoid resending the giveaway
+    /// Random ID to avoid resending the giveaway. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

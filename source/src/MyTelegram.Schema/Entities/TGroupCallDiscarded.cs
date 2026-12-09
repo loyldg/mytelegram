@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// An ended group call
+/// Describes an ended <a href="https://corefork.telegram.org/api/group-calls">group call</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/groupCallDiscarded" /></para>
 /// </summary>
 [TlObject(0x7780bcb4)]

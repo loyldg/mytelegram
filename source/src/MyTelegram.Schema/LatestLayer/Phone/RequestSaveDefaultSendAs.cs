@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// Save the default peer displayed as the author of live story comments and reactions, see <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call messages »</a>.It cannot be used for normal video chats/livestreams, where in-call messages are sent as the peer used to join the call (<code>join_as</code>).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.saveDefaultSendAs" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +18,13 @@ public sealed partial class RequestSaveDefaultSendAs : IRequest<IBool>
     public uint ConstructorId => 0x4167add1;
 
     /// <summary>
-    ///  
+    /// Live story group call
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// Peer to display as the author of subsequent comments and reactions
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer SendAs { get; set; }

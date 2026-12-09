@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
+/// Passkey registration options, see <a href="https://corefork.telegram.org/api/passkeys#creating-a-passkey">here »</a> for more info on the full flow.
 /// <para>See <a href="https://corefork.telegram.org/type/account.PasskeyRegistrationOptions" /></para>
 /// </summary>
 /// <remarks>
@@ -13,7 +14,7 @@ namespace MyTelegram.Schema.Account;
 public partial interface IPasskeyRegistrationOptions : IObject
 {
     /// <summary>
-    ///  
+    /// JSON-encoded object whose <code>publicKey</code> field contains a <a href="https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredentialCreationOptions"><code>PublicKeyCredentialCreationOptions</code></a> object.
     /// See <a href="https://corefork.telegram.org/type/DataJSON" />
     /// </summary>
     MyTelegram.Schema.IDataJSON Options { get; set; }

@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
+/// Checks the status of a <a href="https://corefork.telegram.org/api/auth#paid-auth">login payment</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid. </c></para>
+/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.checkPaidAuth" /></para>
 /// </summary>
 /// <remarks>
@@ -17,17 +18,17 @@ public sealed partial class RequestCheckPaidAuth : IRequest<MyTelegram.Schema.Au
     public uint ConstructorId => 0x56e59f9c;
 
     /// <summary>
-    ///  
+    /// Phone number
     /// </summary>
     public string PhoneNumber { get; set; }
 
     /// <summary>
-    ///  
+    /// The phone code hash obtained from <a href="https://corefork.telegram.org/method/auth.sendCode">auth.sendCode</a>
     /// </summary>
     public string PhoneCodeHash { get; set; }
 
     /// <summary>
-    ///  
+    /// The payment form ID passed to <a href="https://corefork.telegram.org/method/payments.sendPaymentForm">payments.sendPaymentForm</a>.
     /// </summary>
     public long FormId { get; set; }
 

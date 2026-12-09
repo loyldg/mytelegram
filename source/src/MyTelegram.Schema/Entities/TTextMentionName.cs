@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textMentionName" /></para>
 /// </summary>
 [TlObject(0x1a9fbfc)]
 public sealed partial class TTextMentionName : IRichText

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/RichMessage" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TRichMessage"/> See <a href="" /><br/>
+/// <see cref="TRichMessage"/> See <a href="https://corefork.telegram.org/constructor/richMessage" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TRichMessage), nameof(TRichMessage))]
 public partial interface IRichMessage : IObject

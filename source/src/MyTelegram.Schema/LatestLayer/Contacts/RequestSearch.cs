@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Contacts;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 QUERY_TOO_SHORT The query string is too short.</c></para>
-/// <para><c>400 SEARCH_QUERY_EMPTY The search query is empty. </c></para>
+/// <para><c>400 SEARCH_QUERY_EMPTY The search query is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.search" /></para>
 /// </summary>
 /// <remarks>

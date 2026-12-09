@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Phone call
+/// Phone call, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info on the full flow.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCall" /></para>
 /// </summary>
 [TlObject(0x30535af5)]
@@ -26,7 +26,7 @@ public sealed partial class TPhoneCall : IPhoneCall
     public bool Video { get; set; }
 
     /// <summary>
-    /// If set, the other party supports upgrading of the call to a <a href="https://corefork.telegram.org/api/end-to-end/group-calls">conference call</a>.
+    /// If set, the other party supports <a href="https://corefork.telegram.org/api/calls#migrating-to-a-conference-call">migrating the call to a conference call »</a>; clients should only offer the migrate/"Add participants" option in the call UI when this flag is set.
     /// </summary>
     public bool ConferenceSupported { get; set; }
 

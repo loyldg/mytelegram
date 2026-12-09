@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PHONE_CODE_EMPTY phone_code is missing.</c></para>
-/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid. </c></para>
+/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.requestFirebaseSms" /></para>
 /// </summary>
 /// <remarks>

@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>406 CHANNEL_TOO_LARGE Channel is too large to be deleted; this error is issued when trying to delete channels with more than 1000 members (subject to change).</c></para>
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
-/// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat. </c></para>
+/// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.deleteChannel" /></para>
 /// </summary>
 /// <remarks>

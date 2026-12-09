@@ -3,14 +3,13 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// There are new updates in the specified channel, the client must fetch them.<br/>
-/// If the difference is too long or if the channel isn't currently in the states, start fetching from the specified pts.
+/// There are new updates in the specified channel, the client must fetch them manually by invoking <a href="https://corefork.telegram.org/method/updates.getChannelDifference">updates.getChannelDifference</a> as specified in the <a href="https://corefork.telegram.org/api/updates">documentation »</a>.If the channel's PTS isn't currently stored in the database (i.e. we joined this channel on another client while the current client was offline), start fetching from the specified pts.Does <strong>not</strong> necessarily indicate the <a href="https://corefork.telegram.org/api/updates#recovering-gaps-for-very-old-messages">channel message box size limit was reached</a>, it simply indicates that the number of queued updates in a message box is too large to be delivered passively through the socket.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateChannelTooLong" /></para>
 /// </summary>
-[TlObject(0x108d941f)]
+[TlObject(0xf4e4e5a)]
 public sealed partial class TUpdateChannelTooLong : IUpdate
 {
-    public uint ConstructorId => 0x108d941f;
+    public uint ConstructorId => 0xf4e4e5a;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -26,10 +25,16 @@ public sealed partial class TUpdateChannelTooLong : IUpdate
     /// </summary>
     public int? Pts { get; set; }
 
+    public int? LastMsgId { get; set; }
+
+    public int? LastMsgDate { get; set; }
+
     public int CalculateFlags()
     {
         var flags = 0;
         if (/*Pts != 0 && */Pts.HasValue) { flags = flags.SetBit(0); }
+        if (/*LastMsgId != 0 && */LastMsgId.HasValue) { flags = flags.SetBit(1); }
+        if (/*LastMsgDate != 0 && */LastMsgDate.HasValue) { flags = flags.SetBit(1); }
         return flags;
     }
 
@@ -40,6 +45,8 @@ public sealed partial class TUpdateChannelTooLong : IUpdate
         writer.Write(flags);
         writer.Write(ChannelId);
         if (flags.IsBitSet(0)) { writer.Write(Pts.Value); }
+        if (flags.IsBitSet(1)) { writer.Write(LastMsgId.Value); }
+        if (flags.IsBitSet(1)) { writer.Write(LastMsgDate.Value); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -47,5 +54,7 @@ public sealed partial class TUpdateChannelTooLong : IUpdate
         Flags = buffer.ReadInt32();
         ChannelId = buffer.ReadInt64();
         if (Flags.IsBitSet(0)) { Pts = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(1)) { LastMsgId = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(1)) { LastMsgDate = buffer.ReadInt32(); }
     }
 }

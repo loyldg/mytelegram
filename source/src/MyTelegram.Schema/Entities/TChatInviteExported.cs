@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatInviteExported" /></para>
 /// </summary>
 [TlObject(0xa22cbd96)]
-public sealed partial class TChatInviteExported : IExportedChatInvite, ILayeredExportedChatInvite
+public sealed partial class TChatInviteExported : IExportedChatInvite
 {
     public uint ConstructorId => 0xa22cbd96;
     /// <summary>

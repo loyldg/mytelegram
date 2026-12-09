@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Communities;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/communities.toggleAllPeerLinkRequestApproval" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xbfe3dd3d)]
 public sealed partial class RequestToggleAllPeerLinkRequestApproval : IRequest<IBool>

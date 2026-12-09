@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Hide sent bot keyboard
+/// Hide sent reply keyboard
 /// <para>See <a href="https://corefork.telegram.org/constructor/replyKeyboardHide" /></para>
 /// </summary>
 [TlObject(0xa03e5b85)]

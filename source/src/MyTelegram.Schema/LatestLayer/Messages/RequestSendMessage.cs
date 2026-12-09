@@ -33,10 +33,13 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>403 CHAT_SEND_PLAIN_FORBIDDEN You can't send non-media (text) messages in this chat.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 DOCUMENT_INVALID The specified document is invalid.</c></para>
-/// <para><c>400 EFFECT_CHAT_INVALID  </c></para>
+/// <para><c>400 EFFECT_CHAT_INVALID Message <a href="https://corefork.telegram.org/api/effects">effects</a> can only be used in private 1-on-1 chats, but the caller tried to send a message with an effect to a group or channel.</c></para>
 /// <para><c>400 ENCRYPTION_DECLINED The secret chat was declined.</c></para>
 /// <para><c>400 ENTITIES_TOO_LONG You provided too many styled message entities.</c></para>
 /// <para><c>400 ENTITY_BOUNDS_INVALID A specified <a href="https://corefork.telegram.org/api/entities#entity-length">entity offset or length</a> is invalid, see <a href="https://corefork.telegram.org/api/entities#entity-length">here »</a> for info on how to properly compute the entity offset/length.</c></para>
+/// <para><c>400 ENTITY_DATE_FORMAT_INVALID One of the passed messageEntityFormattedDate objects has an invalid format (i.e. an invalid combination of the format flags).</c></para>
+/// <para><c>400 ENTITY_DATE_INVALID One of the passed messageEntityFormattedDate objects has an invalid date: the allowed value ranges from <code>0</code> to the current date plus 1098 days (<code>time()+1098*86400</code>).</c></para>
+/// <para><c>400 ENTITY_DATE_TOO_LONG The maximum text span that can be covered by a date entity is 31 UTF-16 code units if any of the date formatting flags is set, or 127 UTF-16 code units without.  .</c></para>
 /// <para><c>400 ENTITY_MENTION_USER_INVALID You mentioned an invalid user.</c></para>
 /// <para><c>400 FROM_MESSAGE_BOT_DISABLED Bots can't use fromMessage min constructors.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
@@ -55,6 +58,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 QUICK_REPLIES_TOO_MUCH A maximum of <a href="https://corefork.telegram.org/api/config#quick-replies-limit">appConfig.<code>quick_replies_limit</code></a> shortcuts may be created, the limit was reached.</c></para>
 /// <para><c>400 QUOTE_TEXT_INVALID The specified <code>reply_to</code>.<code>quote_text</code> field is invalid.</c></para>
 /// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
+/// <para><c>400 RANDOM_ID_EMPTY Random ID empty.</c></para>
 /// <para><c>400 REPLY_MARKUP_INVALID The provided reply markup is invalid.</c></para>
 /// <para><c>400 REPLY_MARKUP_TOO_LONG The specified reply_markup is too long.</c></para>
 /// <para><c>400 REPLY_MESSAGES_TOO_MUCH Each shortcut can contain a maximum of <a href="https://corefork.telegram.org/api/config#quick-reply-messages-limit">appConfig.<code>quick_reply_messages_limit</code></a> messages, the limit was reached.</c></para>
@@ -75,10 +79,11 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>406 TOPIC_CLOSED This topic was closed, you can't send messages to it anymore.</c></para>
 /// <para><c>406 TOPIC_DELETED The specified topic was deleted.</c></para>
 /// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
+/// <para><c>400 USER_BOT_TO_BOT_DISABLED Bot-to-bot messaging is disabled because one of the two bots hasn't enabled the Bot to Bot setting in @BotFather.</c></para>
 /// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
 /// <para><c>400 USER_IS_BOT Bots can't send messages to other bots.</c></para>
 /// <para><c>400 WC_CONVERT_URL_INVALID WC convert URL invalid.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendMessage" /></para>
 /// </summary>
 /// <remarks>
@@ -115,7 +120,7 @@ public sealed partial class RequestSendMessage : IRequest<MyTelegram.Schema.IUpd
     public bool ClearDraft { get; set; }
 
     /// <summary>
-    /// Only for bots, disallows forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">content protection</a> enabled
+    /// Only for bots, disallows forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">content protection</a> enabled
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -152,7 +157,7 @@ public sealed partial class RequestSendMessage : IRequest<MyTelegram.Schema.IUpd
     public string Message { get; set; }
 
     /// <summary>
-    /// Unique client message ID required to prevent message resending
+    /// Unique client message ID required to prevent message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
@@ -174,7 +179,7 @@ public sealed partial class RequestSendMessage : IRequest<MyTelegram.Schema.IUpd
     public int? ScheduleDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Once sent, this message will be automatically re-scheduled to be re-sent again this many seconds in the future, see <a href="https://corefork.telegram.org/api/scheduled-messages#repeating-scheduled-messages">here »</a> for more info on repeating scheduled messages.
     /// </summary>
     public int? ScheduleRepeatPeriod { get; set; }
 

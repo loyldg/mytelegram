@@ -8,8 +8,9 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 DH_G_A_INVALID g_a invalid.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
+/// <para><c>400 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
-/// <para><c>403 USER_IS_BLOCKED You were blocked by this user. </c></para>
+/// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestEncryption" /></para>
 /// </summary>
 /// <remarks>
@@ -27,7 +28,7 @@ public sealed partial class RequestRequestEncryption : IRequest<MyTelegram.Schem
     public MyTelegram.Schema.IInputUser UserId { get; set; }
 
     /// <summary>
-    /// Unique client request ID required to prevent resending. This also doubles as the chat ID.
+    /// Unique client request ID required to prevent resending. This also doubles as the chat ID. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public int RandomId { get; set; }
 

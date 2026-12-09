@@ -31,7 +31,7 @@ public sealed partial class TChannelParticipant : IChannelParticipant
     public int? SubscriptionUntilDate { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     public string? Rank { get; set; }
 

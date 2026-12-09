@@ -3,24 +3,43 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Create a new custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_TITLE_INVALID The specified tone title is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.createTone" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x4aa83913)]
 public sealed partial class RequestCreateTone : IRequest<MyTelegram.Schema.IAiComposeTone>
 {
     public uint ConstructorId => 0x4aa83913;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// If set, the current user will be publicly credited as the author of the tone
+    /// </summary>
     public bool DisplayAuthor { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID</a> of the tone's icon
+    /// </summary>
     public long EmojiId { get; set; }
 
+    /// <summary>
+    /// Human-readable tone name, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-title-length-max">aicompose_tone_title_length_max »</a> UTF-8 characters long
+    /// </summary>
     public string Title { get; set; }
 
+    /// <summary>
+    /// The prompt that describes how the AI should rephrase messages using this tone, up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-prompt-length-max">aicompose_tone_prompt_length_max »</a> UTF-8 characters long
+    /// </summary>
     public string Prompt { get; set; }
 
     public int CalculateFlags()

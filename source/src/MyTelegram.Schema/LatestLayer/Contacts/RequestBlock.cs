@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Contacts;
 /// <para><c>400 CONTACT_ID_INVALID The provided contact ID is invalid.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.block" /></para>
 /// </summary>
 /// <remarks>

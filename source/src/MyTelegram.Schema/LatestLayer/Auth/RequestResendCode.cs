@@ -6,12 +6,12 @@ namespace MyTelegram.Schema.Auth;
 /// Resend the login code via another medium, the phone code type is determined by the return value of the previous auth.sendCode/auth.resendCode: see <a href="https://corefork.telegram.org/api/auth">login</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 EMAIL_INSTALL_MISSING  </c></para>
+/// <para><c>400 EMAIL_INSTALL_MISSING Attempting to send a code to the recovery email, but no email is configured.</c></para>
 /// <para><c>400 PHONE_CODE_EMPTY phone_code is missing.</c></para>
 /// <para><c>400 PHONE_CODE_EXPIRED The phone code you provided has expired.</c></para>
 /// <para><c>400 PHONE_CODE_HASH_EMPTY phone_code_hash is missing.</c></para>
 /// <para><c>406 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
-/// <para><c>406 SEND_CODE_UNAVAILABLE Returned when all available options for this type of number were already used (e.g. flash-call, then SMS, then this error might be returned to trigger a second resend). </c></para>
+/// <para><c>406 SEND_CODE_UNAVAILABLE Returned when all available options for this type of number were already used (e.g. flash-call, then SMS, then this error might be returned to trigger a second resend).</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.resendCode" /></para>
 /// </summary>
 /// <remarks>

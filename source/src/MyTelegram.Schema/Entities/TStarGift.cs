@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGift" /></para>
 /// </summary>
 [TlObject(0x313a9547)]
-public sealed partial class TStarGift : ILayeredStarGift
+public sealed partial class TStarGift : IStarGift
 {
     public uint ConstructorId => 0x313a9547;
     /// <summary>
@@ -41,14 +41,16 @@ public sealed partial class TStarGift : ILayeredStarGift
     public bool LimitedPerUser { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, collectible gifts of this type may be used to generate a <a href="https://corefork.telegram.org/api/colors#collectible-message-palettes">message color palette and pattern »</a>.
     /// </summary>
     public bool PeerColorAvailable { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this is a collectible gift that can only be bought through a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>.
     /// </summary>
     public bool Auction { get; set; }
+
+    public bool New { get; set; }
 
     /// <summary>
     /// Identifier of the gift
@@ -133,27 +135,27 @@ public sealed partial class TStarGift : ILayeredStarGift
     public int? LockedUntilDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Always set for gifts that can be bought on <a href="https://corefork.telegram.org/api/auctions">auctions »</a>, contains the <a href="https://corefork.telegram.org/api/links#auction-links">auction deep link slug »</a>.
     /// </summary>
     public string? AuctionSlug { get; set; }
 
     /// <summary>
-    ///  
+    /// Always set for gifts that can be bought on <a href="https://corefork.telegram.org/api/auctions">auctions »</a>, contains the number of gifts of this kind that are distributed on every round.
     /// </summary>
     public int? GiftsPerRound { get; set; }
 
     /// <summary>
-    ///  
+    /// Always set for gifts that can be bought on <a href="https://corefork.telegram.org/api/auctions">auctions »</a>, contains the UNIX timestamp indicating when will the auction start (or when the auction started, if it points to the past).
     /// </summary>
     public int? AuctionStartDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Total number of possible <a href="https://corefork.telegram.org/api/gifts#listing-all-possible-collectible-variants">collectible variants »</a> for this gift type.
     /// </summary>
     public int? UpgradeVariants { get; set; }
 
     /// <summary>
-    ///  
+    /// Default background palette for this gift type, used when rendering gift cards and previews before a specific collectible backdrop is chosen.
     /// See <a href="https://corefork.telegram.org/type/StarGiftBackground" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftBackground? Background { get; set; }
@@ -168,6 +170,7 @@ public sealed partial class TStarGift : ILayeredStarGift
         if (LimitedPerUser) { flags = flags.SetBit(8); }
         if (PeerColorAvailable) { flags = flags.SetBit(10); }
         if (Auction) { flags = flags.SetBit(11); }
+        if (New) { flags = flags.SetBit(14); }
         if (/*AvailabilityRemains != 0 && */AvailabilityRemains.HasValue) { flags = flags.SetBit(0); }
         if (/*AvailabilityTotal != 0 && */AvailabilityTotal.HasValue) { flags = flags.SetBit(0); }
         if (/*AvailabilityResale != 0 &&*/ AvailabilityResale.HasValue) { flags = flags.SetBit(4); }
@@ -226,6 +229,7 @@ public sealed partial class TStarGift : ILayeredStarGift
         if (Flags.IsBitSet(8)) { LimitedPerUser = true; }
         if (Flags.IsBitSet(10)) { PeerColorAvailable = true; }
         if (Flags.IsBitSet(11)) { Auction = true; }
+        if (Flags.IsBitSet(14)) { New = true; }
         Id = buffer.ReadInt64();
         Sticker = buffer.Read<MyTelegram.Schema.IDocument>();
         Stars = buffer.ReadInt64();

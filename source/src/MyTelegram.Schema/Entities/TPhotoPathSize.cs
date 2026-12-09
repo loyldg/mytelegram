@@ -11,12 +11,12 @@ public sealed partial class TPhotoPathSize : IPhotoSize
 {
     public uint ConstructorId => 0xd8214d41;
     /// <summary>
-    /// Always <code>j</code>
+    /// Always <a href="https://corefork.telegram.org/api/files#vector-thumbnails"><code>j</code> »</a>
     /// </summary>
     public string Type { get; set; }
 
     /// <summary>
-    /// Compressed SVG path payload, <a href="https://corefork.telegram.org/api/files#vector-thumbnails">see here for decompression instructions</a>
+    /// Compressed SVG path payload, see <a href="https://corefork.telegram.org/api/files#vector-thumbnails">vector thumbnails »</a>
     /// </summary>
     public ReadOnlyMemory<byte> Bytes { get; set; }
 

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Contacts;
 /// Reset <a href="https://corefork.telegram.org/api/top-rating">rating</a> of top peer
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.resetTopPeerRating" /></para>
 /// </summary>
 /// <remarks>

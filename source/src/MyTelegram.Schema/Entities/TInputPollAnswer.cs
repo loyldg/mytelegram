@@ -3,20 +3,26 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// An answer option to add to an <a href="https://corefork.telegram.org/api/poll#open-answer-polls">open-answer poll »</a>
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputPollAnswer" /></para>
 /// </summary>
 [TlObject(0x199fed96)]
 public sealed partial class TInputPollAnswer : IPollAnswer
 {
     public uint ConstructorId => 0x199fed96;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
+    /// The answer text
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities Text { get; set; }
 
     /// <summary>
+    /// Optional media attachment to display alongside the answer
     /// See <a href="https://corefork.telegram.org/type/InputMedia" />
     /// </summary>
     public MyTelegram.Schema.IInputMedia? Media { get; set; }

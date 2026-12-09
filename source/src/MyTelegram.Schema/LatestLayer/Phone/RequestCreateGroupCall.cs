@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Create a group call or livestream
+/// Create a video chat or livestream, see <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">here »</a> for the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Phone;
 /// <para><c>400 CREATE_CALL_FAILED An error occurred while creating the call.</c></para>
 /// <para><c>400 GROUPCALL_ALREADY_DISCARDED The group call was already discarded.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SCHEDULE_DATE_INVALID Invalid schedule date provided. </c></para>
+/// <para><c>400 SCHEDULE_DATE_INVALID Invalid schedule date provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.createGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -28,7 +28,7 @@ public sealed partial class RequestCreateGroupCall : IRequest<MyTelegram.Schema.
     public int Flags { get; set; }
 
     /// <summary>
-    /// Whether RTMP stream support should be enabled: only the <a href="https://corefork.telegram.org/api/channel">group/supergroup/channel</a> owner can use this flag.
+    /// Create the call in <a href="https://corefork.telegram.org/api/group-calls#stream-mode">RTMP livestream mode »</a>, where one external streamer publishes all audio and video
     /// </summary>
     public bool RtmpStream { get; set; }
 
@@ -39,17 +39,17 @@ public sealed partial class RequestCreateGroupCall : IRequest<MyTelegram.Schema.
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// Unique client message ID required to prevent creation of duplicate group calls
+    /// Unique client message ID required to prevent creation of duplicate group calls. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public int RandomId { get; set; }
 
     /// <summary>
-    /// Call title
+    /// Call title, if not set defaults to the group/channel's name.
     /// </summary>
     public string? Title { get; set; }
 
     /// <summary>
-    /// For scheduled group call or livestreams, the absolute date when the group call will start
+    /// Schedule date, at least 10 seconds and at most 8 days in the future; the call must still be manually started using <a href="https://corefork.telegram.org/method/phone.startScheduledGroupCall">phone.startScheduledGroupCall</a>
     /// </summary>
     public int? ScheduleDate { get; set; }
 

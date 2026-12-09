@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InputRichFile" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputRichFilePhoto"/> See <a href="" /><br/>
-/// <see cref="TInputRichFileDocument"/> See <a href="" /><br/>
+/// <see cref="TInputRichFilePhoto"/> See <a href="https://corefork.telegram.org/constructor/inputRichFilePhoto" /><br/>
+/// <see cref="TInputRichFileDocument"/> See <a href="https://corefork.telegram.org/constructor/inputRichFileDocument" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputRichFilePhoto), nameof(TInputRichFilePhoto))]
 [JsonDerivedType(typeof(TInputRichFileDocument), nameof(TInputRichFileDocument))]

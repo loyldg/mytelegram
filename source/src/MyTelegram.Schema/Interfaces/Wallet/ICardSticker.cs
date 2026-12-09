@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.CardSticker" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TCardSticker"/> See <a href="" /><br/>
+/// <see cref="TCardSticker"/> See <a href="https://corefork.telegram.org/constructor/wallet.cardSticker" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TCardSticker), nameof(TCardSticker))]
 public partial interface ICardSticker : IObject

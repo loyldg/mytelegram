@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stickers;
 /// Suggests a short name for a given stickerpack name
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 TITLE_INVALID The specified stickerpack title is invalid. </c></para>
+/// <para><c>400 TITLE_INVALID The specified stickerpack title is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.suggestShortName" /></para>
 /// </summary>
 /// <remarks>

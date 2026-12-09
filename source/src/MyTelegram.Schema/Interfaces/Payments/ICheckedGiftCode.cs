@@ -45,7 +45,7 @@ public partial interface ICheckedGiftCode : IObject
     int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration of the gifted Telegram Premium subscription, in days.
     /// </summary>
     int Days { get; set; }
 

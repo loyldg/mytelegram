@@ -16,7 +16,7 @@ public sealed partial class TMessageActionTopicCreate : IMessageAction
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the topic has no user-defined title, can only be set for the per-user topics of <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forums</a>; if this field is set, the topic title likely needs to be changed by the bot.
     /// </summary>
     public bool TitleMissing { get; set; }
 

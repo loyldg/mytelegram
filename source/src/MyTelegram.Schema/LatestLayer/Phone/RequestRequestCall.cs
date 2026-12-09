@@ -3,18 +3,17 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Start a telegram phone call
+/// Start a telegram phone call, see <a href="https://corefork.telegram.org/api/calls#one-to-one-calls">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CALL_PROTOCOL_FLAGS_INVALID Call protocol flags invalid.</c></para>
 /// <para><c>400 CALL_PROTOCOL_LAYER_INVALID The specified protocol layer version range is invalid.</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
-/// <para><c>500 PARTICIPANT_CALL_FAILED  </c></para>
 /// <para><c>400 PARTICIPANT_VERSION_OUTDATED The other participant does not use an up to date telegram client with support for calls.</c></para>
 /// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
-/// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this. </c></para>
+/// <para><c>403 USER_PRIVACY_RESTRICTED The user's privacy settings do not allow you to do this.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.requestCall" /></para>
 /// </summary>
 /// <remarks>
@@ -42,7 +41,7 @@ public sealed partial class RequestRequestCall : IRequest<MyTelegram.Schema.Phon
     public MyTelegram.Schema.IInputUser UserId { get; set; }
 
     /// <summary>
-    /// Random ID to avoid resending the same object
+    /// Random ID to avoid resending the same object. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public int RandomId { get; set; }
 

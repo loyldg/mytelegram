@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Changes the default value of the Time-To-Live setting, applied to all new chats.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 TTL_PERIOD_INVALID The specified TTL period is invalid. </c></para>
+/// <para><c>400 TTL_PERIOD_INVALID The specified TTL period is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.setDefaultHistoryTTL" /></para>
 /// </summary>
 /// <remarks>

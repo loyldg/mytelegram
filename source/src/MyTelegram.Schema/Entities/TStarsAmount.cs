@@ -16,7 +16,7 @@ public sealed partial class TStarsAmount : IStarsAmount
     public long Amount { get; set; }
 
     /// <summary>
-    /// The decimal amount of Telegram Stars, expressed as nanostars (i.e. 1 nanostar is equal to <code>1/1'000'000'000</code>th (one billionth) of a Telegram Star). <br/>This field may also be negative (the allowed range is -999999999 to 999999999).
+    /// The decimal amount of Telegram Stars, expressed as nanostars (i.e. 1 nanostar is equal to <code>1/1_000_000_000</code>th (one billionth) of a Telegram Star). <br/>This field may also be negative (the allowed range is from <code>-999_999_999</code> to <code>999_999_999</code>).
     /// </summary>
     public int Nanos { get; set; }
 

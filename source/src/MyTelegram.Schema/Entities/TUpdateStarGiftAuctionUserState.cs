@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Contains updates to <a href="https://corefork.telegram.org/api/auctions">auction state related to the current user, see here »</a> for more info on how to enable these updates.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateStarGiftAuctionUserState" /></para>
 /// </summary>
 [TlObject(0xdc58f31e)]
@@ -10,12 +11,12 @@ public sealed partial class TUpdateStarGiftAuctionUserState : IUpdate
 {
     public uint ConstructorId => 0xdc58f31e;
     /// <summary>
-    ///  
+    /// ID of the <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a> currently being distributed in the auction.
     /// </summary>
     public long GiftId { get; set; }
 
     /// <summary>
-    ///  
+    /// Auction state related to the current user (i.e. info about placed bids, won gifts and so on).
     /// See <a href="https://corefork.telegram.org/type/StarGiftAuctionUserState" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAuctionUserState UserState { get; set; }

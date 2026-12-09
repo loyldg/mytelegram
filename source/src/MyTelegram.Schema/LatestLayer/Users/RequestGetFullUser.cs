@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Users;
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 USERNAME_OCCUPIED The provided username is already occupied.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/users.getFullUser" /></para>
 /// </summary>
 /// <remarks>

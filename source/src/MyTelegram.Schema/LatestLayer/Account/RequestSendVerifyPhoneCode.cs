@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Send the verification phone code for telegram <a href="https://corefork.telegram.org/passport">passport</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid. </c></para>
+/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.sendVerifyPhoneCode" /></para>
 /// </summary>
 /// <remarks>

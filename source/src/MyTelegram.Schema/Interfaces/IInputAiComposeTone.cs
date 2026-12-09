@@ -3,14 +3,15 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// References an <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, either a built-in default tone or a custom one (by ID or slug).
+/// <para>See <a href="https://corefork.telegram.org/type/InputAiComposeTone" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputAiComposeToneDefault"/> See <a href="" /><br/>
-/// <see cref="TInputAiComposeToneID"/> See <a href="" /><br/>
-/// <see cref="TInputAiComposeToneSlug"/> See <a href="" /><br/>
-/// <see cref="TInputAiComposeToneSingleUse"/> See <a href="" /><br/>
+/// <see cref="TInputAiComposeToneDefault"/> See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneDefault" /><br/>
+/// <see cref="TInputAiComposeToneID"/> See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneID" /><br/>
+/// <see cref="TInputAiComposeToneSlug"/> See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneSlug" /><br/>
+/// <see cref="TInputAiComposeToneSingleUse"/> See <a href="https://corefork.telegram.org/constructor/inputAiComposeToneSingleUse" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputAiComposeToneDefault), nameof(TInputAiComposeToneDefault))]
 [JsonDerivedType(typeof(TInputAiComposeToneID), nameof(TInputAiComposeToneID))]

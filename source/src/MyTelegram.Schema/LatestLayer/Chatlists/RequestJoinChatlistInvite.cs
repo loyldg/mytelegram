@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Chatlists;
 /// <para><c>400 CHATLISTS_TOO_MUCH You have created too many folder links, hitting the <code>chatlist_invites_limit_default</code>/<code>chatlist_invites_limit_premium</code> <a href="https://corefork.telegram.org/api/config#chatlist-invites-limit-default">limits »</a>.</c></para>
 /// <para><c>400 FILTER_INCLUDE_EMPTY The include_peers vector of the filter is empty.</c></para>
 /// <para><c>400 INVITE_SLUG_EMPTY The specified invite slug is empty.</c></para>
-/// <para><c>400 INVITE_SLUG_EXPIRED The specified chat folder link has expired. </c></para>
+/// <para><c>400 INVITE_SLUG_EXPIRED The specified chat folder link has expired.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/chatlists.joinChatlistInvite" /></para>
 /// </summary>
 /// <remarks>

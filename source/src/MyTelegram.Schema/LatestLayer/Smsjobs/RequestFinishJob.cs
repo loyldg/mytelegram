@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Smsjobs;
 /// Finish an SMS job (official clients only).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 SMSJOB_ID_INVALID The specified job ID is invalid. </c></para>
+/// <para><c>400 SMSJOB_ID_INVALID The specified job ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/smsjobs.finishJob" /></para>
 /// </summary>
 /// <remarks>

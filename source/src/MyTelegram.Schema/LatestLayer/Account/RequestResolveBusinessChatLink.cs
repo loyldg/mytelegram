@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHATLINK_SLUG_EMPTY The specified slug is empty.</c></para>
-/// <para><c>400 CHATLINK_SLUG_EXPIRED The specified <a href="https://corefork.telegram.org/api/business#business-chat-links">business chat link</a> has expired. </c></para>
+/// <para><c>400 CHATLINK_SLUG_EXPIRED The specified <a href="https://corefork.telegram.org/api/business#business-chat-links">business chat link</a> has expired.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.resolveBusinessChatLink" /></para>
 /// </summary>
 /// <remarks>

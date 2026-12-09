@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/walletOwnershipProof" /></para>
 /// </summary>
 [TlObject(0x60bccb0d)]
 public sealed partial class TWalletOwnershipProof : IWalletOwnershipProof

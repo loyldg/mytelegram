@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>500 TRANSLATE_REQ_FAILED Translation failed, please try again later.</c></para>
 /// <para><c>400 TRANSLATE_REQ_QUOTA_EXCEEDED Translation is currently unavailable due to a temporary server-side lack of resources.</c></para>
 /// <para><c>406 TRANSLATIONS_DISABLED Translations are unavailable, a detailed and localized description for the error will be emitted via an <a href="https://corefork.telegram.org/api/errors#406-not-acceptable">updateServiceNotification as specified here »</a>.</c></para>
-/// <para><c>500 TRANSLATION_TIMEOUT A timeout occurred while translating the specified text. </c></para>
+/// <para><c>500 TRANSLATION_TIMEOUT A timeout occurred while translating the specified text.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.translateText" /></para>
 /// </summary>
 /// <remarks>
@@ -52,6 +52,9 @@ public sealed partial class RequestTranslateText : IRequest<MyTelegram.Schema.Me
     /// </summary>
     public string ToLang { get; set; }
 
+    /// <summary>
+    /// If set, rephrases the translation using the specified <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> (pass the tone identifier)
+    /// </summary>
     public string? Tone { get; set; }
 
     public int CalculateFlags()

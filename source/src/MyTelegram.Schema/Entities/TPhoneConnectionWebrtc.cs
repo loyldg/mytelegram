@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// WebRTC connection parameters
+/// WebRTC connection parameters for a <a href="https://corefork.telegram.org/api/calls">phone call</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneConnectionWebrtc" /></para>
 /// </summary>
 [TlObject(0x635fe375)]

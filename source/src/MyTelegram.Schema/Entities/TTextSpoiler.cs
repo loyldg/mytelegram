@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textSpoiler" /></para>
 /// </summary>
 [TlObject(0x4c2a5d62)]
 public sealed partial class TTextSpoiler : IRichText

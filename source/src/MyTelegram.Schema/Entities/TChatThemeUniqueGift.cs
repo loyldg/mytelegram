@@ -11,7 +11,7 @@ public sealed partial class TChatThemeUniqueGift : IChatTheme
 {
     public uint ConstructorId => 0x3458f9c8;
     /// <summary>
-    /// The owned collectible gift on which this theme is based, as a <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a> constructor.
+    /// The owned or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gift »</a> on which this theme is based, as a <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a> constructor.
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     public MyTelegram.Schema.IStarGift Gift { get; set; }

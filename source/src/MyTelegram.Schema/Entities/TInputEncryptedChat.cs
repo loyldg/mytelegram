@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Creates an encrypted chat.
+/// An <a href="https://corefork.telegram.org/api/end-to-end">e2e encrypted chat</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputEncryptedChat" /></para>
 /// </summary>
 [TlObject(0xf141b5e1)]
@@ -16,7 +16,7 @@ public sealed partial class TInputEncryptedChat : IInputEncryptedChat
     public int ChatId { get; set; }
 
     /// <summary>
-    /// Checking sum from constructor <a href="https://corefork.telegram.org/constructor/encryptedChat">encryptedChat</a>, <a href="https://corefork.telegram.org/constructor/encryptedChatWaiting">encryptedChatWaiting</a> or <a href="https://corefork.telegram.org/constructor/encryptedChatRequested">encryptedChatRequested</a>
+    /// Access hash from <a href="https://corefork.telegram.org/constructor/encryptedChat">encryptedChat</a>, <a href="https://corefork.telegram.org/constructor/encryptedChatWaiting">encryptedChatWaiting</a> or <a href="https://corefork.telegram.org/constructor/encryptedChatRequested">encryptedChatRequested</a>
     /// </summary>
     public long AccessHash { get; set; }
 

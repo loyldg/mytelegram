@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Get stickers attached to a photo or video
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 MEDIA_EMPTY The provided media object is invalid. </c></para>
+/// <para><c>400 MEDIA_EMPTY The provided media object is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getAttachedStickers" /></para>
 /// </summary>
 /// <remarks>

@@ -40,13 +40,14 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 CURRENCY_TOTAL_AMOUNT_INVALID The total amount of all prices is invalid.</c></para>
 /// <para><c>400 DOCUMENT_INVALID The specified document is invalid.</c></para>
-/// <para><c>400 EFFECT_CHAT_INVALID  </c></para>
+/// <para><c>400 EFFECT_CHAT_INVALID Message <a href="https://corefork.telegram.org/api/effects">effects</a> can only be used in private 1-on-1 chats, but the caller tried to send a message with an effect to a group or channel.</c></para>
 /// <para><c>400 EFFECT_ID_INVALID The specified effect ID is invalid.</c></para>
 /// <para><c>400 EMOTICON_INVALID The specified emoji is invalid.</c></para>
 /// <para><c>400 ENTITY_BOUNDS_INVALID A specified <a href="https://corefork.telegram.org/api/entities#entity-length">entity offset or length</a> is invalid, see <a href="https://corefork.telegram.org/api/entities#entity-length">here »</a> for info on how to properly compute the entity offset/length.</c></para>
 /// <para><c>400 EXTENDED_MEDIA_AMOUNT_INVALID The specified <code>stars_amount</code> of the passed <a href="https://corefork.telegram.org/constructor/inputMediaPaidMedia">inputMediaPaidMedia</a> is invalid.</c></para>
-/// <para><c>400 EXTENDED_MEDIA_EMPTY  </c></para>
+/// <para><c>400 EXTENDED_MEDIA_EMPTY The specified extended media is empty.</c></para>
 /// <para><c>400 EXTENDED_MEDIA_INVALID The specified paid media is invalid.</c></para>
+/// <para><c>400 EXTENDED_MEDIA_PEER_INVALID Paid media is not allowed for the target peer.</c></para>
 /// <para><c>400 EXTERNAL_URL_INVALID External URL invalid.</c></para>
 /// <para><c>400 FILE_PARTS_INVALID The number of file parts is invalid.</c></para>
 /// <para><c>400 FILE_PART_LENGTH_INVALID The length of a file part is invalid.</c></para>
@@ -60,8 +61,10 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 MD5_CHECKSUM_INVALID The MD5 checksums do not match.</c></para>
 /// <para><c>400 MEDIA_CAPTION_TOO_LONG The caption is too long.</c></para>
 /// <para><c>400 MEDIA_EMPTY The provided media object is invalid.</c></para>
+/// <para><c>400 MEDIA_FILE_INVALID The specified media file is invalid.</c></para>
 /// <para><c>400 MEDIA_INVALID Media invalid.</c></para>
 /// <para><c>400 MESSAGE_EMPTY The provided message is empty.</c></para>
+/// <para><c>400 MESSAGE_TOO_LONG The provided message is too long.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PAYMENT_PROVIDER_INVALID The specified payment provider is invalid.</c></para>
 /// <para><c>406 PEER_ID_INVALID The provided peer id is invalid.</c></para>
@@ -100,11 +103,13 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 SUGGESTED_POST_PEER_INVALID You cannot send suggested posts to non-<a href="https://corefork.telegram.org/api/monoforum">monoforum</a> peers.</c></para>
 /// <para><c>400 TERMS_URL_INVALID The specified <a href="https://corefork.telegram.org/constructor/invoice">invoice</a>.<code>terms_url</code> is invalid.</c></para>
 /// <para><c>400 TODO_ITEMS_EMPTY A checklist was specified, but no <a href="https://corefork.telegram.org/api/todo">checklist items</a> were passed.</c></para>
+/// <para><c>400 TODO_ITEMS_TOO_MUCH You specified too many todo list items.</c></para>
 /// <para><c>400 TODO_ITEM_DUPLICATE Duplicate <a href="https://corefork.telegram.org/api/todo">checklist items</a> detected.</c></para>
 /// <para><c>406 TOPIC_CLOSED This topic was closed, you can't send messages to it anymore.</c></para>
 /// <para><c>406 TOPIC_DELETED The specified topic was deleted.</c></para>
 /// <para><c>400 TTL_MEDIA_INVALID Invalid media Time To Live was provided.</c></para>
 /// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
+/// <para><c>400 USER_BOT_TO_BOT_DISABLED Bot-to-bot messaging is disabled because one of the two bots hasn't enabled the Bot to Bot setting in @BotFather.</c></para>
 /// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
 /// <para><c>400 USER_IS_BOT Bots can't send messages to other bots.</c></para>
 /// <para><c>400 VIDEO_CONTENT_TYPE_INVALID The video's content type is invalid.</c></para>
@@ -114,7 +119,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 WEBPAGE_MEDIA_EMPTY Webpage media empty.</c></para>
 /// <para><c>400 WEBPAGE_NOT_FOUND A preview for the specified webpage <code>url</code> could not be generated.</c></para>
 /// <para><c>400 WEBPAGE_URL_INVALID The specified webpage <code>url</code> is invalid.</c></para>
-/// <para><c>400 YOU_BLOCKED_USER You blocked this user. </c></para>
+/// <para><c>400 YOU_BLOCKED_USER You blocked this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendMedia" /></para>
 /// </summary>
 /// <remarks>
@@ -146,7 +151,7 @@ public sealed partial class RequestSendMedia : IRequest<MyTelegram.Schema.IUpdat
     public bool ClearDraft { get; set; }
 
     /// <summary>
-    /// Only for bots, disallows forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">content protection</a> enabled
+    /// Only for bots, disallows forwarding and saving of the messages, even if the destination chat doesn't have <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">content protection</a> enabled
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -189,7 +194,7 @@ public sealed partial class RequestSendMedia : IRequest<MyTelegram.Schema.IUpdat
     public string Message { get; set; }
 
     /// <summary>
-    /// Random ID to avoid resending the same message
+    /// Random ID to avoid resending the same message. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
@@ -211,7 +216,7 @@ public sealed partial class RequestSendMedia : IRequest<MyTelegram.Schema.IUpdat
     public int? ScheduleDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Once sent, this message will be automatically re-scheduled to be re-sent again this many seconds in the future, see <a href="https://corefork.telegram.org/api/scheduled-messages#repeating-scheduled-messages">here »</a> for more info on repeating scheduled messages.
     /// </summary>
     public int? ScheduleRepeatPeriod { get; set; }
 

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Terminate a <a href="https://corefork.telegram.org/api/takeout">takeout session, see here » for more info</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 TAKEOUT_REQUIRED A <a href="https://corefork.telegram.org/api/takeout">takeout</a> session needs to be initialized first, <a href="https://corefork.telegram.org/api/takeout">see here » for more info</a>. </c></para>
+/// <para><c>403 TAKEOUT_REQUIRED A <a href="https://corefork.telegram.org/api/takeout">takeout</a> session needs to be initialized first, <a href="https://corefork.telegram.org/api/takeout">see here » for more info</a>.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.finishTakeoutSession" /></para>
 /// </summary>
 /// <remarks>

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Chatlists;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 INVITE_SLUG_EMPTY The specified invite slug is empty.</c></para>
-/// <para><c>400 INVITE_SLUG_EXPIRED The specified chat folder link has expired. </c></para>
+/// <para><c>400 INVITE_SLUG_EXPIRED The specified chat folder link has expired.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/chatlists.checkChatlistInvite" /></para>
 /// </summary>
 /// <remarks>

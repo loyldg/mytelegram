@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Dice game outcome.
 /// <para>See <a href="https://corefork.telegram.org/type/messages.EmojiGameOutcome" /></para>
 /// </summary>
 /// <remarks>
@@ -13,17 +14,17 @@ namespace MyTelegram.Schema.Messages;
 public partial interface IEmojiGameOutcome : IObject
 {
     /// <summary>
-    ///  
+    /// Seed.
     /// </summary>
     ReadOnlyMemory<byte> Seed { get; set; }
 
     /// <summary>
-    ///  
+    /// Staked amount.
     /// </summary>
     long StakeTonAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Amount.
     /// </summary>
     long TonAmount { get; set; }
 }

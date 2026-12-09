@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Points to a specific group call
+/// Points to a specific <a href="https://corefork.telegram.org/api/group-calls">group call</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputGroupCall" /></para>
 /// </summary>
 [TlObject(0xd8aa840f)]

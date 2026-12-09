@@ -61,22 +61,22 @@ public sealed partial class TChatBannedRights : IChatBannedRights
     public bool SendPolls { get; set; }
 
     /// <summary>
-    /// If set, does not allow any user to change the description of a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
+    /// If set, does not allow a user to change the description of a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
     /// </summary>
     public bool ChangeInfo { get; set; }
 
     /// <summary>
-    /// If set, does not allow any user to invite users in a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
+    /// If set, does not allow a user to invite users in a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
     /// </summary>
     public bool InviteUsers { get; set; }
 
     /// <summary>
-    /// If set, does not allow any user to pin messages in a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
+    /// If set, does not allow a user to pin messages in a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>
     /// </summary>
     public bool PinMessages { get; set; }
 
     /// <summary>
-    /// If set, does not allow any user to create, delete or modify <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topics »</a>.
+    /// If set, does not allow a user to create, delete or modify <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topics »</a>.
     /// </summary>
     public bool ManageTopics { get; set; }
 
@@ -116,10 +116,13 @@ public sealed partial class TChatBannedRights : IChatBannedRights
     public bool SendPlain { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, does not allow a user to edit their own custom <a href="https://corefork.telegram.org/api/rank">tag (rank) »</a> in a <a href="https://corefork.telegram.org/api/channel">supergroup/chat</a>.
     /// </summary>
     public bool EditRank { get; set; }
 
+    /// <summary>
+    /// If set, does not allow a user to react to messages in a chat.
+    /// </summary>
     public bool SendReactions { get; set; }
 
     public bool ManageLinkedPeers { get; set; }

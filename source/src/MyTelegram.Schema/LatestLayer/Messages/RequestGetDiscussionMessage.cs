@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 TOPIC_ID_INVALID The specified topic ID is invalid. </c></para>
+/// <para><c>400 TOPIC_ID_INVALID The specified topic ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getDiscussionMessage" /></para>
 /// </summary>
 /// <remarks>

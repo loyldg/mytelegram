@@ -26,7 +26,7 @@ public sealed partial class TMessageActionGiftPremium : IMessageAction
     public long Amount { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration of the gifted Telegram Premium subscription, in days.
     /// </summary>
     public int Days { get; set; }
 

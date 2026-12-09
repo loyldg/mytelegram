@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 EMOTICON_STICKERPACK_MISSING inputStickerSetDice.emoji cannot be empty.</c></para>
-/// <para><c>406 STICKERSET_INVALID The provided sticker set is invalid. </c></para>
+/// <para><c>406 STICKERSET_INVALID The provided sticker set is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getStickerSet" /></para>
 /// </summary>
 /// <remarks>

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/toncenter.StreamingUrl" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TStreamingUrl"/> See <a href="" /><br/>
+/// <see cref="TStreamingUrl"/> See <a href="https://corefork.telegram.org/constructor/toncenter.streamingUrl" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TStreamingUrl), nameof(TStreamingUrl))]
 public partial interface IStreamingUrl : IObject

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/account.deleteWebBrowserSettingsExceptions" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x86a0765d)]
 public sealed partial class RequestDeleteWebBrowserSettingsExceptions : IRequest<MyTelegram.Schema.Account.IWebBrowserSettings>

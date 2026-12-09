@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Incoming phone call
+/// Incoming phone call, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info on the full flow.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallWaiting" /></para>
 /// </summary>
 [TlObject(0xc5226f17)]

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Edit the title of a group call or livestream
+/// Edit the title of a video chat or livestream. This method cannot be used with live stories or conferences, see <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.editGroupCallTitle" /></para>
 /// </summary>
 /// <remarks>
@@ -19,7 +19,7 @@ public sealed partial class RequestEditGroupCallTitle : IRequest<MyTelegram.Sche
     public uint ConstructorId => 0x1ca6ac0a;
 
     /// <summary>
-    /// Group call
+    /// Video chat or livestream whose title should be changed
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

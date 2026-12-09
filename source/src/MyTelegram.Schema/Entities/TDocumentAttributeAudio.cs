@@ -36,7 +36,7 @@ public sealed partial class TDocumentAttributeAudio : IDocumentAttribute
     public string? Performer { get; set; }
 
     /// <summary>
-    /// Waveform: consists in a series of bitpacked 5-bit values. <br/>Example implementation: <a href="https://github.com/DrKLO/Telegram/blob/96dce2c9aabc33b87db61d830aa087b6b03fe397/TMessagesProj/jni/audio.c#L546">android</a>.
+    /// Waveform: consists in a series of bitpacked 5-bit values. <br/>Example implementation: <a href="https://github.com/DrKLO/Telegram/blob/4d7a3a40c88ce28a211aa2814e9569389fc40567/TMessagesProj/jni/audio.c#L562">android</a>.
     /// </summary>
     public ReadOnlyMemory<byte>? Waveform { get; set; }
 

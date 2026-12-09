@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Chatlists;
 /// Delete a folder imported using a <a href="https://corefork.telegram.org/api/links#chat-folder-links">chat folder deep link »</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 FILTER_ID_INVALID The specified filter ID is invalid. </c></para>
+/// <para><c>400 FILTER_ID_INVALID The specified filter ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/chatlists.leaveChatlist" /></para>
 /// </summary>
 /// <remarks>

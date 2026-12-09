@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para><c>400 LANG_CODE_INVALID The specified language code is invalid.</c></para>
-/// <para><c>400 USER_BOT_INVALID User accounts must provide the <code>bot</code> method parameter when calling this method. If there is no such method parameter, this method can only be invoked by bot accounts. </c></para>
+/// <para><c>400 USER_BOT_INVALID User accounts must provide the <code>bot</code> method parameter when calling this method. If there is no such method parameter, this method can only be invoked by bot accounts.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.getBotInfo" /></para>
 /// </summary>
 /// <remarks>

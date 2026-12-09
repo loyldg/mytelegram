@@ -3,14 +3,13 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// Mark mentions as read
+/// Mark mentions as read; can be used in <a href="https://corefork.telegram.org/api/forum">forums</a> but <strong>cannot</strong> be used in <a href="https://corefork.telegram.org/api/monoforum">monoforums</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SAVED_PEER_INVALID   </c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.readMentions" /></para>
 /// </summary>
 /// <remarks>
@@ -33,7 +32,7 @@ public sealed partial class RequestReadMentions : IRequest<MyTelegram.Schema.Mes
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// Mark as read only mentions within the specified <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topic</a>
+    /// Mark as read only mentions within the specified <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topic</a> (except for monoforums).
     /// </summary>
     public int? TopMsgId { get; set; }
 

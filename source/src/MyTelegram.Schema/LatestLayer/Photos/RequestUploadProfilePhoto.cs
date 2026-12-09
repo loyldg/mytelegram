@@ -17,7 +17,7 @@ namespace MyTelegram.Schema.Photos;
 /// <para><c>400 PHOTO_FILE_MISSING Profile photo file missing.</c></para>
 /// <para><c>400 PHOTO_INVALID Photo invalid.</c></para>
 /// <para><c>400 STICKER_MIME_INVALID The specified sticker MIME type is invalid.</c></para>
-/// <para><c>400 VIDEO_FILE_INVALID The specified video file is invalid. </c></para>
+/// <para><c>400 VIDEO_FILE_INVALID The specified video file is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/photos.uploadProfilePhoto" /></para>
 /// </summary>
 /// <remarks>

@@ -39,7 +39,7 @@ public partial interface IDisallowedGiftsSettings : IObject
     bool DisallowPremiumGifts { get; set; }
 
     /// <summary>
-    ///  
+    /// Disallow the reception of gifts sent by channels.
     /// </summary>
     bool DisallowStargiftsFromChannels { get; set; }
 }

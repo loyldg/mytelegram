@@ -114,7 +114,7 @@ public partial interface IChannelAdminLogEventsFilter : IObject
     bool SubExtend { get; set; }
 
     /// <summary>
-    ///  
+    /// Events where a participant's custom <a href="https://corefork.telegram.org/api/rank">tag (rank) »</a> was changed (<a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionParticipantEditRank">channelAdminLogEventActionParticipantEditRank</a>).
     /// </summary>
     bool EditRank { get; set; }
 }

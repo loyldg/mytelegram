@@ -17,7 +17,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>406 PHONE_PASSWORD_FLOOD You have tried logging in too many times.</c></para>
 /// <para><c>400 PHONE_PASSWORD_PROTECTED This phone is password protected.</c></para>
 /// <para><c>400 SMS_CODE_CREATE_FAILED An error occurred while creating the SMS code.</c></para>
-/// <para><c>406 UPDATE_APP_TO_LOGIN Please update your client to login. </c></para>
+/// <para><c>406 UPDATE_APP_TO_LOGIN Please update your client to login.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.sendCode" /></para>
 /// </summary>
 /// <remarks>

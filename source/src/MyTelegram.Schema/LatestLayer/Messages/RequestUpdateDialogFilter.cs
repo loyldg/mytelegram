@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 FILTER_TITLE_EMPTY The title field of the filter is empty.</c></para>
 /// <para><c>400 MESSAGE_TOO_LONG The provided message is too long.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.updateDialogFilter" /></para>
 /// </summary>
 /// <remarks>

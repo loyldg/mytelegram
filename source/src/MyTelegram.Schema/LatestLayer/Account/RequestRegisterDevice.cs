@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>400 TOKEN_TYPE_INVALID The specified token type is invalid.</c></para>
 /// <para><c>400 WEBPUSH_AUTH_INVALID The specified web push authentication secret is invalid.</c></para>
 /// <para><c>400 WEBPUSH_KEY_INVALID The specified web push elliptic curve Diffie-Hellman public key is invalid.</c></para>
-/// <para><c>400 WEBPUSH_TOKEN_INVALID The specified web push token is invalid. </c></para>
+/// <para><c>400 WEBPUSH_TOKEN_INVALID The specified web push token is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.registerDevice" /></para>
 /// </summary>
 /// <remarks>

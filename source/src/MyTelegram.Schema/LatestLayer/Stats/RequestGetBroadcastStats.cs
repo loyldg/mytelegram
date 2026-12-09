@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Stats;
 /// <para><c>400 BROADCAST_REQUIRED This method can only be called on a channel, please use stats.getMegagroupStats for supergroups.</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
-/// <para><c>403 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this. </c></para>
+/// <para><c>403 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stats.getBroadcastStats" /></para>
 /// </summary>
 /// <remarks>

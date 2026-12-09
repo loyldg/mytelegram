@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Payments;
 /// Leave a bot's <a href="https://corefork.telegram.org/api/bots/referrals#becoming-an-affiliate">affiliate program »</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARREF_HASH_REVOKED The specified affiliate link was already revoked. </c></para>
+/// <para><c>400 STARREF_HASH_REVOKED The specified affiliate link was already revoked.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.editConnectedStarRefBot" /></para>
 /// </summary>
 /// <remarks>

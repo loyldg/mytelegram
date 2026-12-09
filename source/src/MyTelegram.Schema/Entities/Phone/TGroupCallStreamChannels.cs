@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Info about RTMP streams in a group call or livestream
+/// Contains the available channels of an RTMP-mode group call, see <a href="https://corefork.telegram.org/api/group-calls#rtmp-mode">playing an RTMP livestream »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phone.groupCallStreamChannels" /></para>
 /// </summary>
 [TlObject(0xd0e482b2)]
@@ -11,7 +11,7 @@ public sealed partial class TGroupCallStreamChannels : IGroupCallStreamChannels
 {
     public uint ConstructorId => 0xd0e482b2;
     /// <summary>
-    /// RTMP streams
+    /// Available RTMP stream channels; may be empty while the external publisher is not sending media
     /// See <a href="https://corefork.telegram.org/type/GroupCallStreamChannel" />
     /// </summary>
     public TVector<MyTelegram.Schema.IGroupCallStreamChannel> Channels { get; set; }

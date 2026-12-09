@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// A specific peer has voted in a poll
+/// A specific peer has voted in a poll (this update can only be received by a bot).
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateMessagePollVote" /></para>
 /// </summary>
 [TlObject(0x7699f014)]
@@ -26,6 +26,9 @@ public sealed partial class TUpdateMessagePollVote : IUpdate
     /// </summary>
     public TVector<ReadOnlyMemory<byte>> Options { get; set; }
 
+    /// <summary>
+    /// 0-based indices of the voted options within the <code>answers</code> vector, corresponding element-by-element to <code>options</code>
+    /// </summary>
     public TVector<int> Positions { get; set; }
 
     /// <summary>

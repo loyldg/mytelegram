@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
-/// <para><c>400 CHAT_PUBLIC_REQUIRED You can only enable join requests in public groups. </c></para>
+/// <para><c>400 CHAT_PUBLIC_REQUIRED You can only enable join requests in public groups.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.toggleJoinRequest" /></para>
 /// </summary>
 /// <remarks>

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Dice game outcome.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.emojiGameOutcome" /></para>
 /// </summary>
 [TlObject(0xda2ad647)]
@@ -10,17 +11,17 @@ public sealed partial class TEmojiGameOutcome : IEmojiGameOutcome
 {
     public uint ConstructorId => 0xda2ad647;
     /// <summary>
-    ///  
+    /// Seed.
     /// </summary>
     public ReadOnlyMemory<byte> Seed { get; set; }
 
     /// <summary>
-    ///  
+    /// Staked amount.
     /// </summary>
     public long StakeTonAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Amount.
     /// </summary>
     public long TonAmount { get; set; }
 

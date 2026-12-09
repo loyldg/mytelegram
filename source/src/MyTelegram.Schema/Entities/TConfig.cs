@@ -40,6 +40,8 @@ public sealed partial class TConfig : IConfig
     /// </summary>
     public bool ForceTryIpv6 { get; set; }
 
+    public bool FpnvAllowed { get; set; }
+
     /// <summary>
     /// Current date at the server
     /// </summary>
@@ -128,7 +130,7 @@ public sealed partial class TConfig : IConfig
     public int PushChatLimit { get; set; }
 
     /// <summary>
-    /// Only messages with age smaller than the one specified can be edited
+    /// Only messages with age (in seconds) smaller than the one specified in this field can be edited
     /// </summary>
     public int EditTimeLimit { get; set; }
 
@@ -158,7 +160,7 @@ public sealed partial class TConfig : IConfig
     public int ChannelsReadMediaPeriod { get; set; }
 
     /// <summary>
-    /// Temporary <a href="https://corefork.telegram.org/passport">passport</a> sessions
+    /// Number of <a href="https://corefork.telegram.org/api/datacenter#parallel-sessions">parallel sessions</a> the client may open to the main connection of its home DC to increase throughput; if absent or <code>≤ 1</code>, a single main session must be used
     /// </summary>
     public int? TmpSessions { get; set; }
 
@@ -261,6 +263,7 @@ public sealed partial class TConfig : IConfig
         if (RevokePmInbox) { flags = flags.SetBit(6); }
         if (BlockedMode) { flags = flags.SetBit(8); }
         if (ForceTryIpv6) { flags = flags.SetBit(14); }
+        if (FpnvAllowed) { flags = flags.SetBit(17); }
         if (/*TmpSessions != 0 && */TmpSessions.HasValue) { flags = flags.SetBit(0); }
         if (AutoupdateUrlPrefix != null) { flags = flags.SetBit(7); }
         if (GifSearchUsername != null) { flags = flags.SetBit(9); }
@@ -332,6 +335,7 @@ public sealed partial class TConfig : IConfig
         if (Flags.IsBitSet(6)) { RevokePmInbox = true; }
         if (Flags.IsBitSet(8)) { BlockedMode = true; }
         if (Flags.IsBitSet(14)) { ForceTryIpv6 = true; }
+        if (Flags.IsBitSet(17)) { FpnvAllowed = true; }
         Date = buffer.ReadInt32();
         Expires = buffer.ReadInt32();
         TestMode = buffer.Read();

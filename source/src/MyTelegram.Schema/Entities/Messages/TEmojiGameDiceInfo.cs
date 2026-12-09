@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Dice game information.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.emojiGameDiceInfo" /></para>
 /// </summary>
 [TlObject(0x44e56023)]
@@ -15,27 +16,27 @@ public sealed partial class TEmojiGameDiceInfo : IEmojiGameInfo
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Game hash.
     /// </summary>
     public string GameHash { get; set; }
 
     /// <summary>
-    ///  
+    /// Previous stake.
     /// </summary>
     public long PrevStake { get; set; }
 
     /// <summary>
-    ///  
+    /// Current streak.
     /// </summary>
     public int CurrentStreak { get; set; }
 
     /// <summary>
-    ///  
+    /// Parameters.
     /// </summary>
     public TVector<int> Params { get; set; }
 
     /// <summary>
-    ///  
+    /// Plays left.
     /// </summary>
     public int? PlaysLeft { get; set; }
 

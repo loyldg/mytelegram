@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateDeleteEphemeralMessages" /></para>
 /// </summary>
 [TlObject(0x56dbfcf8)]
 public sealed partial class TUpdateDeleteEphemeralMessages : IUpdate

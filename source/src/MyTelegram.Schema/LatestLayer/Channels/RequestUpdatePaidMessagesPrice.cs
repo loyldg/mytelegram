@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_MONOFORUM_UNSUPPORTED <a href="https://corefork.telegram.org/api/channel#monoforums">Monoforums</a> do not support this feature.</c></para>
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
-/// <para><c>400 STARS_AMOUNT_INVALID The specified amount in stars is invalid. </c></para>
+/// <para><c>400 STARS_AMOUNT_INVALID The specified amount in stars is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.updatePaidMessagesPrice" /></para>
 /// </summary>
 /// <remarks>

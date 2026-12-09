@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
 /// <para><c>400 USER_GIFT_UNAVAILABLE Gifts are not available in the current region (<a href="https://corefork.telegram.org/api/config#stars-gifts-enabled">stars_gifts_enabled</a> is equal to false).</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarsGiftOptions" /></para>
 /// </summary>
 /// <remarks>

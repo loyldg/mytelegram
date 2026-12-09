@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.nftAttribute" /></para>
 /// </summary>
 [TlObject(0x4c1ef10e)]
 public sealed partial class TNftAttribute : INftAttribute

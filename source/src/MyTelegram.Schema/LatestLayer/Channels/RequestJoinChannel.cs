@@ -20,16 +20,21 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 USERS_TOO_MUCH The maximum number of users has been exceeded (to create a chat, for example).</c></para>
 /// <para><c>400 USER_ALREADY_PARTICIPANT The user is already in the group.</c></para>
-/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups. </c></para>
+/// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
+/// <para><c>400 USER_CHANNELS_TOO_MUCH One of the users you tried to add is already in too many channels/supergroups.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.joinChannel" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-[TlObject(0x7f6a1e22)]
+[TlObject(0x416cb50c)]
 public sealed partial class RequestJoinChannel : IRequest<MyTelegram.Schema.Messages.IChatInviteJoinResult>
 {
-    public uint ConstructorId => 0x7f6a1e22;
+    public uint ConstructorId => 0x416cb50c;
+
+    public int Flags { get; set; }
+
+    public bool ForNews { get; set; }
 
     /// <summary>
     /// Channel/supergroup to join
@@ -37,15 +42,25 @@ public sealed partial class RequestJoinChannel : IRequest<MyTelegram.Schema.Mess
     /// </summary>
     public MyTelegram.Schema.IInputChannel Channel { get; set; }
 
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (ForNews) { flags = flags.SetBit(0); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
+        writer.Write(flags);
         writer.Write(Channel);
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { ForNews = true; }
         Channel = buffer.Read<MyTelegram.Schema.IInputChannel>();
     }
 }

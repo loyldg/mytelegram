@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Auth;
 /// Official apps only, reports that the SMS authentication code wasn't delivered.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid. </c></para>
+/// <para><c>400 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.reportMissingCode" /></para>
 /// </summary>
 /// <remarks>

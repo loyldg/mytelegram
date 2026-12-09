@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CODE_EMPTY The provided code is empty.</c></para>
-/// <para><c>400 NEW_SETTINGS_INVALID The new password settings are invalid. </c></para>
+/// <para><c>400 NEW_SETTINGS_INVALID The new password settings are invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.recoverPassword" /></para>
 /// </summary>
 /// <remarks>

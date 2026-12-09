@@ -3,10 +3,16 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Check whether a username is available and valid for use when <a href="https://corefork.telegram.org/api/bots/managed-bots#creating-a-managed-bot">creating a managed bot »</a>.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
+/// <para><c>400 USERNAME_OCCUPIED The provided username is already occupied.</c></para>
+/// <para><c>400 USERNAME_SUFFIX_MISSING The required <code>bot</code> suffix is missing from the passed username.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.checkUsername" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xe3ac4c61)]
 public sealed partial class RequestCheckUsername : IRequest<IBool>
@@ -17,6 +23,9 @@ public sealed partial class RequestCheckUsername : IRequest<IBool>
 
     public bool Additional { get; set; }
 
+    /// <summary>
+    /// Username to check; only letters, digits and underscores are allowed, must end in <code>bot</code>, and the full username must be 5–32 characters long
+    /// </summary>
     public string Username { get; set; }
 
     public int CalculateFlags()

@@ -3,7 +3,8 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Top <a href="https://corefork.telegram.org/api/bots/guest-mode">guest bots »</a>, i.e. bots most frequently invoked as guests in chats.
+/// <para>See <a href="https://corefork.telegram.org/constructor/topPeerCategoryBotsGuestChat" /></para>
 /// </summary>
 [TlObject(0x6c24f3dd)]
 public sealed partial class TTopPeerCategoryBotsGuestChat : ITopPeerCategory

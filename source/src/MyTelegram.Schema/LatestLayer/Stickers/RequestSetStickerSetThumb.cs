@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Stickers;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 STICKERSET_INVALID The provided sticker set is invalid.</c></para>
 /// <para><c>400 STICKER_THUMB_PNG_NOPNG Incorrect stickerset thumb file provided, PNG / WEBP expected.</c></para>
-/// <para><c>400 STICKER_THUMB_TGS_NOTGS Incorrect stickerset TGS thumb file provided. </c></para>
+/// <para><c>400 STICKER_THUMB_TGS_NOTGS Incorrect stickerset TGS thumb file provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.setStickerSetThumb" /></para>
 /// </summary>
 /// <remarks>

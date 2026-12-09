@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>400 BUTTON_INVALID The specified button is invalid.</c></para>
 /// <para><c>400 BUTTON_TEXT_INVALID The specified button text is invalid.</c></para>
 /// <para><c>400 BUTTON_URL_INVALID Button URL invalid.</c></para>
-/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot. </c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.setBotMenuButton" /></para>
 /// </summary>
 /// <remarks>

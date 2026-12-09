@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Deletes a device by its token, stops sending PUSH-notifications to it.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 TOKEN_INVALID The provided token is invalid. </c></para>
+/// <para><c>400 TOKEN_INVALID The provided token is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.unregisterDevice" /></para>
 /// </summary>
 /// <remarks>

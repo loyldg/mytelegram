@@ -3,10 +3,11 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Report the listening duration of a music track (audio document without the <code>voice</code> flag), see <a href="https://corefork.telegram.org/api/views#music-listens">here »</a> for more info on the full flow.
+/// <para>See <a href="https://corefork.telegram.org/method/messages.reportMusicListen" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xddbcd819)]
 public sealed partial class RequestReportMusicListen : IRequest<IBool>
@@ -14,10 +15,14 @@ public sealed partial class RequestReportMusicListen : IRequest<IBool>
     public uint ConstructorId => 0xddbcd819;
 
     /// <summary>
+    /// The <a href="https://corefork.telegram.org/type/InputDocument">InputDocument</a> of the listened song
     /// See <a href="https://corefork.telegram.org/type/InputDocument" />
     /// </summary>
     public MyTelegram.Schema.IInputDocument Id { get; set; }
 
+    /// <summary>
+    /// Accumulated playing time in whole seconds
+    /// </summary>
     public int ListenedDuration { get; set; }
 
 

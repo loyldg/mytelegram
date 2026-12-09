@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 PAYMENT_CREDENTIALS_INVALID The specified payment credentials are invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 TMP_PASSWORD_INVALID The passed tmp_password is invalid. </c></para>
+/// <para><c>400 TMP_PASSWORD_INVALID The passed tmp_password is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.sendPaymentForm" /></para>
 /// </summary>
 /// <remarks>

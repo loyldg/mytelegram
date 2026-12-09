@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/document" /></para>
 /// </summary>
 [TlObject(0x8fd4c4d8)]
-public sealed partial class TDocument : ILayeredDocument
+public sealed partial class TDocument : IDocument
 {
     public uint ConstructorId => 0x8fd4c4d8;
     /// <summary>

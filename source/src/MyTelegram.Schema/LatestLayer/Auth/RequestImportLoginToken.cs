@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>400 AUTH_TOKEN_ALREADY_ACCEPTED The specified auth token was already accepted.</c></para>
 /// <para><c>400 AUTH_TOKEN_EXPIRED The authorization token has expired.</c></para>
 /// <para><c>400 AUTH_TOKEN_INVALID The specified auth token is invalid.</c></para>
-/// <para><c>400 AUTH_TOKEN_INVALIDX The specified auth token is invalid. </c></para>
+/// <para><c>400 AUTH_TOKEN_INVALIDX The specified auth token is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.importLoginToken" /></para>
 /// </summary>
 /// <remarks>

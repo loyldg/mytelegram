@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Remove an answer option from an <a href="https://corefork.telegram.org/api/poll#open-answer-polls">open-answer poll »</a>
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.deletePollAnswer" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xac8505a5)]
 public sealed partial class RequestDeletePollAnswer : IRequest<MyTelegram.Schema.IUpdates>
@@ -14,12 +18,19 @@ public sealed partial class RequestDeletePollAnswer : IRequest<MyTelegram.Schema
     public uint ConstructorId => 0xac8505a5;
 
     /// <summary>
+    /// Peer where the poll is located
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
+    /// <summary>
+    /// Message ID of the poll
+    /// </summary>
     public int MsgId { get; set; }
 
+    /// <summary>
+    /// The <code>option</code> identifier of the answer to remove
+    /// </summary>
     public ReadOnlyMemory<byte> Option { get; set; }
 
 

@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Ephemeral;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ephemeral.WelcomeMessages" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TWelcomeMessagesNotModified"/> See <a href="" /><br/>
-/// <see cref="TWelcomeMessages"/> See <a href="" /><br/>
+/// <see cref="TWelcomeMessagesNotModified"/> See <a href="https://corefork.telegram.org/constructor/ephemeral.welcomeMessagesNotModified" /><br/>
+/// <see cref="TWelcomeMessages"/> See <a href="https://corefork.telegram.org/constructor/ephemeral.welcomeMessages" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TWelcomeMessagesNotModified), nameof(TWelcomeMessagesNotModified))]
 [JsonDerivedType(typeof(TWelcomeMessages), nameof(TWelcomeMessages))]

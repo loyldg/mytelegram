@@ -8,11 +8,12 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 DATA_INVALID Encrypted data invalid.</c></para>
+/// <para><c>400 DATA_TOO_LONG Data too long.</c></para>
 /// <para><c>400 ENCRYPTION_DECLINED The secret chat was declined.</c></para>
 /// <para><c>400 ENCRYPTION_ID_INVALID The provided secret chat ID is invalid.</c></para>
 /// <para><c>500 MSG_WAIT_FAILED A waiting call returned an error.</c></para>
 /// <para><c>403 USER_DELETED You can't send this secret message because the other participant deleted their account.</c></para>
-/// <para><c>403 USER_IS_BLOCKED You were blocked by this user. </c></para>
+/// <para><c>403 USER_IS_BLOCKED You were blocked by this user.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendEncryptedService" /></para>
 /// </summary>
 /// <remarks>
@@ -30,7 +31,7 @@ public sealed partial class RequestSendEncryptedService : IRequest<MyTelegram.Sc
     public MyTelegram.Schema.IInputEncryptedChat Peer { get; set; }
 
     /// <summary>
-    /// Unique client message ID required to prevent message resending
+    /// Unique client message ID required to prevent message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

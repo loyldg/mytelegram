@@ -4,6 +4,11 @@ namespace MyTelegram.Schema.Messages;
 
 /// <summary>
 /// Get more info about a Seamless Telegram Login authorization request, for more info <a href="https://corefork.telegram.org/api/url-authorization">click here »</a>
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>500 OAUTH_REQUEST_INVALID The specified OAuth request is invalid.</c></para>
+/// <para><c>400 URL_EXPIRED The specified OAuth request has expired.</c></para>
+/// <para><c>400 URL_INVALID Invalid URL provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestUrlAuth" /></para>
 /// </summary>
 /// <remarks>
@@ -41,7 +46,7 @@ public sealed partial class RequestRequestUrlAuth : IRequest<MyTelegram.Schema.I
     public string? Url { get; set; }
 
     /// <summary>
-    ///  
+    /// For <a href="https://corefork.telegram.org/api/url-authorization#oauth-authorization-for-mini-apps">OAuth authorization from mini apps »</a>: the origin of the webview that originated the OAuth request, in the format <code>scheme://host</code> (or <code>scheme://host:port</code> for non-default ports)
     /// </summary>
     public string? InAppOrigin { get; set; }
 

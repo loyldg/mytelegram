@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// WebAuthn authentication response used when logging in with a passkey, see <a href="https://corefork.telegram.org/api/passkeys#logging-in-with-a-passkey">here »</a> for more info on the full flow.Generated from the <a href="https://developer.mozilla.org/en-US/docs/Web/API/AuthenticatorAssertionResponse">AuthenticatorAssertionResponse</a> object.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputPasskeyResponseLogin" /></para>
 /// </summary>
 [TlObject(0xc31fc14a)]
@@ -10,23 +11,23 @@ public sealed partial class TInputPasskeyResponseLogin : IInputPasskeyResponse
 {
     public uint ConstructorId => 0xc31fc14a;
     /// <summary>
-    ///  
+    /// Base64url-decoded <code>clientDataJSON</code> field of an <a href="https://developer.mozilla.org/en-US/docs/Web/API/AuthenticatorAssertionResponse">AuthenticatorAssertionResponse</a>, wrapped in <a href="https://corefork.telegram.org/constructor/dataJSON">dataJSON</a>
     /// See <a href="https://corefork.telegram.org/type/DataJSON" />
     /// </summary>
     public MyTelegram.Schema.IDataJSON ClientData { get; set; }
 
     /// <summary>
-    ///  
+    /// Base64url-decoded <code>authenticatorData</code> field of an <a href="https://developer.mozilla.org/en-US/docs/Web/API/AuthenticatorAssertionResponse">AuthenticatorAssertionResponse</a>
     /// </summary>
     public ReadOnlyMemory<byte> AuthenticatorData { get; set; }
 
     /// <summary>
-    ///  
+    /// Base64url-decoded <code>signature</code> field of an <a href="https://developer.mozilla.org/en-US/docs/Web/API/AuthenticatorAssertionResponse">AuthenticatorAssertionResponse</a>
     /// </summary>
     public ReadOnlyMemory<byte> Signature { get; set; }
 
     /// <summary>
-    ///  
+    /// Base64url-decoded <code>userHandle</code> field of an <a href="https://developer.mozilla.org/en-US/docs/Web/API/AuthenticatorAssertionResponse">AuthenticatorAssertionResponse</a>. The user handle specified by the server is in <code>&lt;dc_id&gt;:&lt;user_id&gt;</code> format.
     /// </summary>
     public string UserHandle { get; set; }
 

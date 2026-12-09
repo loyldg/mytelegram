@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Location of a certain size of a picture
+/// Location of a certain size of a pictureAPI schema:
 /// <para>See <a href="https://corefork.telegram.org/type/PhotoSize" /></para>
 /// </summary>
 /// <remarks>
@@ -24,7 +24,7 @@ namespace MyTelegram.Schema;
 public partial interface IPhotoSize : IObject
 {
     /// <summary>
-    /// <a href="https://corefork.telegram.org/api/files#image-thumbnail-types">Thumbnail type »</a>
+    /// <a href="https://corefork.telegram.org/api/files#photosizetype-values">PhotoSize.type value »</a>
     /// </summary>
     string Type { get; set; }
 }

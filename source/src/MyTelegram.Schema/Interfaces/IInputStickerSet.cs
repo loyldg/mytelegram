@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Represents a stickerset
+/// Represents a stickersetAPI schema:
 /// <para>See <a href="https://corefork.telegram.org/type/InputStickerSet" /></para>
 /// </summary>
 /// <remarks>

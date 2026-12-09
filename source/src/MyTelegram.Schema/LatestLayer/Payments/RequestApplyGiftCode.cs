@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 GIFT_SLUG_EXPIRED The specified gift slug has expired.</c></para>
 /// <para><c>400 GIFT_SLUG_INVALID The specified slug is invalid.</c></para>
-/// <para><c>420 PREMIUM_SUB_ACTIVE_UNTIL_%d You already have a premium subscription active until unixtime %d . </c></para>
+/// <para><c>420 PREMIUM_SUB_ACTIVE_UNTIL_%d You already have a premium subscription active until unixtime %d .</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.applyGiftCode" /></para>
 /// </summary>
 /// <remarks>

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/webDomainException" /></para>
 /// </summary>
 [TlObject(0x933ca597)]
 public sealed partial class TWebDomainException : IWebDomainException

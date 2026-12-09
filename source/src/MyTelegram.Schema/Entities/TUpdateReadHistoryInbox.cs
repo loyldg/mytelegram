@@ -27,7 +27,7 @@ public sealed partial class TUpdateReadHistoryInbox : IUpdate
     public MyTelegram.Schema.IPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the messages were read only within the specified <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forum topic »</a>.
     /// </summary>
     public int? TopMsgId { get; set; }
 

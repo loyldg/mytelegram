@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.NftItems" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TNftItems"/> See <a href="" /><br/>
+/// <see cref="TNftItems"/> See <a href="https://corefork.telegram.org/constructor/wallet.nftItems" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TNftItems), nameof(TNftItems))]
 public partial interface INftItems : IObject

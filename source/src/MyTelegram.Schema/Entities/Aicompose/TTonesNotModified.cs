@@ -3,7 +3,8 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The list of saved <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tones »</a> hasn't changed since the last time it was fetched (i.e. the <code>hash</code> passed to <a href="https://corefork.telegram.org/method/aicompose.getTones">aicompose.getTones</a> is still valid).
+/// <para>See <a href="https://corefork.telegram.org/constructor/aicompose.tonesNotModified" /></para>
 /// </summary>
 [TlObject(0xc1f46103)]
 public sealed partial class TTonesNotModified : ITones

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Filter for getting only certain types of channel messages
+/// Filter for getting only certain types of channel messages.This filter cannot be used to fetch messages older than the channel message box size.
 /// <para>See <a href="https://corefork.telegram.org/constructor/channelMessagesFilter" /></para>
 /// </summary>
 [TlObject(0xcd77d957)]

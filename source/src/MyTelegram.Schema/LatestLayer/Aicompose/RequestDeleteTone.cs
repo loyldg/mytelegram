@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Permanently delete a custom <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> created by the current user.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_INVALID The specified tone is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.deleteTone" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xdd39316a)]
 public sealed partial class RequestDeleteTone : IRequest<IBool>
@@ -14,6 +18,7 @@ public sealed partial class RequestDeleteTone : IRequest<IBool>
     public uint ConstructorId => 0xdd39316a;
 
     /// <summary>
+    /// The tone to delete
     /// See <a href="https://corefork.telegram.org/type/InputAiComposeTone" />
     /// </summary>
     public MyTelegram.Schema.IInputAiComposeTone Tone { get; set; }

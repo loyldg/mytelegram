@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Auth;
 /// Returns data for copying authorization to another data-center.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 DC_ID_INVALID The provided DC ID is invalid. </c></para>
+/// <para><c>400 DC_ID_INVALID The provided DC ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.exportAuthorization" /></para>
 /// </summary>
 /// <remarks>

@@ -3,20 +3,20 @@
 namespace MyTelegram.Schema.Updates;
 
 /// <summary>
-/// The provided <code>pts + limit &lt; remote pts</code>. Simply, there are too many updates to be fetched (more than <code>limit</code>), the client has to resolve the update gap in one of the following ways (assuming the existence of a persistent database to locally store messages):It should be also noted that some messages like live location messages shouldn't be deleted.
+/// The passed <code>pts</code> is too old: one or more updates starting from the specified PTS were deleted from the message box of this channel.For supergroups/channels, this usually happens for updates older than <code>latestPts - 100000</code> (though do not rely on this value, it's a server-side implementation detail that may change, and should not be used by clients in any way).
 /// <para>See <a href="https://corefork.telegram.org/constructor/updates.channelDifferenceTooLong" /></para>
 /// </summary>
-[TlObject(0xa4bcc6fe)]
+[TlObject(0x15b37781)]
 public sealed partial class TChannelDifferenceTooLong : IChannelDifference
 {
-    public uint ConstructorId => 0xa4bcc6fe;
+    public uint ConstructorId => 0x15b37781;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
-    /// Whether there are more updates that must be fetched (always false)
+    /// Whether there are more updates that must be fetched (always set)
     /// </summary>
     public bool Final { get; set; }
 
@@ -26,13 +26,18 @@ public sealed partial class TChannelDifferenceTooLong : IChannelDifference
     public int? Timeout { get; set; }
 
     /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/ForumTopic" />
+    /// </summary>
+    public TVector<MyTelegram.Schema.IForumTopic>? Topics { get; set; }
+
+    /// <summary>
     /// Dialog containing the latest <a href="https://corefork.telegram.org/api/updates">PTS</a> that can be used to reset the channel state
     /// See <a href="https://corefork.telegram.org/type/Dialog" />
     /// </summary>
     public MyTelegram.Schema.IDialog Dialog { get; set; }
 
     /// <summary>
-    /// The latest messages
+    /// The latest messages (not starting from the passed <code>pts</code>, just the latest messages).
     /// See <a href="https://corefork.telegram.org/type/Message" />
     /// </summary>
     public TVector<MyTelegram.Schema.IMessage> Messages { get; set; }
@@ -54,6 +59,7 @@ public sealed partial class TChannelDifferenceTooLong : IChannelDifference
         var flags = 0;
         if (Final) { flags = flags.SetBit(0); }
         if (/*Timeout != 0 && */Timeout.HasValue) { flags = flags.SetBit(1); }
+        if (Topics?.Count > 0) { flags = flags.SetBit(2); }
         return flags;
     }
 
@@ -63,6 +69,7 @@ public sealed partial class TChannelDifferenceTooLong : IChannelDifference
         writer.Write(ConstructorId);
         writer.Write(flags);
         if (flags.IsBitSet(1)) { writer.Write(Timeout.Value); }
+        if (flags.IsBitSet(2)) { writer.Write(Topics); }
         writer.Write(Dialog);
         writer.Write(Messages);
         writer.Write(Chats);
@@ -74,6 +81,7 @@ public sealed partial class TChannelDifferenceTooLong : IChannelDifference
         Flags = buffer.ReadInt32();
         if (Flags.IsBitSet(0)) { Final = true; }
         if (Flags.IsBitSet(1)) { Timeout = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(2)) { Topics = buffer.Read<TVector<MyTelegram.Schema.IForumTopic>>(); }
         Dialog = buffer.Read<MyTelegram.Schema.IDialog>();
         Messages = buffer.Read<TVector<MyTelegram.Schema.IMessage>>();
         Chats = buffer.Read<TVector<MyTelegram.Schema.IChat>>();

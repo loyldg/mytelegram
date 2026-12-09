@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Represents a <a href="https://corefork.telegram.org/api/end-to-end/group-calls">conference call</a> (or an invitation to a conference call, if neither the <code>missed</code> nor <code>active</code> flags are set).If <a href="https://corefork.telegram.org/api/config#call-requests-disabled">call_requests_disabled</a> is not set or false, an incoming <a href="https://corefork.telegram.org/constructor/messageActionConferenceCall">messageActionConferenceCall</a> with the <code>missed</code> and <code>active</code> flags <strong>not</strong> set should trigger ringing and an incoming call screen, just like for one-on-one calls.
+/// Represents a <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference call »</a>, or an invitation to one if neither the <code>missed</code> nor <code>active</code> flags are set.If <a href="https://corefork.telegram.org/api/config#call-requests-disabled">call_requests_disabled</a> is not set or false, an incoming <a href="https://corefork.telegram.org/constructor/messageActionConferenceCall">messageActionConferenceCall</a> with the <code>missed</code> and <code>active</code> flags <strong>not</strong> set should trigger ringing and an incoming call screen, just like for one-on-one calls.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionConferenceCall" /></para>
 /// </summary>
 [TlObject(0x2ffe2f7a)]

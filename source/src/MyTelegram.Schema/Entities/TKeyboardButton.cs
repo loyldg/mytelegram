@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Bot keyboard button
+/// Bot keyboard buttonAvailable only in <a href="https://corefork.telegram.org/constructor/replyKeyboardMarkup">reply keyboards</a>.When pressed, clients must send <code>text</code> as a message to the current chat, replying to the message that attached the <a href="https://corefork.telegram.org/constructor/replyKeyboardMarkup">replyKeyboardMarkup</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/keyboardButton" /></para>
 /// </summary>
 [TlObject(0x2f67a72f)]
@@ -16,7 +16,7 @@ public sealed partial class TKeyboardButton : IKeyboardButton
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Button style, see <a href="https://corefork.telegram.org/api/bots/buttons#button-styles">here »</a> for more info on button styles.
     /// See <a href="https://corefork.telegram.org/type/KeyboardButtonStyle" />
     /// </summary>
     public MyTelegram.Schema.IKeyboardButtonStyle? Style { get; set; }

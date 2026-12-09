@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/messages.ChatInviteJoinResult" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TChatInviteJoinResultOk"/> See <a href="" /><br/>
-/// <see cref="TChatInviteJoinResultWebView"/> See <a href="" /><br/>
+/// <see cref="TChatInviteJoinResultOk"/> See <a href="https://corefork.telegram.org/constructor/messages.chatInviteJoinResultOk" /><br/>
+/// <see cref="TChatInviteJoinResultWebView"/> See <a href="https://corefork.telegram.org/constructor/messages.chatInviteJoinResultWebView" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TChatInviteJoinResultOk), nameof(TChatInviteJoinResultOk))]
 [JsonDerivedType(typeof(TChatInviteJoinResultWebView), nameof(TChatInviteJoinResultWebView))]

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Remove participants from a conference call.Exactly one of the <code>only_left</code> and <code>kick</code> flags must be set.
+/// Remove participants from a <a href="https://corefork.telegram.org/api/end-to-end/group-calls#removing-a-participant">conference call »</a>.Exactly one of the <code>only_left</code> and <code>kick</code> flags must be set.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.deleteConferenceCallParticipants" /></para>
 /// </summary>
 /// <remarks>
@@ -33,18 +33,18 @@ public sealed partial class RequestDeleteConferenceCallParticipants : IRequest<M
     public bool Kick { get; set; }
 
     /// <summary>
-    /// The conference call.
+    /// Conference from which to remove participants
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// IDs of users to remove.
+    /// User IDs to remove from the conference and E2E blockchain
     /// </summary>
     public TVector<long> Ids { get; set; }
 
     /// <summary>
-    /// The <a href="https://corefork.telegram.org/api/end-to-end/group-calls">block containing an appropriate e2e.chain.changeSetGroupState event</a>
+    /// Main-chain block removing the specified users and establishing a new shared key, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls#removing-a-participant">removing a participant »</a>
     /// </summary>
     public ReadOnlyMemory<byte> Block { get; set; }
 

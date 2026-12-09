@@ -20,13 +20,13 @@ public partial interface IStarGiftUpgradePreview : IObject
     TVector<MyTelegram.Schema.IStarGiftAttribute> SampleAttributes { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains a similar list of upgrade prices and timestamps, not as granular as in <code>next_prices</code> (i.e. prices are approximately 1 month apart), to be used mainly to scale the price graph, and to show a more general future overview of the upgrade price.
     /// See <a href="https://corefork.telegram.org/type/StarGiftUpgradePrice" />
     /// </summary>
     TVector<MyTelegram.Schema.IStarGiftUpgradePrice> Prices { get; set; }
 
     /// <summary>
-    ///  
+    /// Contains the current upgrade price and a list of future prices, each associated to a UNIX timestamp that indicates when the price comes in effect (the current price is valid only until the next one comes into effect, and so on for all prices in the list).
     /// See <a href="https://corefork.telegram.org/type/StarGiftUpgradePrice" />
     /// </summary>
     TVector<MyTelegram.Schema.IStarGiftUpgradePrice> NextPrices { get; set; }

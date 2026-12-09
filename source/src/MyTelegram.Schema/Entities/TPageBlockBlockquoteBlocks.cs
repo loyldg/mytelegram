@@ -3,12 +3,16 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/pageBlockBlockquoteBlocks" /></para>
 /// </summary>
-[TlObject(0xe6e47c4)]
+[TlObject(0x2613f896)]
 public sealed partial class TPageBlockBlockquoteBlocks : IPageBlock
 {
-    public uint ConstructorId => 0xe6e47c4;
+    public uint ConstructorId => 0x2613f896;
+    public int Flags { get; set; }
+
+    public bool Collapsed { get; set; }
+
     /// <summary>
     /// See <a href="https://corefork.telegram.org/type/PageBlock" />
     /// </summary>
@@ -19,16 +23,26 @@ public sealed partial class TPageBlockBlockquoteBlocks : IPageBlock
     /// </summary>
     public MyTelegram.Schema.IRichText Caption { get; set; }
 
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (Collapsed) { flags = flags.SetBit(0); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
+        writer.Write(flags);
         writer.Write(Blocks);
         writer.Write(Caption);
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { Collapsed = true; }
         Blocks = buffer.Read<TVector<MyTelegram.Schema.IPageBlock>>();
         Caption = buffer.Read<MyTelegram.Schema.IRichText>();
     }

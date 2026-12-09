@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Send phone call debug data to server
+/// Send <a href="https://corefork.telegram.org/api/calls#call-debug">phone call</a> debug data to server.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid.</c></para>
-/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid. </c></para>
+/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.saveCallDebug" /></para>
 /// </summary>
 /// <remarks>
@@ -25,7 +25,7 @@ public sealed partial class RequestSaveCallDebug : IRequest<IBool>
     public MyTelegram.Schema.IInputPhoneCall Peer { get; set; }
 
     /// <summary>
-    /// Debug statistics obtained from libtgvoip
+    /// Debug statistics obtained from tgcalls
     /// See <a href="https://corefork.telegram.org/type/DataJSON" />
     /// </summary>
     public MyTelegram.Schema.IDataJSON Debug { get; set; }

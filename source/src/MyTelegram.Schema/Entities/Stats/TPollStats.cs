@@ -3,13 +3,15 @@
 namespace MyTelegram.Schema.Stats;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <a href="https://corefork.telegram.org/api/stats#poll-statistics">Statistics</a> for a poll sent in a message.
+/// <para>See <a href="https://corefork.telegram.org/constructor/stats.pollStats" /></para>
 /// </summary>
 [TlObject(0x2999beed)]
 public sealed partial class TPollStats : IPollStats
 {
     public uint ConstructorId => 0x2999beed;
     /// <summary>
+    /// A graph containing the number of votes cast in the poll over time
     /// See <a href="https://corefork.telegram.org/type/StatsGraph" />
     /// </summary>
     public MyTelegram.Schema.IStatsGraph VotesGraph { get; set; }

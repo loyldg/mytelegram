@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Stories;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 STORY_NOT_MODIFIED The new story information you passed is equal to the previous story information, thus it wasn't modified. </c></para>
+/// <para><c>400 STORY_NOT_MODIFIED The new story information you passed is equal to the previous story information, thus it wasn't modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stories.editStory" /></para>
 /// </summary>
 /// <remarks>
@@ -64,6 +64,7 @@ public sealed partial class RequestEditStory : IRequest<MyTelegram.Schema.IUpdat
     public TVector<MyTelegram.Schema.IInputPrivacyRule>? PrivacyRules { get; set; }
 
     /// <summary>
+    /// If set, the new audio track to play as background music for the story.
     /// See <a href="https://corefork.telegram.org/type/InputDocument" />
     /// </summary>
     public MyTelegram.Schema.IInputDocument? Music { get; set; }

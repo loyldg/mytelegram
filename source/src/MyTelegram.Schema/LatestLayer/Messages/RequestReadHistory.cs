@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.readHistory" /></para>
 /// </summary>
 /// <remarks>
@@ -28,7 +28,7 @@ public sealed partial class RequestReadHistory : IRequest<MyTelegram.Schema.Mess
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// If a positive value is passed, only messages with identifiers less or equal than the given one will be read
+    /// If a positive value is passed, only messages with identifiers less than or equal to the given one will be read
     /// </summary>
     public int MaxId { get; set; }
 

@@ -8,7 +8,8 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 API_ID_INVALID API ID invalid.</c></para>
-/// <para><c>400 API_ID_PUBLISHED_FLOOD This API id was published somewhere, you can't use it now. </c></para>
+/// <para><c>400 API_ID_PUBLISHED_FLOOD This API id was published somewhere, you can't use it now.</c></para>
+/// <para><c>500 AUTH_RESTART Restart the authorization process.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.exportLoginToken" /></para>
 /// </summary>
 /// <remarks>

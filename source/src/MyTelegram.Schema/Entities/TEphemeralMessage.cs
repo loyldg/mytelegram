@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/ephemeralMessage" /></para>
 /// </summary>
 [TlObject(0xdd27bee9)]
 public sealed partial class TEphemeralMessage : IEphemeralMessage

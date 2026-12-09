@@ -3,10 +3,15 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Export the bot token of a <a href="https://corefork.telegram.org/api/bots/managed-bots#managing-a-managed-bot">managed bot »</a>; can only be called by the manager bot.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.exportBotToken" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xbd0d99eb)]
 public sealed partial class RequestExportBotToken : IRequest<MyTelegram.Schema.Bots.IExportedBotToken>
@@ -14,11 +19,13 @@ public sealed partial class RequestExportBotToken : IRequest<MyTelegram.Schema.B
     public uint ConstructorId => 0xbd0d99eb;
 
     /// <summary>
+    /// The managed bot to export the token for
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Bot { get; set; }
 
     /// <summary>
+    /// If <a href="https://corefork.telegram.org/constructor/boolTrue">boolTrue</a>, revoke the current token and generate a new one
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool Revoke { get; set; }

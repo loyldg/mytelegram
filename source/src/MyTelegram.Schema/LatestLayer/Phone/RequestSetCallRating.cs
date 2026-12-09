@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Rate a call, returns info about the rating message sent to the official VoIP bot.
+/// Rate a call, returns info about the rating message sent to the official VoIP bot, see <a href="https://corefork.telegram.org/api/calls#call-rating">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid. </c></para>
+/// <para><c>400 CALL_PEER_INVALID The provided call peer object is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.setCallRating" /></para>
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ public sealed partial class RequestSetCallRating : IRequest<MyTelegram.Schema.IU
     public int Flags { get; set; }
 
     /// <summary>
-    /// Whether the user decided on their own initiative to rate the call
+    /// Whether the user decided on their own initiative to rate the call, must NOT be set if rating was requested by the server with <a href="https://corefork.telegram.org/constructor/phoneCallDiscarded">phoneCallDiscarded</a>.<code>need_rating</code>.
     /// </summary>
     public bool UserInitiative { get; set; }
 
@@ -39,7 +39,7 @@ public sealed partial class RequestSetCallRating : IRequest<MyTelegram.Schema.IU
     public int Rating { get; set; }
 
     /// <summary>
-    /// An additional comment
+    /// An additional comment with problem hashtags, see <a href="https://corefork.telegram.org/api/calls#call-rating">here »</a> for more info on the full flow.
     /// </summary>
     public string Comment { get; set; }
 

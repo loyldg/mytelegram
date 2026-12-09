@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>400 ACCESS_TOKEN_EXPIRED Access token expired.</c></para>
 /// <para><c>400 ACCESS_TOKEN_INVALID Access token invalid.</c></para>
 /// <para><c>400 API_ID_INVALID API ID invalid.</c></para>
-/// <para><c>400 API_ID_PUBLISHED_FLOOD This API id was published somewhere, you can't use it now. </c></para>
+/// <para><c>400 API_ID_PUBLISHED_FLOOD This API id was published somewhere, you can't use it now.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.importBotAuthorization" /></para>
 /// </summary>
 /// <remarks>

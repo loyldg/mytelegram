@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Set the default peer that will be used to join a group call in a specific dialog.
+/// Set the default peer used to join a <a href="https://corefork.telegram.org/api/group-calls#joining-a-group-call-on-behalf-of-owned-channels">video chat/livestream »</a> associated with a specific dialog.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 JOIN_AS_PEER_INVALID The specified peer cannot be used to join a group call.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.saveDefaultGroupCallJoinAs" /></para>
 /// </summary>
 /// <remarks>
@@ -19,13 +19,13 @@ public sealed partial class RequestSaveDefaultGroupCallJoinAs : IRequest<IBool>
     public uint ConstructorId => 0x575e1f8c;
 
     /// <summary>
-    /// The dialog
+    /// Basic group, supergroup or channel whose video chat/livestream default should be changed
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// The default peer that will be used to join group calls in this dialog, presenting yourself as a specific user/channel.
+    /// Eligible peer to use by default when joining the dialog's video chats/livestreams, selected from <a href="https://corefork.telegram.org/method/phone.getGroupCallJoinAs">phone.getGroupCallJoinAs</a>
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer JoinAs { get; set; }

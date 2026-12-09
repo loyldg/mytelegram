@@ -64,7 +64,7 @@ public partial interface IChatAdminRights : IObject
     bool Anonymous { get; set; }
 
     /// <summary>
-    /// If set, allows the admin to change group call/livestream settings
+    /// If set, allows the admin to create and administer <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chats/livestreams »</a>
     /// </summary>
     bool ManageCall { get; set; }
 
@@ -99,7 +99,7 @@ public partial interface IChatAdminRights : IObject
     bool ManageDirectMessages { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, allows the admin to modify the <a href="https://corefork.telegram.org/api/rank">member tag »</a> of any user.
     /// </summary>
     bool ManageRanks { get; set; }
 }

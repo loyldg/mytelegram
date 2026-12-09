@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Start or stop recording a group call: the recorded audio and video streams will be automatically sent to <code>Saved messages</code> (the chat with ourselves).
+/// Start or stop recording a video chat/livestream, see <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">here »</a> for more info. The recorded audio and video streams will be automatically sent to Saved Messages (the chat with ourselves).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
-/// <para><c>400 GROUPCALL_NOT_MODIFIED Group call settings weren't modified. </c></para>
+/// <para><c>400 GROUPCALL_NOT_MODIFIED Group call settings weren't modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.toggleGroupCallRecord" /></para>
 /// </summary>
 /// <remarks>
@@ -35,7 +35,7 @@ public sealed partial class RequestToggleGroupCallRecord : IRequest<MyTelegram.S
     public bool Video { get; set; }
 
     /// <summary>
-    /// The group call or livestream
+    /// Video chat/livestream to record
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

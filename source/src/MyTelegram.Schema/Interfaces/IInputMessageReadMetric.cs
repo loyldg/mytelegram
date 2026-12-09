@@ -3,24 +3,43 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Read metric for a single message exposure, describing how long the message was visible in the chat viewport.
+/// <para>See <a href="https://corefork.telegram.org/type/InputMessageReadMetric" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputMessageReadMetric"/> See <a href="" /><br/>
+/// <see cref="TInputMessageReadMetric"/> See <a href="https://corefork.telegram.org/constructor/inputMessageReadMetric" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputMessageReadMetric), nameof(TInputMessageReadMetric))]
 public partial interface IInputMessageReadMetric : IObject
 {
+    /// <summary>
+    /// ID of the message
+    /// </summary>
     int MsgId { get; set; }
 
+    /// <summary>
+    /// Random non-zero 64-bit ID generated for this exposure
+    /// </summary>
     long ViewId { get; set; }
 
+    /// <summary>
+    /// Total exposure time in milliseconds of at least one pixel of the message, after the 300 ms entry grace period
+    /// </summary>
     int TimeInViewMs { get; set; }
 
+    /// <summary>
+    /// Part of <code>time_in_view_ms</code> accumulated while the user is active
+    /// </summary>
     int ActiveTimeInViewMs { get; set; }
 
+    /// <summary>
+    /// <code>round(max_message_height * 1000 / max_viewport_height)</code>, may exceed 1000 when the message is taller than the viewport
+    /// </summary>
     int HeightToViewportRatioPermille { get; set; }
 
+    /// <summary>
+    /// <code>round(max_seen_vertical_range * 1000 / max_message_height)</code>, clamped to the 0–1000 range
+    /// </summary>
     int SeenRangeRatioPermille { get; set; }
 }

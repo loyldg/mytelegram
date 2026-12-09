@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/PageButton" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TPageButton"/> See <a href="" /><br/>
+/// <see cref="TPageButton"/> See <a href="https://corefork.telegram.org/constructor/pageButton" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TPageButton), nameof(TPageButton))]
 public partial interface IPageButton : IObject

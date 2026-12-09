@@ -21,7 +21,7 @@ public sealed partial class TStoryItemSkipped : IStoryItem
     public bool CloseFriends { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether this story is a <a href="https://corefork.telegram.org/api/stories">live video stream »</a>.
     /// </summary>
     public bool Live { get; set; }
 

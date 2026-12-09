@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 INVITE_HASH_EXPIRED The invite link has expired.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SEARCH_WITH_LINK_NOT_SUPPORTED You cannot provide a search query and an invite link at the same time. </c></para>
+/// <para><c>400 SEARCH_WITH_LINK_NOT_SUPPORTED You cannot provide a search query and an invite link at the same time.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getChatInviteImporters" /></para>
 /// </summary>
 /// <remarks>

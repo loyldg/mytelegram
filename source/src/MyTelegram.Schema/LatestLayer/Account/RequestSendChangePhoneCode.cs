@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>406 FRESH_CHANGE_PHONE_FORBIDDEN You can't change phone number right after logging in, please wait at least 24 hours.</c></para>
 /// <para><c>400 PHONE_NUMBER_BANNED The provided phone number is banned from telegram.</c></para>
 /// <para><c>406 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
-/// <para><c>400 PHONE_NUMBER_OCCUPIED The phone number is already in use. </c></para>
+/// <para><c>400 PHONE_NUMBER_OCCUPIED The phone number is already in use.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.sendChangePhoneCode" /></para>
 /// </summary>
 /// <remarks>

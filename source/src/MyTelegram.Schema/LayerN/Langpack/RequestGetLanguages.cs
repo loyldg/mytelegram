@@ -6,14 +6,14 @@ namespace MyTelegram.Schema.Langpack.LayerN;
 /// Get information about all languages in a localization pack
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid. </c></para>
+/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/langpack.getLanguages" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✔]
 /// </remarks>
 [TlObject(0x800fd57d)]
-public sealed partial class RequestGetLanguages : IRequest<TVector<MyTelegram.Schema.ILangPackLanguage>>, ILayeredData
+public sealed partial class RequestGetLanguages : IRequest<TVector<MyTelegram.Schema.ILangPackLanguage>>
 {
     public uint ConstructorId => 0x800fd57d;
 

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
-/// The code was delivered via <a href="https://fragment.com/">fragment.com</a>.
+/// The code was delivered via <a href="https://fragment.com">fragment.com</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/auth.sentCodeTypeFragmentSms" /></para>
 /// </summary>
 [TlObject(0xd9565c39)]
@@ -11,7 +11,7 @@ public sealed partial class TSentCodeTypeFragmentSms : ISentCodeType
 {
     public uint ConstructorId => 0xd9565c39;
     /// <summary>
-    /// Open the specified URL to log into <a href="https://fragment.com/">fragment.com</a> with the wallet that owns the specified phone number and view the code.
+    /// Open the specified URL to log into <a href="https://fragment.com">fragment.com</a> with the wallet that owns the specified phone number and view the code.
     /// </summary>
     public string Url { get; set; }
 

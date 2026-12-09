@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Describes one or more extendable <a href="https://corefork.telegram.org/api/auctions">collectible gift auction rounds »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftAuctionRoundExtendable" /></para>
 /// </summary>
 [TlObject(0xaa021e5)]
@@ -10,22 +11,22 @@ public sealed partial class TStarGiftAuctionRoundExtendable : IStarGiftAuctionRo
 {
     public uint ConstructorId => 0xaa021e5;
     /// <summary>
-    ///  
+    /// This object describes all rounds starting from <code>num</code> up until <code>next.num-1</code> inclusively (<code>next</code> is the next <a href="https://corefork.telegram.org/type/StarGiftAuctionRound">StarGiftAuctionRound</a>).
     /// </summary>
     public int Num { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration in seconds of the round(s).
     /// </summary>
     public int Duration { get; set; }
 
     /// <summary>
-    ///  
+    /// The round(s) will be extended by <code>extend_window</code> if a bid changes the composition/order of the top <code>extend_top</code> bidders.
     /// </summary>
     public int ExtendTop { get; set; }
 
     /// <summary>
-    ///  
+    /// The round(s) will be extended by this many seconds if a bid changes the composition/order of the top <code>extend_top</code> bidders.
     /// </summary>
     public int ExtendWindow { get; set; }
 

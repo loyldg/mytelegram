@@ -26,7 +26,7 @@ public sealed partial class TMessageMediaDice : IMessageMedia
     public string Emoticon { get; set; }
 
     /// <summary>
-    ///  
+    /// Dice game outcome.
     /// See <a href="https://corefork.telegram.org/type/messages.EmojiGameOutcome" />
     /// </summary>
     public MyTelegram.Schema.Messages.IEmojiGameOutcome? GameOutcome { get; set; }

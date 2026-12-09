@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Used to pay for login codes, in case of high cost of SMS verification codes for the user's country/provider, see <a href="https://corefork.telegram.org/api/auth#paid-auth">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputInvoicePremiumAuthCode" /></para>
 /// </summary>
 [TlObject(0x3e77f614)]
@@ -10,7 +11,7 @@ public sealed partial class TInputInvoicePremiumAuthCode : IInputInvoice
 {
     public uint ConstructorId => 0x3e77f614;
     /// <summary>
-    ///  
+    /// Must contain an <a href="https://corefork.telegram.org/constructor/inputStorePaymentAuthCode">inputStorePaymentAuthCode</a>.
     /// See <a href="https://corefork.telegram.org/type/InputStorePaymentPurpose" />
     /// </summary>
     public MyTelegram.Schema.IInputStorePaymentPurpose Purpose { get; set; }

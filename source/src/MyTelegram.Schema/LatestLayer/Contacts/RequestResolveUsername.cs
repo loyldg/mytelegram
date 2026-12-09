@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Contacts;
 /// <para><c>400 CONNECTION_LAYER_INVALID Layer invalid.</c></para>
 /// <para><c>400 STARREF_EXPIRED The specified referral link is invalid.</c></para>
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
-/// <para><c>400 USERNAME_NOT_OCCUPIED The provided username is not occupied. </c></para>
+/// <para><c>400 USERNAME_NOT_OCCUPIED The provided username is not occupied.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.resolveUsername" /></para>
 /// </summary>
 /// <remarks>

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Adds or removes a song from the current user's profile <a href="https://corefork.telegram.org/api/profile#music">see here »</a> for more info on the music tab of the profile page.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 DOCUMENT_INVALID The specified document is invalid. </c></para>
+/// <para><c>400 DOCUMENT_INVALID The specified document is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.saveMusic" /></para>
 /// </summary>
 /// <remarks>

@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// As an admin, remove all of a specific participant's <a href="https://corefork.telegram.org/api/reactions">reactions</a> from every message in a group or channel.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.deleteParticipantReactions" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xa0b80cf8)]
 public sealed partial class RequestDeleteParticipantReactions : IRequest<IBool>
@@ -14,11 +18,13 @@ public sealed partial class RequestDeleteParticipantReactions : IRequest<IBool>
     public uint ConstructorId => 0xa0b80cf8;
 
     /// <summary>
+    /// The group or channel where the participant's reactions should be removed
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
+    /// The participant whose reactions should be removed
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Participant { get; set; }

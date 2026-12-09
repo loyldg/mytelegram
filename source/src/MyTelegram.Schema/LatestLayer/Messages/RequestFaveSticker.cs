@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Mark or unmark a sticker as favorite
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STICKER_ID_INVALID The provided sticker ID is invalid. </c></para>
+/// <para><c>400 STICKER_ID_INVALID The provided sticker ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.faveSticker" /></para>
 /// </summary>
 /// <remarks>

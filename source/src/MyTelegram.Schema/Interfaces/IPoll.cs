@@ -39,19 +39,9 @@ public partial interface IPoll : IObject
     bool MultipleChoice { get; set; }
 
     /// <summary>
-    /// Whether this is a quiz (with wrong and correct answers, results shown in the return type)
+    /// Whether this is a quiz (with wrong and correct answers, results shown in the return type). <br/>When creating a poll, the correct answers are specified in <a href="https://corefork.telegram.org/constructor/inputMediaPoll">inputMediaPoll</a>.<code>correct_answers</code>.
     /// </summary>
     bool Quiz { get; set; }
-
-    bool OpenAnswers { get; set; }
-
-    bool RevotingDisabled { get; set; }
-
-    bool ShuffleAnswers { get; set; }
-
-    bool HideResultsUntilClose { get; set; }
-
-    bool Creator { get; set; }
 
     /// <summary>
     /// The question of the poll (only <a href="https://corefork.telegram.org/api/premium">Premium</a> users can use <a href="https://corefork.telegram.org/api/custom-emoji">custom emoji entities</a> here).
@@ -66,12 +56,12 @@ public partial interface IPoll : IObject
     TVector<MyTelegram.Schema.IPollAnswer> Answers { get; set; }
 
     /// <summary>
-    /// Amount of time in seconds the poll will be active after creation, 5-600. Can't be used together with close_date.
+    /// Amount of time in seconds the poll will be active after creation, up to <a href="https://corefork.telegram.org/api/config#poll-close-period-max"><code>poll_close_period_max</code> »</a> seconds. Can't be used together with close_date.
     /// </summary>
     int? ClosePeriod { get; set; }
 
     /// <summary>
-    /// Point in time (Unix timestamp) when the poll will be automatically closed. Must be at least 5 and no more than 600 seconds in the future; can't be used together with close_period.
+    /// Point in time (Unix timestamp) when the poll will be automatically closed. Up to <a href="https://corefork.telegram.org/api/config#poll-close-period-max"><code>poll_close_period_max</code> »</a> seconds in the future; can't be used together with close_period.
     /// </summary>
     int? CloseDate { get; set; }
 }

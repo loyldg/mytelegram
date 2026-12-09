@@ -3,21 +3,24 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// An example showing how an <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> rephrases a message, used as a preview in the tone picker.
+/// <para>See <a href="https://corefork.telegram.org/type/AiComposeToneExample" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TAiComposeToneExample"/> See <a href="" /><br/>
+/// <see cref="TAiComposeToneExample"/> See <a href="https://corefork.telegram.org/constructor/aiComposeToneExample" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TAiComposeToneExample), nameof(TAiComposeToneExample))]
 public partial interface IAiComposeToneExample : IObject
 {
     /// <summary>
+    /// The original, un-transformed sample message
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     MyTelegram.Schema.ITextWithEntities From { get; set; }
 
     /// <summary>
+    /// The same sample message after being rephrased with this tone
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     MyTelegram.Schema.ITextWithEntities To { get; set; }

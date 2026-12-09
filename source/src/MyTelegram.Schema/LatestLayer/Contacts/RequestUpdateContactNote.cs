@@ -3,9 +3,11 @@
 namespace MyTelegram.Schema.Contacts;
 
 /// <summary>
+/// Update the private note associated to a contact; see <a href="https://corefork.telegram.org/api/contacts#private-notes-for-contacts">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CONTACT_ID_INVALID The provided contact ID is invalid. </c></para>
+/// <para><c>400 CONTACT_ID_INVALID The provided contact ID is invalid.</c></para>
+/// <para><c>400 CONTACT_MISSING The specified user is not a contact.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.updateContactNote" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +19,13 @@ public sealed partial class RequestUpdateContactNote : IRequest<IBool>
     public uint ConstructorId => 0x139f63fb;
 
     /// <summary>
-    ///  
+    /// The contact.
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Id { get; set; }
 
     /// <summary>
-    ///  
+    /// The note.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities Note { get; set; }

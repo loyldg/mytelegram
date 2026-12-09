@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 TODO_ITEM_DUPLICATE Duplicate <a href="https://corefork.telegram.org/api/todo">checklist items</a> detected.</c></para>
-/// <para><c>400 TODO_NOT_MODIFIED No todo items were specified, so no changes were made to the todo list. </c></para>
+/// <para><c>400 TODO_NOT_MODIFIED No todo items were specified, so no changes were made to the todo list.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.appendTodoList" /></para>
 /// </summary>
 /// <remarks>

@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Users;
 /// <para><c>400 DATA_HASH_SIZE_INVALID The size of the specified secureValueErrorData.data_hash is invalid.</c></para>
 /// <para><c>400 HASH_SIZE_INVALID The size of the specified secureValueError.hash is invalid.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/users.setSecureValueErrors" /></para>
 /// </summary>
 /// <remarks>

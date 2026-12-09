@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Summary of a peer's <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active stories »</a>, embedded in <a href="https://corefork.telegram.org/constructor/user">user</a>.<code>stories_max_id</code> and <a href="https://corefork.telegram.org/constructor/channel">channel</a>.<code>stories_max_id</code> and returned by <a href="https://corefork.telegram.org/method/stories.getPeerMaxIDs">stories.getPeerMaxIDs</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/recentStory" /></para>
 /// </summary>
 [TlObject(0x711d692d)]
@@ -15,12 +16,12 @@ public sealed partial class TRecentStory : IRecentStory
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether the peer is currently broadcasting a <a href="https://corefork.telegram.org/api/stories#live-stories">live story »</a>.
     /// </summary>
     public bool Live { get; set; }
 
     /// <summary>
-    ///  
+    /// If <code>live</code> is set, ID of the peer's active <a href="https://corefork.telegram.org/api/stories#live-stories">live story »</a>; otherwise, ID of the peer's maximum active story.
     /// </summary>
     public int? MaxId { get; set; }
 

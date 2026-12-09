@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/auth.FirebasePnvIntent" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TFirebasePnvIntent"/> See <a href="" /><br/>
+/// <see cref="TFirebasePnvIntent"/> See <a href="https://corefork.telegram.org/constructor/auth.firebasePnvIntent" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TFirebasePnvIntent), nameof(TFirebasePnvIntent))]
 public partial interface IFirebasePnvIntent : IObject

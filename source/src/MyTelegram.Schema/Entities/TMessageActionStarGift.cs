@@ -56,7 +56,7 @@ public sealed partial class TMessageActionStarGift : IMessageAction
     public bool UpgradeSeparate { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this gift was acquired in a <a href="https://corefork.telegram.org/api/auctions">collectible gifts auction »</a>.
     /// </summary>
     public bool AuctionAcquired { get; set; }
 
@@ -115,13 +115,13 @@ public sealed partial class TMessageActionStarGift : IMessageAction
     public int? GiftMsgId { get; set; }
 
     /// <summary>
-    ///  
+    /// For gifts acquired in an <a href="https://corefork.telegram.org/api/auctions">auction »</a> (i.e. when <code>auction_acquired</code> is set), the peer the gift was assigned to; only present if the target peer is different from the bidder, in which case it will only be present to the messageActionStarGift sent to the bidder, not to the messageActionStarGift sent to the target peer.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? ToId { get; set; }
 
     /// <summary>
-    ///  
+    /// For gifts acquired in an <a href="https://corefork.telegram.org/api/auctions">auction »</a>, the collectible number of the won <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>; this field is disjoint from <code>auction_acquired</code> because <strong>only</strong> auction collectibles won before this field was introduced in the API will not have this flag set.
     /// </summary>
     public int? GiftNum { get; set; }
 

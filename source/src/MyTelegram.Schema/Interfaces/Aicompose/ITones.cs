@@ -3,12 +3,13 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The list of saved <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tones »</a> of the current user.
+/// <para>See <a href="https://corefork.telegram.org/type/aicompose.Tones" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TTonesNotModified"/> See <a href="" /><br/>
-/// <see cref="TTones"/> See <a href="" /><br/>
+/// <see cref="TTonesNotModified"/> See <a href="https://corefork.telegram.org/constructor/aicompose.tonesNotModified" /><br/>
+/// <see cref="TTones"/> See <a href="https://corefork.telegram.org/constructor/aicompose.tones" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTonesNotModified), nameof(TTonesNotModified))]
 [JsonDerivedType(typeof(TTones), nameof(TTones))]

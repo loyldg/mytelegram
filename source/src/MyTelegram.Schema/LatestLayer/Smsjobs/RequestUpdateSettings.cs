@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Smsjobs;
 /// Update SMS job settings (official clients only).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 NOT_JOINED The current user hasn't joined the Peer-to-Peer Login Program. </c></para>
+/// <para><c>400 NOT_JOINED The current user hasn't joined the Peer-to-Peer Login Program.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/smsjobs.updateSettings" /></para>
 /// </summary>
 /// <remarks>

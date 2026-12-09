@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textDiff" /></para>
 /// </summary>
 [TlObject(0x9686cb50)]
 public sealed partial class TTextDiff : IRichText

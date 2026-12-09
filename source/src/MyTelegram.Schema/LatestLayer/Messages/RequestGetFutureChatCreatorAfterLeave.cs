@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Group/channel owners only: returns the ID of the user that will become the new owner of the group if we decide to leave the group, see <a href="https://corefork.telegram.org/api/channel#leaving-groups-channels">here »</a> for more info on the full flow.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 CHANNEL_ID_INVALID The specified supergroup ID is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.getFutureChatCreatorAfterLeave" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x3b7d0ea6)]
 public sealed partial class RequestGetFutureChatCreatorAfterLeave : IRequest<MyTelegram.Schema.IUser>
@@ -14,6 +18,7 @@ public sealed partial class RequestGetFutureChatCreatorAfterLeave : IRequest<MyT
     public uint ConstructorId => 0x3b7d0ea6;
 
     /// <summary>
+    /// The basic group/supergroup/channel we're about to leave.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }

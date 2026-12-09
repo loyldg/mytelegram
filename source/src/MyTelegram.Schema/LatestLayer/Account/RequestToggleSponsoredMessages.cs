@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// Disable or re-enable Telegram ads for the current <a href="https://corefork.telegram.org/api/premium">Premium</a> account.Useful for business owners that may want to launch and view their own Telegram ads via the <a href="https://ads.telegram.org/">Telegram ad platform »</a>.
+/// Disable or re-enable Telegram ads for the current <a href="https://corefork.telegram.org/api/premium">Premium</a> account.Useful for business owners that may want to launch and view their own Telegram ads via the <a href="https://ads.telegram.org">Telegram ad platform »</a>.
 /// <para>See <a href="https://corefork.telegram.org/method/account.toggleSponsoredMessages" /></para>
 /// </summary>
 /// <remarks>

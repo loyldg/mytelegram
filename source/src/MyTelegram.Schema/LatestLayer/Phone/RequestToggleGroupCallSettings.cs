@@ -3,11 +3,13 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Change group call settings
+/// Change group call settings. Each setting supports different group call types, see <a href="https://corefork.telegram.org/api/group-calls#managing-an-active-group-call">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
+/// <para><c>403 GROUPCALL_CHANGE_FORBIDDEN You cannot change this group call setting.</c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
-/// <para><c>400 GROUPCALL_NOT_MODIFIED Group call settings weren't modified. </c></para>
+/// <para><c>400 GROUPCALL_NOT_MODIFIED Group call settings weren't modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.toggleGroupCallSettings" /></para>
 /// </summary>
 /// <remarks>
@@ -24,30 +26,30 @@ public sealed partial class RequestToggleGroupCallSettings : IRequest<MyTelegram
     public int Flags { get; set; }
 
     /// <summary>
-    /// Invalidate existing invite links
+    /// Invalidate existing invite links for video chats, livestreams and conferences
     /// </summary>
     public bool ResetInviteHash { get; set; }
 
     /// <summary>
-    /// Group call
+    /// Group call whose settings should be changed
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Whether all users will that join this group call are muted by default upon joining the group call
+    /// Whether users joining a non-RTMP video chat/livestream should be muted by default
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? JoinMuted { get; set; }
 
     /// <summary>
-    ///  
+    /// Enable or disable the in-call message overlay in video chats/livestreams, conferences and live stories, including in RTMP mode
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool? MessagesEnabled { get; set; }
 
     /// <summary>
-    ///  
+    /// Set the minimum Telegram Stars donation required from users other than the live story owner for each comment; the owner may always comment without donating, and <code>0</code> allows free comments for everyone
     /// </summary>
     public long? SendPaidMessagesStars { get; set; }
 

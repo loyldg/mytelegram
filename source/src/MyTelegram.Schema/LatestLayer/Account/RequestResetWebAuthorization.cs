@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Log out an active web <a href="https://corefork.telegram.org/widgets/login">telegram login</a> session
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 HASH_INVALID The provided hash is invalid. </c></para>
+/// <para><c>400 HASH_INVALID The provided hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.resetWebAuthorization" /></para>
 /// </summary>
 /// <remarks>

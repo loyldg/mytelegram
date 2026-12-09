@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// Get <a href="https://instantview.telegram.org/">instant view</a> page
+/// Get <a href="https://instantview.telegram.org">instant view</a> page
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 WC_CONVERT_URL_INVALID WC convert URL invalid. </c></para>
+/// <para><c>400 WC_CONVERT_URL_INVALID WC convert URL invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getWebPage" /></para>
 /// </summary>
 /// <remarks>

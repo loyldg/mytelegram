@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textBankCard" /></para>
 /// </summary>
 [TlObject(0xb956812d)]
 public sealed partial class TTextBankCard : IRichText

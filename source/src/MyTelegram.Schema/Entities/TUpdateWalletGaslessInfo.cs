@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/updateWalletGaslessInfo" /></para>
 /// </summary>
 [TlObject(0xa8ae1cac)]
 public sealed partial class TUpdateWalletGaslessInfo : IUpdate

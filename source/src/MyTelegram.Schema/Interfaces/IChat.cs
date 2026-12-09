@@ -11,16 +11,16 @@ namespace MyTelegram.Schema;
 /// <see cref="TChatEmpty"/> See <a href="https://corefork.telegram.org/constructor/chatEmpty" /><br/>
 /// <see cref="TChat"/> See <a href="https://corefork.telegram.org/constructor/chat" /><br/>
 /// <see cref="TChatForbidden"/> See <a href="https://corefork.telegram.org/constructor/chatForbidden" /><br/>
-/// <see cref="TChannelForbidden"/> See <a href="https://corefork.telegram.org/constructor/channelForbidden" /><br/>
 /// <see cref="TChannel"/> See <a href="https://corefork.telegram.org/constructor/channel" /><br/>
-/// <see cref="TCommunityForbidden"/> See <a href="" /><br/>
-/// <see cref="TCommunity"/> See <a href="" /><br/>
+/// <see cref="TChannelForbidden"/> See <a href="https://corefork.telegram.org/constructor/channelForbidden" /><br/>
+/// <see cref="TCommunityForbidden"/> See <a href="https://corefork.telegram.org/constructor/communityForbidden" /><br/>
+/// <see cref="TCommunity"/> See <a href="https://corefork.telegram.org/constructor/community" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TChatEmpty), nameof(TChatEmpty))]
 [JsonDerivedType(typeof(TChat), nameof(TChat))]
 [JsonDerivedType(typeof(TChatForbidden), nameof(TChatForbidden))]
-[JsonDerivedType(typeof(TChannelForbidden), nameof(TChannelForbidden))]
 [JsonDerivedType(typeof(TChannel), nameof(TChannel))]
+[JsonDerivedType(typeof(TChannelForbidden), nameof(TChannelForbidden))]
 [JsonDerivedType(typeof(TCommunityForbidden), nameof(TCommunityForbidden))]
 [JsonDerivedType(typeof(TCommunity), nameof(TCommunity))]
 public partial interface IChat : IObject

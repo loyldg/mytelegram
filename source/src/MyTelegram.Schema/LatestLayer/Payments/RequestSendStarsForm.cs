@@ -29,7 +29,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 STARGIFT_USER_USAGE_LIMITED You've reached the starGift.limited_per_user limit, you can't buy any more gifts of this type.</c></para>
 /// <para><c>406 STARS_FORM_AMOUNT_MISMATCH The form amount has changed, please fetch the new form using <a href="https://corefork.telegram.org/method/payments.getPaymentForm">payments.getPaymentForm</a> and restart the process.</c></para>
 /// <para><c>400 TO_ID_INVALID The specified <code>to_id</code> of the passed inputInvoiceStarGiftResale or inputInvoiceStarGiftTransfer is invalid.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.sendStarsForm" /></para>
 /// </summary>
 /// <remarks>

@@ -3,10 +3,15 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Fetch the message history of a user's <a href="https://corefork.telegram.org/api/profile#personal-channel">personal channel »</a>.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.getPersonalChannelHistory" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✖] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x55fb0996)]
 public sealed partial class RequestGetPersonalChannelHistory : IRequest<MyTelegram.Schema.Messages.IMessages>
@@ -14,16 +19,29 @@ public sealed partial class RequestGetPersonalChannelHistory : IRequest<MyTelegr
     public uint ConstructorId => 0x55fb0996;
 
     /// <summary>
+    /// The user whose personal channel history to fetch
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser UserId { get; set; }
 
+    /// <summary>
+    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// </summary>
     public int Limit { get; set; }
 
+    /// <summary>
+    /// If a positive value was transferred, the method will return only messages with IDs less than <strong>max_id</strong>
+    /// </summary>
     public int MaxId { get; set; }
 
+    /// <summary>
+    /// If a positive value was transferred, the method will return only messages with IDs more than <strong>min_id</strong>
+    /// </summary>
     public int MinId { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/offsets">Result hash</a>
+    /// </summary>
     public long Hash { get; set; }
 
 

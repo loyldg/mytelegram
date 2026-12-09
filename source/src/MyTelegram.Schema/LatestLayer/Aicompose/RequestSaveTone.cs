@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Install or uninstall an <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, adding it to or removing it from the list of saved tones of the current user.Non-<a href="https://corefork.telegram.org/api/premium">Premium</a> users may install up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-saved-limit-default">aicompose_tone_saved_limit_default »</a> tones, <a href="https://corefork.telegram.org/api/premium">Premium</a> users up to <a href="https://corefork.telegram.org/api/config#aicompose-tone-saved-limit-premium">aicompose_tone_saved_limit_premium »</a> tones.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_INVALID The specified tone is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.saveTone" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x1782cbb1)]
 public sealed partial class RequestSaveTone : IRequest<IBool>
@@ -14,11 +18,13 @@ public sealed partial class RequestSaveTone : IRequest<IBool>
     public uint ConstructorId => 0x1782cbb1;
 
     /// <summary>
+    /// The tone to save or unsave
     /// See <a href="https://corefork.telegram.org/type/InputAiComposeTone" />
     /// </summary>
     public MyTelegram.Schema.IInputAiComposeTone Tone { get; set; }
 
     /// <summary>
+    /// If <code>false</code>, installs (saves) the tone; if <code>true</code>, uninstalls (unsaves) it
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool Unsave { get; set; }

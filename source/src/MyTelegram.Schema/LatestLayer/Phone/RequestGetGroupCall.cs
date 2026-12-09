@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Get info about a group call
+/// Get info about a <a href="https://corefork.telegram.org/api/group-calls#getting-info-about-a-group-call">group call</a> and its participants.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 GROUPCALL_FORBIDDEN The group call has already ended.</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>403 GROUPCALL_FORBIDDEN The specified group call cannot be used in this context.</c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -19,13 +19,13 @@ public sealed partial class RequestGetGroupCall : IRequest<MyTelegram.Schema.Pho
     public uint ConstructorId => 0x41845db;
 
     /// <summary>
-    /// The group call
+    /// Group call of any type to fetch
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Maximum number of results to return, <a href="https://corefork.telegram.org/api/offsets">see pagination</a>
+    /// Maximum number of participants to return in this call (0 to return a server-defined amount). <br/>If the number of returned participants is less than <a href="https://corefork.telegram.org/constructor/groupCall">groupCall</a>.<code>participants_count</code>, paginate through the remaining participants using <a href="https://corefork.telegram.org/method/phone.getGroupParticipants">phone.getGroupParticipants</a>, passing to <code>offset</code> the <a href="https://corefork.telegram.org/constructor/phone.groupCall">phone.groupCall</a>.<code>participants_next_offset</code> returned by this call. <br/>This parameter behaves in a different way compared to the <code>limit</code> of <a href="https://corefork.telegram.org/method/phone.getGroupParticipants">phone.getGroupParticipants</a>, see <a href="https://corefork.telegram.org/api/group-calls#getting-info-about-a-group-call">here »</a> for more info.
     /// </summary>
     public int Limit { get; set; }
 

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Composition of chat participants changed.
+/// The participants of a <a href="https://corefork.telegram.org/api/channel#basic-groups">basic group »</a> changed.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateChatParticipants" /></para>
 /// </summary>
 [TlObject(0x7761198)]
@@ -11,7 +11,7 @@ public sealed partial class TUpdateChatParticipants : IUpdate
 {
     public uint ConstructorId => 0x7761198;
     /// <summary>
-    /// Updated chat participants
+    /// Updated chat participants (also contains the <code>version</code> used to deduplicate/update outdated chat information as specified <a href="https://corefork.telegram.org/api/peers#basic-group-updates">here »</a>).
     /// See <a href="https://corefork.telegram.org/type/ChatParticipants" />
     /// </summary>
     public MyTelegram.Schema.IChatParticipants Participants { get; set; }

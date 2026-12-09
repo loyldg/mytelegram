@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages.LayerN;
 
 /// <summary>
-/// Returns the conversation history with one interlocutor / within a chat
+/// Returns the message history in a peer.Results are ordered by date (descending).
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
@@ -12,17 +12,15 @@ namespace MyTelegram.Schema.Messages.LayerN;
 /// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para><c>400 FROZEN_PARTICIPANT_MISSING The current account is <a href="https://corefork.telegram.org/api/auth#frozen-accounts">frozen</a>, and cannot access the specified peer.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>500 NEED_DOC_INVALID  </c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 TAKEOUT_INVALID The specified takeout ID is invalid.</c></para>
-/// <para><c>500 VOLUME_MOVE_INVALID   </c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getHistory" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xafa92846)]
-public sealed partial class RequestGetHistory : IRequest<MyTelegram.Schema.Messages.IMessages>, ILayeredData
+public sealed partial class RequestGetHistory : IRequest<MyTelegram.Schema.Messages.IMessages>
 {
     public uint ConstructorId => 0xafa92846;
 

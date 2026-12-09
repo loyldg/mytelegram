@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// RTMP URL and stream key to be used in streaming software
+/// Contains the RTMP publishing URL and secret stream key, see <a href="https://corefork.telegram.org/api/group-calls#creating-and-publishing-an-rtmp-livestream">creating and publishing an RTMP livestream »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phone.groupCallStreamRtmpUrl" /></para>
 /// </summary>
 [TlObject(0x2dbf3432)]
@@ -16,7 +16,7 @@ public sealed partial class TGroupCallStreamRtmpUrl : IGroupCallStreamRtmpUrl
     public string Url { get; set; }
 
     /// <summary>
-    /// Stream key
+    /// Secret stream key
     /// </summary>
     public string Key { get; set; }
 

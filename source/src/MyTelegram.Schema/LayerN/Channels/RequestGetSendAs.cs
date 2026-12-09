@@ -3,27 +3,27 @@
 namespace MyTelegram.Schema.Channels.LayerN;
 
 /// <summary>
-/// Obtains a list of peers that can be used to send messages in a specific group
+/// Obtains a list of peers that can be displayed as the sender in a specific context. With <code>for_live_stories</code>, returns peers that may author <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">live story in-call messages »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getSendAs" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xdc770ee)]
-public sealed partial class RequestGetSendAs : IRequest<MyTelegram.Schema.Channels.ISendAsPeers>, ILayeredData
+public sealed partial class RequestGetSendAs : IRequest<MyTelegram.Schema.Channels.ISendAsPeers>
 {
     public uint ConstructorId => 0xdc770ee;
 
     public int Layer => -666;
 
     /// <summary>
-    /// The group where we intend to send messages
+    /// The target peer; when <code>for_live_stories</code> is set, the peer that owns the live story.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }

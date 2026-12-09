@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// A new message, reaction, paid comment or donation was received through the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCallMessage" /></para>
 /// </summary>
 [TlObject(0xd8326f0d)]
@@ -10,13 +11,13 @@ public sealed partial class TUpdateGroupCallMessage : IUpdate
 {
     public uint ConstructorId => 0xd8326f0d;
     /// <summary>
-    ///  
+    /// Group call that received the message
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// Received in-call message
     /// See <a href="https://corefork.telegram.org/type/GroupCallMessage" />
     /// </summary>
     public MyTelegram.Schema.IGroupCallMessage Message { get; set; }

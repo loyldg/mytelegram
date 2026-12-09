@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// A new groupcall was started
+/// Indicates that group call information changed, see <a href="https://corefork.telegram.org/api/group-calls#applying-group-call-updates">applying group call updates »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCall" /></para>
 /// </summary>
 [TlObject(0x9d2216e0)]
@@ -16,12 +16,12 @@ public sealed partial class TUpdateGroupCall : IUpdate
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether this update belongs to a <a href="https://corefork.telegram.org/api/group-calls#live-stories">live story »</a>
     /// </summary>
     public bool LiveStory { get; set; }
 
     /// <summary>
-    ///  
+    /// Peer associated with the group call
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? Peer { get; set; }

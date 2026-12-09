@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// New set of configuring parameters.
+/// New set of Diffie-Hellman parameters.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messages.dhConfig" /></para>
 /// </summary>
 [TlObject(0x2c221edd)]
@@ -11,22 +11,22 @@ public sealed partial class TDhConfig : IDhConfig
 {
     public uint ConstructorId => 0x2c221edd;
     /// <summary>
-    /// New value <strong>prime</strong>, see <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange">Wikipedia</a>
+    /// The <strong>primitive root</strong>, see <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange">Wikipedia</a>
     /// </summary>
     public int G { get; set; }
 
     /// <summary>
-    /// New value <strong>primitive root</strong>, see <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange">Wikipedia</a>
+    /// The <strong>prime</strong>, see <a href="https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange">Wikipedia</a>
     /// </summary>
     public ReadOnlyMemory<byte> P { get; set; }
 
     /// <summary>
-    /// Version of set of parameters
+    /// The version of these parameters, passed to <a href="https://corefork.telegram.org/method/messages.getDhConfig">messages.getDhConfig</a> to avoid refetching them if they haven't changed.
     /// </summary>
     public int Version { get; set; }
 
     /// <summary>
-    /// Random sequence of bytes of assigned length
+    /// Random sequence of bytes of the length requested in <a href="https://corefork.telegram.org/method/messages.getDhConfig">messages.getDhConfig</a>.<code>random_length</code>.
     /// </summary>
     public ReadOnlyMemory<byte> Random { get; set; }
 

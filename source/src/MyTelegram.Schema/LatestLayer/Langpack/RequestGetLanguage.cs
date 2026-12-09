@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Langpack;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 LANG_CODE_NOT_SUPPORTED The specified language code is not supported.</c></para>
-/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid. </c></para>
+/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/langpack.getLanguage" /></para>
 /// </summary>
 /// <remarks>

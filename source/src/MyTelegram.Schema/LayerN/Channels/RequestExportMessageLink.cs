@@ -9,14 +9,14 @@ namespace MyTelegram.Schema.Channels.LayerN;
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
-/// <para><c>400 MSG_ID_INVALID Invalid message ID provided. </c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.exportMessageLink" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xc846d22d)]
-public sealed partial class RequestExportMessageLink : IRequest<MyTelegram.Schema.IExportedMessageLink>, ILayeredData
+public sealed partial class RequestExportMessageLink : IRequest<MyTelegram.Schema.IExportedMessageLink>
 {
     public uint ConstructorId => 0xc846d22d;
 

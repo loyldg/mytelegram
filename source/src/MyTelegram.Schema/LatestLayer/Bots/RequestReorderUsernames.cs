@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
-/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified. </c></para>
+/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.reorderUsernames" /></para>
 /// </summary>
 /// <remarks>

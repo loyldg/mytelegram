@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Pin or unpin <a href="https://corefork.telegram.org/api/forum">forum topics</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.updatePinnedForumTopic" /></para>
 /// </summary>
 /// <remarks>
@@ -17,18 +18,18 @@ public sealed partial class RequestUpdatePinnedForumTopic : IRequest<MyTelegram.
     public uint ConstructorId => 0x175df251;
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// <a href="https://corefork.telegram.org/api/forum">Forum topic ID</a>
     /// </summary>
     public int TopicId { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether to pin or unpin the topic
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool Pinned { get; set; }

@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Get a list of peers that can be used to join a group call, presenting yourself as a specific user/channel.
+/// Get a list of peers that can be used to join a <a href="https://corefork.telegram.org/api/group-calls#joining-a-group-call-on-behalf-of-owned-channels">video chat or livestream »</a>, presenting yourself as a specific user/channel.This method cannot be used for live stories or conference calls. To comment or react in a live story as another peer, use <a href="https://corefork.telegram.org/method/channels.getSendAs">channels.getSendAs</a> with <code>for_live_stories</code> set and pass one of the returned peers to <a href="https://corefork.telegram.org/method/phone.sendGroupCallMessage">phone.sendGroupCallMessage</a>.<code>send_as</code>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.getGroupCallJoinAs" /></para>
 /// </summary>
 /// <remarks>
@@ -19,7 +19,7 @@ public sealed partial class RequestGetGroupCallJoinAs : IRequest<MyTelegram.Sche
     public uint ConstructorId => 0xef7c213a;
 
     /// <summary>
-    /// The dialog whose group call or livestream we're trying to join
+    /// The basic group, supergroup or channel whose video chat/livestream we're trying to join; cannot target a live story.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }

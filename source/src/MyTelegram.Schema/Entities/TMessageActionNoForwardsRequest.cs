@@ -3,22 +3,31 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Emitted only in private chats if the other side requested to disable <a href="https://corefork.telegram.org/api/content-protection#for-users">content protection »</a>.
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageActionNoForwardsRequest" /></para>
 /// </summary>
 [TlObject(0x3e2793ba)]
 public sealed partial class TMessageActionNoForwardsRequest : IMessageAction
 {
     public uint ConstructorId => 0x3e2793ba;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// If set, this request was accepted or rejected by the other user and thus cannot be used anymore.
+    /// </summary>
     public bool Expired { get; set; }
 
     /// <summary>
+    /// Previous protection status.
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool PrevValue { get; set; }
 
     /// <summary>
+    /// New requested protection status.
     /// See <a href="https://corefork.telegram.org/type/Bool" />
     /// </summary>
     public bool NewValue { get; set; }

@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Returns info about a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>; also subscribes the user to auction updates, see <a href="https://corefork.telegram.org/api/auctions">here »</a> for more info on the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARGIFT_INVALID The passed gift is invalid. </c></para>
+/// <para><c>400 STARGIFT_INVALID The passed gift is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarGiftAuctionState" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +18,13 @@ public sealed partial class RequestGetStarGiftAuctionState : IRequest<MyTelegram
     public uint ConstructorId => 0x5c9ff4d6;
 
     /// <summary>
-    ///  
+    /// Either the ID of the gift linked to the auction, or an <a href="https://corefork.telegram.org/api/links#auction-links">auction deep link slug »</a>.
     /// See <a href="https://corefork.telegram.org/type/InputStarGiftAuction" />
     /// </summary>
     public MyTelegram.Schema.IInputStarGiftAuction Auction { get; set; }
 
     /// <summary>
-    ///  
+    /// Initially <code>0</code>, then set to the returned <a href="https://corefork.telegram.org/constructor/starGiftAuctionState">starGiftAuctionState</a>.<code>version</code>, to avoid refetching results if they haven't changed.
     /// </summary>
     public int Version { get; set; }
 

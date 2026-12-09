@@ -115,108 +115,84 @@ public class BytesSerializer : ISerializer<byte[]>
 
     public (int startIndex, int count) ReadCount(ref ReadOnlyMemory<byte> buffer)
     {
-        var startIndex = 0;
-        var count = 0;
+        if (buffer.IsEmpty)
+        {
+            throw new InvalidDataException("Unexpected end of buffer while reading TL bytes length.");
+        }
+
         var firstByte = buffer.Span[0];
+        if (firstByte == 255)
+        {
+            throw new InvalidDataException("Invalid TL bytes length prefix 255.");
+        }
+
         buffer = buffer[1..];
-        var length = 0;
-        var padding = 0;
+        int startIndex;
+        int length;
+        int padding;
 
         if (firstByte == 254)
         {
-            //length = reader.UnreadSpan[0] | (reader.UnreadSpan[1] << 8) | reader.UnreadSpan[2] << 16;
-            //Span<byte> lengthBytes = stackalloc byte[3];
-            //if (!buffer.TryCopyTo(lengthBytes))
-            //{
-            //    throw new ArgumentException("Read buffer length failed");
-            //}
+            if (buffer.Length < 3)
+            {
+                throw new InvalidDataException("Unexpected end of buffer while reading extended TL bytes length.");
+            }
+
+            startIndex = 4;
             var lengthBytes = buffer.Span.Slice(0, 3);
             length = lengthBytes[0] | (lengthBytes[1] << 8) | (lengthBytes[2] << 16);
             padding = length % 4;
-
-            //reader.Advance(3);
             buffer = buffer[3..];
         }
         else
         {
+            startIndex = 1;
             length = firstByte;
             padding = (length + 1) % 4;
         }
 
-        var span = buffer[..length];
-        buffer = buffer[length..];
-
-        if (padding > 0)
+        var paddingBytes = padding > 0 ? 4 - padding : 0;
+        if (buffer.Length < length + paddingBytes)
         {
-            padding = 4 - padding;
-            buffer = buffer[padding..];
+            throw new InvalidDataException($"Invalid TL bytes length {length}, remaining bytes {buffer.Length}.");
         }
 
-        return (startIndex, count);
+        buffer = buffer[(length + paddingBytes)..];
+        return (startIndex, length);
     }
 
     public byte[] Deserialize(ref ReadOnlyMemory<byte> buffer)
     {
-        var firstByte = buffer.Span[0];
-        buffer = buffer[1..];
-        var length = 0;
-        var padding = 0;
-
-        if (firstByte == 254)
-        {
-            //length = reader.UnreadSpan[0] | (reader.UnreadSpan[1] << 8) | reader.UnreadSpan[2] << 16;
-            //Span<byte> lengthBytes = stackalloc byte[3];
-            //if (!buffer.TryCopyTo(lengthBytes))
-            //{
-            //    throw new ArgumentException("Read buffer length failed");
-            //}
-            var lengthBytes = buffer.Slice(0, 3).Span;
-
-            length = lengthBytes[0] | (lengthBytes[1] << 8) | (lengthBytes[2] << 16);
-            padding = length % 4;
-
-            //reader.Advance(3);
-            buffer = buffer[3..];
-        }
-        else
-        {
-            length = firstByte;
-            padding = (length + 1) % 4;
-        }
-
-        var span = buffer[..length];
-        buffer = buffer[length..];
-
-        if (padding > 0)
-        {
-            padding = 4 - padding;
-            buffer = buffer[padding..];
-        }
-        
-        return span.ToArray();
+        return DeserializeMemory(ref buffer).ToArray();
     }
 
     public ReadOnlyMemory<byte> DeserializeMemory(ref ReadOnlyMemory<byte> buffer)
     {
+        if (buffer.IsEmpty)
+        {
+            throw new InvalidDataException("Unexpected end of buffer while reading TL bytes.");
+        }
+
         var firstByte = buffer.Span[0];
+        if (firstByte == 255)
+        {
+            throw new InvalidDataException("Invalid TL bytes length prefix 255.");
+        }
+
         buffer = buffer[1..];
-        var length = 0;
-        var padding = 0;
+        int length;
+        int padding;
 
         if (firstByte == 254)
         {
-            //length = reader.UnreadSpan[0] | (reader.UnreadSpan[1] << 8) | reader.UnreadSpan[2] << 16;
-            //Span<byte> lengthBytes = stackalloc byte[3];
-            //if (!buffer.TryCopyTo(lengthBytes))
-            //{
-            //    throw new ArgumentException("Read buffer length failed");
-            //}
-            var lengthBytes = buffer.Slice(0, 3).Span;
+            if (buffer.Length < 3)
+            {
+                throw new InvalidDataException("Unexpected end of buffer while reading extended TL bytes length.");
+            }
 
+            var lengthBytes = buffer.Slice(0, 3).Span;
             length = lengthBytes[0] | (lengthBytes[1] << 8) | (lengthBytes[2] << 16);
             padding = length % 4;
-
-            //reader.Advance(3);
             buffer = buffer[3..];
         }
         else
@@ -225,14 +201,14 @@ public class BytesSerializer : ISerializer<byte[]>
             padding = (length + 1) % 4;
         }
 
-        var memory = buffer[..length];
-        buffer = buffer[length..];
-
-        if (padding > 0)
+        var paddingBytes = padding > 0 ? 4 - padding : 0;
+        if (buffer.Length < length + paddingBytes)
         {
-            padding = 4 - padding;
-            buffer = buffer[padding..];
+            throw new InvalidDataException($"Invalid TL bytes length {length}, remaining bytes {buffer.Length}.");
         }
+
+        var memory = buffer[..length];
+        buffer = buffer[(length + paddingBytes)..];
 
         return memory;
     }

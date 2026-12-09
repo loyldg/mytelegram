@@ -45,6 +45,8 @@ public sealed partial class TAuthorization : IAuthorization
     /// </summary>
     public bool Unconfirmed { get; set; }
 
+    public bool SimBindPrimary { get; set; }
+
     /// <summary>
     /// Identifier
     /// </summary>
@@ -114,6 +116,7 @@ public sealed partial class TAuthorization : IAuthorization
         if (EncryptedRequestsDisabled) { flags = flags.SetBit(3); }
         if (CallRequestsDisabled) { flags = flags.SetBit(4); }
         if (Unconfirmed) { flags = flags.SetBit(5); }
+        if (SimBindPrimary) { flags = flags.SetBit(6); }
         return flags;
     }
 
@@ -145,6 +148,7 @@ public sealed partial class TAuthorization : IAuthorization
         if (Flags.IsBitSet(3)) { EncryptedRequestsDisabled = true; }
         if (Flags.IsBitSet(4)) { CallRequestsDisabled = true; }
         if (Flags.IsBitSet(5)) { Unconfirmed = true; }
+        if (Flags.IsBitSet(6)) { SimBindPrimary = true; }
         Hash = buffer.ReadInt64();
         DeviceModel = buffer.ReadString();
         Platform = buffer.ReadString();

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Info about the participants of a group call or livestream
+/// Contains a page of group call participants, see <a href="https://corefork.telegram.org/api/group-calls#getting-info-about-a-group-call">getting info about a group call »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phone.groupParticipants" /></para>
 /// </summary>
 [TlObject(0xf47751b6)]
@@ -39,7 +39,7 @@ public sealed partial class TGroupParticipants : IGroupParticipants
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    /// Version info
+    /// Current participant-list version, used to apply and detect gaps in versioned <a href="https://corefork.telegram.org/constructor/updateGroupCallParticipants">updateGroupCallParticipants</a> updates
     /// </summary>
     public int Version { get; set; }
 

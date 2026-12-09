@@ -16,7 +16,7 @@ public sealed partial class TVideoSize : IVideoSize
     public int Flags { get; set; }
 
     /// <summary>
-    /// <code>u</code> for animated profile pictures, and <code>v</code> for trimmed and downscaled video previews
+    /// <a href="https://corefork.telegram.org/api/files#videosizetype-values">videoSize.type value »</a>
     /// </summary>
     public string Type { get; set; }
 

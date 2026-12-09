@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/auth.firebasePnvSignUp" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x783f6b56)]
 public sealed partial class RequestFirebasePnvSignUp : IRequest<MyTelegram.Schema.Auth.IAuthorization>

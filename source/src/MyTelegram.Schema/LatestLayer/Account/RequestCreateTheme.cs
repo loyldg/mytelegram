@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 THEME_MIME_INVALID The theme's MIME type is invalid.</c></para>
-/// <para><c>400 THEME_TITLE_INVALID The specified theme title is invalid. </c></para>
+/// <para><c>400 THEME_TITLE_INVALID The specified theme title is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.createTheme" /></para>
 /// </summary>
 /// <remarks>

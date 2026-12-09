@@ -3,17 +3,17 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/ButtonType" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TButtonTypeDefault"/> See <a href="" /><br/>
-/// <see cref="TButtonTypeRequestPhone"/> See <a href="" /><br/>
-/// <see cref="TButtonTypeRequestGeoLocation"/> See <a href="" /><br/>
-/// <see cref="TButtonTypeRequestPoll"/> See <a href="" /><br/>
-/// <see cref="TButtonTypeRequestPeer"/> See <a href="" /><br/>
-/// <see cref="TInputButtonTypeRequestPeer"/> See <a href="" /><br/>
-/// <see cref="TButtonTypeSimpleWebView"/> See <a href="" /><br/>
+/// <see cref="TButtonTypeDefault"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeDefault" /><br/>
+/// <see cref="TButtonTypeRequestPhone"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeRequestPhone" /><br/>
+/// <see cref="TButtonTypeRequestGeoLocation"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeRequestGeoLocation" /><br/>
+/// <see cref="TButtonTypeRequestPoll"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeRequestPoll" /><br/>
+/// <see cref="TButtonTypeRequestPeer"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeRequestPeer" /><br/>
+/// <see cref="TInputButtonTypeRequestPeer"/> See <a href="https://corefork.telegram.org/constructor/inputButtonTypeRequestPeer" /><br/>
+/// <see cref="TButtonTypeSimpleWebView"/> See <a href="https://corefork.telegram.org/constructor/buttonTypeSimpleWebView" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TButtonTypeDefault), nameof(TButtonTypeDefault))]
 [JsonDerivedType(typeof(TButtonTypeRequestPhone), nameof(TButtonTypeRequestPhone))]

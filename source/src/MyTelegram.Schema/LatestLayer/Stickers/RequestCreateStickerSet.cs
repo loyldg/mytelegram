@@ -24,7 +24,7 @@ namespace MyTelegram.Schema.Stickers;
 /// <para><c>400 STICKER_VIDEO_BIG The specified video sticker is too big.</c></para>
 /// <para><c>400 STICKER_VIDEO_NODOC You must send the video sticker as a document.</c></para>
 /// <para><c>400 STICKER_VIDEO_NOWEBM The specified video sticker is not in webm format.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.createStickerSet" /></para>
 /// </summary>
 /// <remarks>

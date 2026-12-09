@@ -8,14 +8,14 @@ namespace MyTelegram.Schema.Account.LayerN;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 THEME_FORMAT_INVALID Invalid theme format provided.</c></para>
 /// <para><c>400 THEME_INVALID Invalid theme provided.</c></para>
-/// <para><c>400 THEME_SLUG_INVALID The specified theme slug is invalid. </c></para>
+/// <para><c>400 THEME_SLUG_INVALID The specified theme slug is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.getTheme" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x8d9d742b)]
-public sealed partial class RequestGetTheme : IRequest<MyTelegram.Schema.ITheme>, ILayeredData
+public sealed partial class RequestGetTheme : IRequest<MyTelegram.Schema.ITheme>
 {
     public uint ConstructorId => 0x8d9d742b;
 

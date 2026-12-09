@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/payments.getCurrencyRates" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xd35983e8)]
 public sealed partial class RequestGetCurrencyRates : IRequest<MyTelegram.Schema.Payments.ICurrencyRates>

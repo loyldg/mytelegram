@@ -3,20 +3,26 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// The list of saved <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tones »</a> of the current user.
+/// <para>See <a href="https://corefork.telegram.org/constructor/aicompose.tones" /></para>
 /// </summary>
 [TlObject(0x6c9d0efe)]
 public sealed partial class TTones : ITones
 {
     public uint ConstructorId => 0x6c9d0efe;
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/offsets#hash-generation">Hash for pagination, for more info click here</a>
+    /// </summary>
     public long Hash { get; set; }
 
     /// <summary>
+    /// The saved AI composer tones
     /// See <a href="https://corefork.telegram.org/type/AiComposeTone" />
     /// </summary>
     public TVector<MyTelegram.Schema.IAiComposeTone> Tones { get; set; }
 
     /// <summary>
+    /// Mentioned users (i.e. the authors of the tones)
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }

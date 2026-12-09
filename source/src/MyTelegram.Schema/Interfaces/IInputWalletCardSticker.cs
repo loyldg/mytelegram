@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InputWalletCardSticker" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputWalletCardSticker"/> See <a href="" /><br/>
+/// <see cref="TInputWalletCardSticker"/> See <a href="https://corefork.telegram.org/constructor/inputWalletCardSticker" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputWalletCardSticker), nameof(TInputWalletCardSticker))]
 public partial interface IInputWalletCardSticker : IObject

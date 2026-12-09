@@ -26,7 +26,7 @@ public sealed partial class TAuthorization : IAuthorization
     public int? OtherwiseReloginDays { get; set; }
 
     /// <summary>
-    /// Temporary <a href="https://corefork.telegram.org/passport">passport</a> sessions
+    /// Number of <a href="https://corefork.telegram.org/api/datacenter#parallel-sessions">parallel sessions</a> the client may open to the main connection of its home DC to increase throughput; if absent or <code>≤ 1</code>, a single main session must be used
     /// </summary>
     public int? TmpSessions { get; set; }
 

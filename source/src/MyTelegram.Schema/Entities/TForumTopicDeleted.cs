@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Represents a deleted forum topic.
+/// Represents a deleted <a href="https://corefork.telegram.org/api/forum#forum-topics">forum topic</a>.This constructor is returned in place of a <a href="https://corefork.telegram.org/constructor/forumTopic">forumTopic</a> by <a href="https://corefork.telegram.org/method/messages.getForumTopicsByID">messages.getForumTopicsByID</a> (and the other topic-fetching methods) when a topic no longer exists, allowing clients and bots to confirm that a topic was deleted.
 /// <para>See <a href="https://corefork.telegram.org/constructor/forumTopicDeleted" /></para>
 /// </summary>
 [TlObject(0x23f109b)]

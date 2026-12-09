@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Upload;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 FILE_TOKEN_INVALID The master DC did not accept the <code>file_token</code> (e.g., the token has expired). Continue downloading the file from the master DC using upload.getFile.</c></para>
-/// <para><c>404 METHOD_INVALID The specified method is invalid. </c></para>
+/// <para><c>404 METHOD_INVALID The specified method is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/upload.getCdnFile" /></para>
 /// </summary>
 /// <remarks>

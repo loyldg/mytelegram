@@ -4,6 +4,9 @@ namespace MyTelegram.Schema.Account;
 
 /// <summary>
 /// Associate (or remove) a personal <a href="https://corefork.telegram.org/api/channel">channel »</a>, that will be listed on our personal <a href="https://corefork.telegram.org/api/profile#personal-channel">profile page »</a>.Changing it will emit an <a href="https://corefork.telegram.org/constructor/updateUser">updateUser</a> update.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PUBLIC_BROADCAST_EXPECTED <code>channel</code> only accepts a channel, but a supergroup was passed.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.updatePersonalChannel" /></para>
 /// </summary>
 /// <remarks>

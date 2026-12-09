@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Start a scheduled group call.
+/// Start a scheduled <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">group call</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>403 GROUPCALL_ALREADY_STARTED The groupcall has already started, you can join directly using <a href="https://corefork.telegram.org/method/phone.joinGroupCall">phone.joinGroupCall</a>.</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.startScheduledGroupCall" /></para>
 /// </summary>
 /// <remarks>
@@ -19,7 +19,7 @@ public sealed partial class RequestStartScheduledGroupCall : IRequest<MyTelegram
     public uint ConstructorId => 0x5680e342;
 
     /// <summary>
-    /// The scheduled group call
+    /// Scheduled video chat/livestream to start, before or after its scheduled date
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

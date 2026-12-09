@@ -119,17 +119,17 @@ public sealed partial class TSavedStarGift : ISavedStarGift
     public string? PrepaidUpgradeHash { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the <a href="https://corefork.telegram.org/constructor/starGiftAttributeOriginalDetails">starGiftAttributeOriginalDetails</a> attribute of this gift may be removed by paying the specified amount of stars, see <a href="https://corefork.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift">here »</a> for the full flow.
     /// </summary>
     public long? DropOriginalDetailsStars { get; set; }
 
     /// <summary>
-    ///  
+    /// Collectible number assigned to the gift, if already known.
     /// </summary>
     public int? GiftNum { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this gift can be used for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a> only starting from the specified unixtime.
     /// </summary>
     public int? CanCraftAt { get; set; }
 

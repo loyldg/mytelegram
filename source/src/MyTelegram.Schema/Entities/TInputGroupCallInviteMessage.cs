@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Join a group call through a <a href="https://corefork.telegram.org/constructor/messageActionConferenceCall">messageActionConferenceCall</a> invitation message.
+/// Identifies a <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference call »</a> using its <a href="https://corefork.telegram.org/constructor/messageActionConferenceCall">messageActionConferenceCall</a> invitation service message.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputGroupCallInviteMessage" /></para>
 /// </summary>
 [TlObject(0x8c10603f)]

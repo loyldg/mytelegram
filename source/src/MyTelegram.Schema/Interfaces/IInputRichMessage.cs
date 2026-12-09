@@ -3,13 +3,13 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InputRichMessage" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputRichMessage"/> See <a href="" /><br/>
-/// <see cref="TInputRichMessageHTML"/> See <a href="" /><br/>
-/// <see cref="TInputRichMessageMarkdown"/> See <a href="" /><br/>
+/// <see cref="TInputRichMessage"/> See <a href="https://corefork.telegram.org/constructor/inputRichMessage" /><br/>
+/// <see cref="TInputRichMessageHTML"/> See <a href="https://corefork.telegram.org/constructor/inputRichMessageHTML" /><br/>
+/// <see cref="TInputRichMessageMarkdown"/> See <a href="https://corefork.telegram.org/constructor/inputRichMessageMarkdown" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputRichMessage), nameof(TInputRichMessage))]
 [JsonDerivedType(typeof(TInputRichMessageHTML), nameof(TInputRichMessageHTML))]

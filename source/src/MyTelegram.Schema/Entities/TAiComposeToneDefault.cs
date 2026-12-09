@@ -3,16 +3,26 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// A built-in, default <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a>, identified by a string identifier rather than by a numeric ID.
+/// <para>See <a href="https://corefork.telegram.org/constructor/aiComposeToneDefault" /></para>
 /// </summary>
 [TlObject(0x9bad6414)]
 public sealed partial class TAiComposeToneDefault : IAiComposeTone
 {
     public uint ConstructorId => 0x9bad6414;
+    /// <summary>
+    /// String identifier of the built-in tone, to be passed to <a href="https://corefork.telegram.org/constructor/inputAiComposeToneDefault">inputAiComposeToneDefault</a>
+    /// </summary>
     public string Tone { get; set; }
 
+    /// <summary>
+    /// <a href="https://corefork.telegram.org/api/custom-emoji">Custom emoji ID</a> of the tone's icon
+    /// </summary>
     public long EmojiId { get; set; }
 
+    /// <summary>
+    /// Localized, human-readable name of the tone
+    /// </summary>
     public string Title { get; set; }
 
 

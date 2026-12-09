@@ -36,6 +36,7 @@ public sealed partial class TPollAnswerVoters : IPollAnswerVoters
     public int? Voters { get; set; }
 
     /// <summary>
+    /// Peers of the most recent voters for this option; mutually exclusive with <code>voters</code>
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public TVector<MyTelegram.Schema.IPeer>? RecentVoters { get; set; }

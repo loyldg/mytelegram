@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stickers;
 /// Changes the absolute position of a sticker in the set to which it belongs. The sticker set must have been created by the current user/bot.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STICKER_INVALID The provided sticker is invalid. </c></para>
+/// <para><c>400 STICKER_INVALID The provided sticker is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.changeStickerPosition" /></para>
 /// </summary>
 /// <remarks>

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/messages.getRichMessage" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x501569cf)]
 public sealed partial class RequestGetRichMessage : IRequest<MyTelegram.Schema.Messages.IMessages>

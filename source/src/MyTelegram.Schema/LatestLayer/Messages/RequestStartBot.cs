@@ -15,7 +15,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
 /// <para><c>400 START_PARAM_EMPTY The start parameter is empty.</c></para>
 /// <para><c>400 START_PARAM_INVALID Start parameter invalid.</c></para>
-/// <para><c>400 START_PARAM_TOO_LONG Start parameter is too long. </c></para>
+/// <para><c>400 START_PARAM_TOO_LONG Start parameter is too long.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.startBot" /></para>
 /// </summary>
 /// <remarks>
@@ -39,7 +39,7 @@ public sealed partial class RequestStartBot : IRequest<MyTelegram.Schema.IUpdate
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    /// Random ID to avoid resending the same message
+    /// Random ID to avoid resending the same message. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

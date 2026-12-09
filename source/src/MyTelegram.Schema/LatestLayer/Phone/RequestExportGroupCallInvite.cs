@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Get an <a href="https://corefork.telegram.org/api/links#video-chat-livestream-links">invite link</a> for a group call or livestream
+/// Get an invite link for a public <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>.Non-admin members or subscribers may export a link with <code>can_self_unmute</code> omitted. Only group call admins may set <code>can_self_unmute</code> to export a link that allows users to speak.Cannot be used for video chats/livestreams associated with private groups/channels, <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference calls »</a> or <a href="https://corefork.telegram.org/api/group-calls#live-stories">live stories »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
-/// <para><c>403 PUBLIC_CHANNEL_MISSING You can only export group call invite links for public chats or channels. </c></para>
+/// <para><c>403 PUBLIC_CHANNEL_MISSING You can only export group call invite links for public chats or channels.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.exportGroupCallInvite" /></para>
 /// </summary>
 /// <remarks>
@@ -24,12 +24,12 @@ public sealed partial class RequestExportGroupCallInvite : IRequest<MyTelegram.S
     public int Flags { get; set; }
 
     /// <summary>
-    /// For livestreams or muted group chats, if set, users that join using this link will be able to speak without explicitly requesting permission by (for example by raising their hand).
+    /// For public video chats/livestreams, group call admins only: allow users that join using this link to speak without explicitly requesting permission, for example by raising their hand.
     /// </summary>
     public bool CanSelfUnmute { get; set; }
 
     /// <summary>
-    /// The group call
+    /// The public <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream »</a>
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

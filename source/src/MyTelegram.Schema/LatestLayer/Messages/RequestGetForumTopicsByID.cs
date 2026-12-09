@@ -3,9 +3,11 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
+/// Get forum topics by their ID
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 CHANNEL_INVALID The provided channel is invalid. </c></para>
+/// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
+/// <para><c>400 TOPICS_EMPTY You specified no topic IDs.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getForumTopicsByID" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +19,13 @@ public sealed partial class RequestGetForumTopicsByID : IRequest<MyTelegram.Sche
     public uint ConstructorId => 0xaf0a4a08;
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Topic IDs
     /// </summary>
     public TVector<int> Topics { get; set; }
 

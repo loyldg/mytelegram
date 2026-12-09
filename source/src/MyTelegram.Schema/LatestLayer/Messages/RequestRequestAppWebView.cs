@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 BOT_APP_INVALID The specified bot app is invalid.</c></para>
 /// <para><c>400 BOT_APP_SHORTNAME_INVALID The specified bot app short name is invalid.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 THEME_PARAMS_INVALID The specified <code>theme_params</code> field is invalid. </c></para>
+/// <para><c>400 THEME_PARAMS_INVALID The specified <code>theme_params</code> field is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.requestAppWebView" /></para>
 /// </summary>
 /// <remarks>

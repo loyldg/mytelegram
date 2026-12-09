@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/communityPeerRequest" /></para>
 /// </summary>
 [TlObject(0x7beafa85)]
 public sealed partial class TCommunityPeerRequest : ICommunityPeerRequest

@@ -43,7 +43,7 @@ public sealed partial class TChannelParticipantBanned : IChannelParticipant
     public MyTelegram.Schema.IChatBannedRights BannedRights { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     public string? Rank { get; set; }
 

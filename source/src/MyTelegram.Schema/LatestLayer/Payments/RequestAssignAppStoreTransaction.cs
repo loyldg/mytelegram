@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 INPUT_PURPOSE_INVALID The specified payment purpose is invalid.</c></para>
-/// <para><c>400 RECEIPT_EMPTY The specified receipt is empty. </c></para>
+/// <para><c>400 RECEIPT_EMPTY The specified receipt is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.assignAppStoreTransaction" /></para>
 /// </summary>
 /// <remarks>

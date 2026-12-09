@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BOT_INVALID This is not a valid bot.</c></para>
 /// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid.</c></para>
-/// <para><c>400 METHOD_INVALID The specified method is invalid. </c></para>
+/// <para><c>400 METHOD_INVALID The specified method is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.invokeWebViewCustomMethod" /></para>
 /// </summary>
 /// <remarks>

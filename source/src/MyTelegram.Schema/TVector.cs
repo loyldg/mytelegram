@@ -104,7 +104,7 @@ public class TVector<T> : IObject, IList<T>
         TVectorCountGuard.Validate(count, buffer.Length);
         if (count > 0)
         {
-            _list.Capacity = count;
+            _list.EnsureCapacity(_list.Count + count);
             for (var i = 0; i < count; i++)
             {
                 _list.Add(Serializer.Deserialize(ref buffer));

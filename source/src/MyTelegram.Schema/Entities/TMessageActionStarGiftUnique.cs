@@ -41,17 +41,17 @@ public sealed partial class TMessageActionStarGiftUnique : IMessageAction
     public bool PrepaidUpgrade { get; set; }
 
     /// <summary>
-    ///  
+    /// This collectible gift was <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">linked from the TON blockchain to a Telegram profile »</a>.
     /// </summary>
     public bool Assigned { get; set; }
 
     /// <summary>
-    ///  
+    /// This collectible gift was transferred after a <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">purchase offer »</a> was accepted.
     /// </summary>
     public bool FromOffer { get; set; }
 
     /// <summary>
-    ///  
+    /// This collectible gift was obtained by <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>.
     /// </summary>
     public bool Craft { get; set; }
 
@@ -107,12 +107,12 @@ public sealed partial class TMessageActionStarGiftUnique : IMessageAction
     public int? CanResellAt { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the <a href="https://corefork.telegram.org/constructor/starGiftAttributeOriginalDetails">starGiftAttributeOriginalDetails</a> attribute of this gift may be removed by paying the specified amount of stars, see <a href="https://corefork.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift">here »</a> for the full flow.
     /// </summary>
     public long? DropOriginalDetailsStars { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this gift can be used for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a> only starting from the specified unixtime.
     /// </summary>
     public int? CanCraftAt { get; set; }
 

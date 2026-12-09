@@ -42,7 +42,7 @@ public sealed partial class TCheckedGiftCode : ICheckedGiftCode
     public int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration of the gifted Telegram Premium subscription, in days.
     /// </summary>
     public int Days { get; set; }
 

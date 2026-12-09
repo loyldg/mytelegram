@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 RIGHTS_NOT_MODIFIED The new admin rights are equal to the old rights, no change was made.</c></para>
-/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot. </c></para>
+/// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.setBotGroupDefaultAdminRights" /></para>
 /// </summary>
 /// <remarks>

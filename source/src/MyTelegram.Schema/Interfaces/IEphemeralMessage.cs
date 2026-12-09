@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/EphemeralMessage" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TEphemeralMessage"/> See <a href="" /><br/>
+/// <see cref="TEphemeralMessage"/> See <a href="https://corefork.telegram.org/constructor/ephemeralMessage" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TEphemeralMessage), nameof(TEphemeralMessage))]
 public partial interface IEphemeralMessage : IObject

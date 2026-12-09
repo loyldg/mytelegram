@@ -6,10 +6,10 @@ namespace MyTelegram.Schema;
 /// Represents a <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible star gift, see here »</a> for more info.The sticker that represents the gift is contained in a <a href="https://corefork.telegram.org/constructor/starGiftAttributeModel">starGiftAttributeModel</a> object in <code>attributes</code>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftUnique" /></para>
 /// </summary>
-[TlObject(0x85f0a9cd)]
-public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
+[TlObject(0x87214192)]
+public sealed partial class TStarGiftUnique : IStarGift
 {
-    public uint ConstructorId => 0x85f0a9cd;
+    public uint ConstructorId => 0x87214192;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -21,7 +21,7 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
     public bool RequirePremium { get; set; }
 
     /// <summary>
-    /// Whether the gift can be bought only using Toncoins.
+    /// Whether the gift can be bought only using Grams.
     /// </summary>
     public bool ResaleTonOnly { get; set; }
 
@@ -31,22 +31,32 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
     public bool ThemeAvailable { get; set; }
 
     /// <summary>
-    ///  
+    /// This gift was already used as an ingredient for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting another collectible gift »</a>.
     /// </summary>
     public bool Burned { get; set; }
 
     /// <summary>
-    ///  
+    /// This collectible gift was obtained by <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>, not by upgrading a regular gift.
     /// </summary>
     public bool Crafted { get; set; }
 
+    public bool OnchainSale { get; set; }
+
+    public bool FixedSale { get; set; }
+
+    public bool MySale { get; set; }
+
+    public long? OfferMinAmount { get; set; }
+
+    public int? FeeBps { get; set; }
+
     /// <summary>
-    /// Identifier of the collectible gift.
+    /// Unique identifier of this collectible gift.
     /// </summary>
     public long Id { get; set; }
 
     /// <summary>
-    /// Unique ID of the gift.
+    /// ID of the regular gift from which this gift was upgraded (all collectible gifts upgraded from the same gift will have the same <code>gift_id</code>, with different attributes).
     /// </summary>
     public long GiftId { get; set; }
 
@@ -115,17 +125,17 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
     public MyTelegram.Schema.IPeer? ReleasedBy { get; set; }
 
     /// <summary>
-    /// Price of the gift.
+    /// Estimated price of the gift.
     /// </summary>
     public long? ValueAmount { get; set; }
 
     /// <summary>
-    /// Currency for the gift's price.
+    /// Currency for the gift's estimated price.
     /// </summary>
     public string? ValueCurrency { get; set; }
 
     /// <summary>
-    ///  
+    /// Estimated price of the gift in USD cents.
     /// </summary>
     public long? ValueUsdAmount { get; set; }
 
@@ -136,24 +146,24 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
     public MyTelegram.Schema.IPeer? ThemePeer { get; set; }
 
     /// <summary>
-    ///  
+    /// Can contain a <a href="https://corefork.telegram.org/api/colors#collectible-message-palettes">collectible message palette »</a>.
     /// See <a href="https://corefork.telegram.org/type/PeerColor" />
     /// </summary>
     public MyTelegram.Schema.IPeerColor? PeerColor { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the gift is currently <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted on the specified user or channel profile »</a>, while ownership remains with the TON wallet in <code>owner_address</code>.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? HostId { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, you can <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">send a purchase offer for this gift »</a>: the minimum offer price is specified in this flag.
     /// </summary>
     public int? OfferMinStars { get; set; }
 
     /// <summary>
-    ///  
+    /// Success probability, per 1000, contributed by this gift when it is used for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>.
     /// </summary>
     public int? CraftChancePermille { get; set; }
 
@@ -165,6 +175,11 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
         if (ThemeAvailable) { flags = flags.SetBit(9); }
         if (Burned) { flags = flags.SetBit(14); }
         if (Crafted) { flags = flags.SetBit(15); }
+        if (OnchainSale) { flags = flags.SetBit(17); }
+        if (FixedSale) { flags = flags.SetBit(19); }
+        if (MySale) { flags = flags.SetBit(21); }
+        if (/*OfferMinAmount != 0 &&*/ OfferMinAmount.HasValue) { flags = flags.SetBit(18); }
+        if (/*FeeBps != 0 && */FeeBps.HasValue) { flags = flags.SetBit(20); }
         if (OwnerId != null) { flags = flags.SetBit(0); }
         if (OwnerName != null) { flags = flags.SetBit(1); }
         if (OwnerAddress != null) { flags = flags.SetBit(2); }
@@ -187,6 +202,8 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
         var flags = CalculateFlags();
         writer.Write(ConstructorId);
         writer.Write(flags);
+        if (flags.IsBitSet(18)) { writer.Write(OfferMinAmount.Value); }
+        if (flags.IsBitSet(20)) { writer.Write(FeeBps.Value); }
         writer.Write(Id);
         writer.Write(GiftId);
         writer.Write(Title);
@@ -219,6 +236,11 @@ public sealed partial class TStarGiftUnique : ILayeredStarGiftUnique
         if (Flags.IsBitSet(9)) { ThemeAvailable = true; }
         if (Flags.IsBitSet(14)) { Burned = true; }
         if (Flags.IsBitSet(15)) { Crafted = true; }
+        if (Flags.IsBitSet(17)) { OnchainSale = true; }
+        if (Flags.IsBitSet(19)) { FixedSale = true; }
+        if (Flags.IsBitSet(21)) { MySale = true; }
+        if (Flags.IsBitSet(18)) { OfferMinAmount = buffer.ReadInt64(); }
+        if (Flags.IsBitSet(20)) { FeeBps = buffer.ReadInt32(); }
         Id = buffer.ReadInt64();
         GiftId = buffer.ReadInt64();
         Title = buffer.ReadString();

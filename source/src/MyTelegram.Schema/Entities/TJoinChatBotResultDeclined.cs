@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/joinChatBotResultDeclined" /></para>
 /// </summary>
 [TlObject(0xefa0194)]
 public sealed partial class TJoinChatBotResultDeclined : IJoinChatBotResult

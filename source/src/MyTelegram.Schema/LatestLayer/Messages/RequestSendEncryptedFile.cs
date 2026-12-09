@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 ENCRYPTION_DECLINED The secret chat was declined.</c></para>
 /// <para><c>400 FILE_EMTPY An empty file was provided.</c></para>
 /// <para><c>400 MD5_CHECKSUM_INVALID The MD5 checksums do not match.</c></para>
-/// <para><c>400 MSG_WAIT_FAILED A waiting call returned an error. </c></para>
+/// <para><c>400 MSG_WAIT_FAILED A waiting call returned an error.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendEncryptedFile" /></para>
 /// </summary>
 /// <remarks>
@@ -39,7 +39,7 @@ public sealed partial class RequestSendEncryptedFile : IRequest<MyTelegram.Schem
     public MyTelegram.Schema.IInputEncryptedChat Peer { get; set; }
 
     /// <summary>
-    /// Unique client message ID necessary to prevent message resending
+    /// Unique client message ID necessary to prevent message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

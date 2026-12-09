@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Auth;
 /// <para><c>406 PHONE_NUMBER_INVALID The phone number is invalid.</c></para>
 /// <para><c>400 PHONE_NUMBER_UNOCCUPIED The phone number is not yet being used.</c></para>
 /// <para><c>500 SIGN_IN_FAILED Failure while signing in.</c></para>
-/// <para><c>406 UPDATE_APP_TO_LOGIN Please update your client to login. </c></para>
+/// <para><c>406 UPDATE_APP_TO_LOGIN Please update your client to login.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.signIn" /></para>
 /// </summary>
 /// <remarks>

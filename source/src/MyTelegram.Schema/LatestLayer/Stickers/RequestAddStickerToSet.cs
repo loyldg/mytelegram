@@ -10,7 +10,7 @@ namespace MyTelegram.Schema.Stickers;
 /// <para><c>406 STICKERSET_INVALID The provided sticker set is invalid.</c></para>
 /// <para><c>400 STICKERS_TOO_MUCH There are too many stickers in this stickerpack, you can't add any more.</c></para>
 /// <para><c>400 STICKER_PNG_NOPNG One of the specified stickers is not a valid PNG file.</c></para>
-/// <para><c>400 STICKER_TGS_NOTGS Invalid TGS sticker provided. </c></para>
+/// <para><c>400 STICKER_TGS_NOTGS Invalid TGS sticker provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stickers.addStickerToSet" /></para>
 /// </summary>
 /// <remarks>

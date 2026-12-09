@@ -25,7 +25,7 @@ public sealed partial class RequestAcceptUrlAuth : IRequest<MyTelegram.Schema.IU
     public bool WriteAllowed { get; set; }
 
     /// <summary>
-    ///  
+    /// Set this flag to share the user's phone number with the bot (if requested via <a href="https://corefork.telegram.org/constructor/urlAuthResultRequest">urlAuthResultRequest</a>.<code>request_phone_number</code> and consented to by the user)
     /// </summary>
     public bool SharePhoneNumber { get; set; }
 
@@ -51,7 +51,7 @@ public sealed partial class RequestAcceptUrlAuth : IRequest<MyTelegram.Schema.IU
     public string? Url { get; set; }
 
     /// <summary>
-    ///  
+    /// If <a href="https://corefork.telegram.org/constructor/urlAuthResultRequest">urlAuthResultRequest</a>.<code>match_codes</code> was set, the emoji or code selected by the user from the provided list; must always be provided when <code>match_codes</code> is set, even if <code>match_codes_first</code> was set and the code was already validated via <a href="https://corefork.telegram.org/method/messages.checkUrlAuthMatchCode">messages.checkUrlAuthMatchCode</a>
     /// </summary>
     public string? MatchCode { get; set; }
 

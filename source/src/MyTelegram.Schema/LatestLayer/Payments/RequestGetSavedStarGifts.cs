@@ -3,13 +3,13 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// Fetch the full list of <a href="https://corefork.telegram.org/api/gifts">gifts</a> owned by a peer.Note that unlike what the name suggests, the method can be used to fetch both "saved" and "unsaved" gifts (aka gifts both pinned and not pinned) to the profile, depending on the passed flags.
+/// Fetch the full list of <a href="https://corefork.telegram.org/api/gifts#list-all-received-gifts">gifts »</a> owned, received or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted »</a> by a peer.Note that unlike what the name suggests, the method can be used to fetch both "saved" and "unsaved" gifts (aka gifts both pinned and not pinned) to the profile, depending on the passed flags.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 BUSINESS_CONNECTION_INVALID The <code>connection_id</code> passed to the wrapping <a href="https://corefork.telegram.org/api/business">invokeWithBusinessConnection</a> call is invalid.</c></para>
-/// <para><c>400 COLLECTION_ID_INVALID  </c></para>
+/// <para><c>400 COLLECTION_ID_INVALID The specified collection ID is invalid.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getSavedStarGifts" /></para>
 /// </summary>
 /// <remarks>
@@ -61,17 +61,17 @@ public sealed partial class RequestGetSavedStarGifts : IRequest<MyTelegram.Schem
     public bool ExcludeUnupgradable { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, only returns <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gifts</a> whose palette can be used as a <a href="https://corefork.telegram.org/api/colors#collectible-message-palettes">collectible message palette »</a>.
     /// </summary>
     public bool PeerColorAvailable { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, excludes <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gifts »</a>, returning only gifts owned or received by <code>peer</code>.
     /// </summary>
     public bool ExcludeHosted { get; set; }
 
     /// <summary>
-    /// Fetch only gifts owned by the specified peer, such as: a user, with peer=<a href="https://corefork.telegram.org/constructor/inputPeerUser">inputPeerUser</a>; a channel, with peer=<a href="https://corefork.telegram.org/constructor/inputPeerChannel">inputPeerChannel</a>; a <a href="https://corefork.telegram.org/api/bots/connected-business-bots">connected business user</a> (when executing the method as a bot, over the business connection), with peer=<a href="https://corefork.telegram.org/constructor/inputPeerUser">inputPeerUser</a>.
+    /// Fetch only gifts owned, received or <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted »</a> by the specified peer, such as: a user, with peer=<a href="https://corefork.telegram.org/constructor/inputPeerUser">inputPeerUser</a>; a channel, with peer=<a href="https://corefork.telegram.org/constructor/inputPeerChannel">inputPeerChannel</a>; a <a href="https://corefork.telegram.org/api/bots/connected-business-bots">connected business user »</a> (when executing the method as a bot, over the business connection), with peer=<a href="https://corefork.telegram.org/constructor/inputPeerUser">inputPeerUser</a>.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }

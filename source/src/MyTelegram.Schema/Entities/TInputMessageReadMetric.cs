@@ -3,27 +3,69 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Read metric for a single message exposure, describing how long the message was visible in the chat viewport.
+/// <para>See <a href="https://corefork.telegram.org/constructor/inputMessageReadMetric" /></para>
 /// </summary>
-[TlObject(0x402b4495)]
+[TlObject(0xea8fc40d)]
 public sealed partial class TInputMessageReadMetric : IInputMessageReadMetric
 {
-    public uint ConstructorId => 0x402b4495;
+    public uint ConstructorId => 0xea8fc40d;
+    /// <summary>
+    /// ID of the message
+    /// </summary>
     public int MsgId { get; set; }
 
+    /// <summary>
+    /// Random non-zero 64-bit ID generated for this exposure
+    /// </summary>
     public long ViewId { get; set; }
 
+    /// <summary>
+    /// Total exposure time in milliseconds of at least one pixel of the message, after the 300 ms entry grace period
+    /// </summary>
     public int TimeInViewMs { get; set; }
 
+    /// <summary>
+    /// Part of <code>time_in_view_ms</code> accumulated while the user is active
+    /// </summary>
     public int ActiveTimeInViewMs { get; set; }
 
+    /// <summary>
+    /// <code>round(max_message_height * 1000 / max_viewport_height)</code>, may exceed 1000 when the message is taller than the viewport
+    /// </summary>
     public int HeightToViewportRatioPermille { get; set; }
 
+    /// <summary>
+    /// <code>round(max_seen_vertical_range * 1000 / max_message_height)</code>, clamped to the 0–1000 range
+    /// </summary>
     public int SeenRangeRatioPermille { get; set; }
 
+    public int Flags { get; set; }
+
+    public long? RecommendationId { get; set; }
+
+    public int? RecommendationRank { get; set; }
+
+    public string? RecommendationRole { get; set; }
+
+    public string? Surface { get; set; }
+
+    public int? EventTime { get; set; }
+
+    public int CalculateFlags()
+    {
+        var flags = 0;
+        if (/*RecommendationId != 0 &&*/ RecommendationId.HasValue) { flags = flags.SetBit(0); }
+        if (/*RecommendationRank != 0 && */RecommendationRank.HasValue) { flags = flags.SetBit(1); }
+        if (RecommendationRole != null) { flags = flags.SetBit(2); }
+        if (Surface != null) { flags = flags.SetBit(3); }
+        if (/*EventTime != 0 && */EventTime.HasValue) { flags = flags.SetBit(4); }
+        return flags;
+    }
 
     public void Serialize(IBufferWriter<byte> writer)
     {
+        var flags = CalculateFlags();
         writer.Write(ConstructorId);
         writer.Write(MsgId);
         writer.Write(ViewId);
@@ -31,6 +73,12 @@ public sealed partial class TInputMessageReadMetric : IInputMessageReadMetric
         writer.Write(ActiveTimeInViewMs);
         writer.Write(HeightToViewportRatioPermille);
         writer.Write(SeenRangeRatioPermille);
+        writer.Write(flags);
+        if (flags.IsBitSet(0)) { writer.Write(RecommendationId.Value); }
+        if (flags.IsBitSet(1)) { writer.Write(RecommendationRank.Value); }
+        if (flags.IsBitSet(2)) { writer.Write(RecommendationRole); }
+        if (flags.IsBitSet(3)) { writer.Write(Surface); }
+        if (flags.IsBitSet(4)) { writer.Write(EventTime.Value); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -41,5 +89,11 @@ public sealed partial class TInputMessageReadMetric : IInputMessageReadMetric
         ActiveTimeInViewMs = buffer.ReadInt32();
         HeightToViewportRatioPermille = buffer.ReadInt32();
         SeenRangeRatioPermille = buffer.ReadInt32();
+        Flags = buffer.ReadInt32();
+        if (Flags.IsBitSet(0)) { RecommendationId = buffer.ReadInt64(); }
+        if (Flags.IsBitSet(1)) { RecommendationRank = buffer.ReadInt32(); }
+        if (Flags.IsBitSet(2)) { RecommendationRole = buffer.ReadString(); }
+        if (Flags.IsBitSet(3)) { Surface = buffer.ReadString(); }
+        if (Flags.IsBitSet(4)) { EventTime = buffer.ReadInt32(); }
     }
 }

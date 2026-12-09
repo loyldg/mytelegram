@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 SUBSCRIPTION_ID_INVALID The specified subscription_id is invalid. </c></para>
+/// <para><c>400 SUBSCRIPTION_ID_INVALID The specified subscription_id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getStarsTransactions" /></para>
 /// </summary>
 /// <remarks>
@@ -40,7 +40,7 @@ public sealed partial class RequestGetStarsTransactions : IRequest<MyTelegram.Sc
     public bool Ascending { get; set; }
 
     /// <summary>
-    /// If set, returns the channel/ad revenue transactions in nanotons, instead.
+    /// If set, returns the channel/ad revenue transactions in nanograms, instead.
     /// </summary>
     public bool Ton { get; set; }
 

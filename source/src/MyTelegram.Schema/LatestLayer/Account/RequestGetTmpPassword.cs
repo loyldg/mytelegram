@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PASSWORD_HASH_INVALID The provided password hash is invalid.</c></para>
 /// <para><c>400 SRP_A_INVALID The specified inputCheckPasswordSRP.A value is invalid.</c></para>
-/// <para><c>400 TMP_PASSWORD_DISABLED The temporary password is disabled. </c></para>
+/// <para><c>400 TMP_PASSWORD_DISABLED The temporary password is disabled.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.getTmpPassword" /></para>
 /// </summary>
 /// <remarks>

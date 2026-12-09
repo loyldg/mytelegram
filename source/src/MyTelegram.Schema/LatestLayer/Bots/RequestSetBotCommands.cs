@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Bots;
 /// <para><c>400 LANG_CODE_INVALID The specified language code is invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/bots.setBotCommands" /></para>
 /// </summary>
 /// <remarks>

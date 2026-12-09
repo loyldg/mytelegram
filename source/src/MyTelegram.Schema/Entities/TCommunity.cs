@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/community" /></para>
 /// </summary>
 [TlObject(0x65efe954)]
 public sealed partial class TCommunity : IChat
@@ -65,7 +65,7 @@ public sealed partial class TCommunity : IChat
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);

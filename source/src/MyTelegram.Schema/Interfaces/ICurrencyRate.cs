@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/CurrencyRate" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TCurrencyRate"/> See <a href="" /><br/>
+/// <see cref="TCurrencyRate"/> See <a href="https://corefork.telegram.org/constructor/currencyRate" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TCurrencyRate), nameof(TCurrencyRate))]
 public partial interface ICurrencyRate : IObject

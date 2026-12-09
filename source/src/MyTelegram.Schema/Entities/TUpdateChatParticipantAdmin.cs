@@ -27,7 +27,7 @@ public sealed partial class TUpdateChatParticipantAdmin : IUpdate
     public bool IsAdmin { get; set; }
 
     /// <summary>
-    /// Used in basic groups to reorder updates and make sure that all of them was received.
+    /// Used similarly to <code>pts</code> values to deduplicate/update outdated chat information as specified <a href="https://corefork.telegram.org/api/peers#basic-group-updates">here »</a>.
     /// </summary>
     public int Version { get; set; }
 

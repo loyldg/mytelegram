@@ -12,7 +12,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PARTICIPANT_ID_INVALID The specified participant ID is invalid.</c></para>
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
-/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel. </c></para>
+/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getParticipant" /></para>
 /// </summary>
 /// <remarks>

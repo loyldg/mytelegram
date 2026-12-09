@@ -3,16 +3,20 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Fetch the list of saved <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tones »</a> of the current user.
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.getTones" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xabd59201)]
 public sealed partial class RequestGetTones : IRequest<MyTelegram.Schema.AiCompose.ITones>
 {
     public uint ConstructorId => 0xabd59201;
 
+    /// <summary>
+    /// Hash from a previously cached <a href="https://corefork.telegram.org/constructor/aicompose.tones">aicompose.tones</a>.<code>hash</code> to avoid refetching the list if it hasn't changed; initially 0.
+    /// </summary>
     public long Hash { get; set; }
 
 

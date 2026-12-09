@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Help;
 /// Accept the new terms of service
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid. </c></para>
+/// <para><c>400 DATA_JSON_INVALID The provided JSON data is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/help.acceptTermsOfService" /></para>
 /// </summary>
 /// <remarks>

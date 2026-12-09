@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Identifies an endpoint that can be used to connect to the other user in a phone call
+/// DEPRECATED (libtgvoip): Identifies an endpoint that can be used to connect to the other user in a phone call
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneConnection" /></para>
 /// </summary>
 [TlObject(0x9cc123c7)]

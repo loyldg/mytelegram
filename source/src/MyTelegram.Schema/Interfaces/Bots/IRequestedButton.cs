@@ -3,14 +3,18 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Contains the Mini App request ID generated when a bot prepares a peer request button, see <a href="https://corefork.telegram.org/api/bots/buttons#requesting-peers-via-mini-apps">here »</a> for more info.
+/// <para>See <a href="https://corefork.telegram.org/type/bots.RequestedButton" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TRequestedButton"/> See <a href="" /><br/>
+/// <see cref="TRequestedButton"/> See <a href="https://corefork.telegram.org/constructor/bots.requestedButton" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TRequestedButton), nameof(TRequestedButton))]
 public partial interface IRequestedButton : IObject
 {
+    /// <summary>
+    /// Mini App request ID, to be passed by the bot to the Mini App and then back to <a href="https://corefork.telegram.org/method/bots.getRequestedWebViewButton">bots.getRequestedWebViewButton</a> and <a href="https://corefork.telegram.org/method/messages.sendBotRequestedPeer">messages.sendBotRequestedPeer</a>
+    /// </summary>
     string WebappReqId { get; set; }
 }

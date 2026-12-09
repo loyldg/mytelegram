@@ -22,12 +22,16 @@ public sealed partial class TStarGiftAttributePattern : IStarGiftAttribute
     public MyTelegram.Schema.IDocument Document { get; set; }
 
     /// <summary>
-    ///  
+    /// Rarity of this pattern.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAttributeRarity" />
     /// </summary>
     public MyTelegram.Schema.IStarGiftAttributeRarity Rarity { get; set; }
 
+    /// <summary>
+    /// Compatibility field preserved for historical data.
+    /// </summary>
     public int RarityPermille { get; set; }
+
 
     public void Serialize(IBufferWriter<byte> writer)
     {

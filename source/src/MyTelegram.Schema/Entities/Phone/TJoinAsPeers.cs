@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// A list of peers that can be used to join a group call, presenting yourself as a specific user/channel.
+/// Contains the peers that may be used to join a video chat/livestream, see <a href="https://corefork.telegram.org/api/group-calls#joining-a-group-call-on-behalf-of-owned-channels">joining on behalf of owned channels »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phone.joinAsPeers" /></para>
 /// </summary>
 [TlObject(0xafe5623f)]

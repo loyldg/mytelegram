@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// The <a href="https://corefork.telegram.org/api/forum#forum-topics">pinned topics</a> of a forum have changed.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updatePinnedForumTopics" /></para>
 /// </summary>
 [TlObject(0xdef143d0)]
@@ -15,13 +16,13 @@ public sealed partial class TUpdatePinnedForumTopics : IUpdate
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// The supergroup forum, private chat (for forum-enabled bots) or bot forum (for users) where the topic is located.
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Ordered list containing the IDs of all pinned topics.
     /// </summary>
     public TVector<int>? Order { get; set; }
 

@@ -7,7 +7,7 @@ namespace MyTelegram.Schema;
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatFull" /></para>
 /// </summary>
 [TlObject(0x2633421b)]
-public sealed partial class TChatFull : IChatFull//, ILayeredChatFull
+public sealed partial class TChatFull : IChatFull
 {
     public uint ConstructorId => 0x2633421b;
     /// <summary>
@@ -83,7 +83,7 @@ public sealed partial class TChatFull : IChatFull//, ILayeredChatFull
     public int? FolderId { get; set; }
 
     /// <summary>
-    /// Group call information
+    /// Active or scheduled <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat »</a> associated with this basic group
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall? Call { get; set; }
@@ -94,7 +94,7 @@ public sealed partial class TChatFull : IChatFull//, ILayeredChatFull
     public int? TtlPeriod { get; set; }
 
     /// <summary>
-    /// When using <a href="https://corefork.telegram.org/method/phone.getGroupCallJoinAs">phone.getGroupCallJoinAs</a> to get a list of peers that can be used to join a group call, this field indicates the peer that should be selected by default.
+    /// Explicitly saved default peer used to join this group's <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat »</a>; if absent, the current user is used
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? GroupcallDefaultJoinAs { get; set; }

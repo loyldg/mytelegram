@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <a href="https://instantview.telegram.org/">Instant view</a> page
+/// <a href="https://instantview.telegram.org">Instant view</a> page
 /// <para>See <a href="https://corefork.telegram.org/type/Page" /></para>
 /// </summary>
 /// <remarks>

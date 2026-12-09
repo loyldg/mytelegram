@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Send confirmation code to cancel account deletion, for more info <a href="https://corefork.telegram.org/api/account-deletion">click here »</a>
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 HASH_INVALID The provided hash is invalid. </c></para>
+/// <para><c>400 HASH_INVALID The provided hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.sendConfirmPhoneCode" /></para>
 /// </summary>
 /// <remarks>

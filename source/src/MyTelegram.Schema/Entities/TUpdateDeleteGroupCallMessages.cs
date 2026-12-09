@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Indicates that messages were deleted from the <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">in-call message overlay »</a> of a video chat/livestream or live story, including in RTMP mode.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateDeleteGroupCallMessages" /></para>
 /// </summary>
 [TlObject(0x3e85e92c)]
@@ -10,13 +11,13 @@ public sealed partial class TUpdateDeleteGroupCallMessages : IUpdate
 {
     public uint ConstructorId => 0x3e85e92c;
     /// <summary>
-    ///  
+    /// Video chat/livestream or live story from which the messages were deleted
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// IDs of the deleted in-call messages
     /// </summary>
     public TVector<int> Messages { get; set; }
 

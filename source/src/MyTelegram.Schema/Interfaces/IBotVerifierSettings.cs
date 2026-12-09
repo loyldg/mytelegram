@@ -32,6 +32,4 @@ public partial interface IBotVerifierSettings : IObject
     /// The name of the organization that provides the verification
     /// </summary>
     string Company { get; set; }
-
-    ITextWithEntities? CustomDescription { get; set; }
 }

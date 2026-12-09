@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
 /// <para><c>400 ENCRYPTION_ALREADY_ACCEPTED Secret chat already accepted.</c></para>
-/// <para><c>400 ENCRYPTION_ALREADY_DECLINED The secret chat was already declined. </c></para>
+/// <para><c>400 ENCRYPTION_ALREADY_DECLINED The secret chat was already declined.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.acceptEncryption" /></para>
 /// </summary>
 /// <remarks>

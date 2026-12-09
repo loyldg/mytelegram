@@ -3,17 +3,18 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Send an offer to purchase a <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">collectible gift »</a>, see <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">here »</a> for the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 INPUT_STARS_AMOUNT_INVALID  </c></para>
-/// <para><c>400 INPUT_STARS_NANOS_INVALID  </c></para>
+/// <para><c>400 INPUT_STARS_AMOUNT_INVALID The specified offer amount in stars is invalid, see <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">here »</a> for the allowed range.</c></para>
+/// <para><c>400 INPUT_STARS_NANOS_INVALID The specified offer amount in nanotons is invalid, see <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">here »</a> for the allowed range.</c></para>
 /// <para><c>400 INVOICE_INVALID The specified invoice is invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 RESELL_STARS_TOO_FEW  </c></para>
-/// <para><c>400 RESELL_STARS_TOO_MUCH  </c></para>
-/// <para><c>400 STARGIFT_OFFER_INVALID  </c></para>
-/// <para><c>400 STARGIFT_OFFER_NOT_ALLOWED  </c></para>
-/// <para><c>400 STARGIFT_SLUG_INVALID The specified gift slug is invalid. </c></para>
+/// <para><c>400 RESELL_STARS_TOO_FEW The offered price is too low.</c></para>
+/// <para><c>400 RESELL_STARS_TOO_MUCH The offered price is too high.</c></para>
+/// <para><c>400 STARGIFT_OFFER_INVALID The specified offer amount is invalid.</c></para>
+/// <para><c>400 STARGIFT_OFFER_NOT_ALLOWED You can't send a purchase offer for this gift.</c></para>
+/// <para><c>400 STARGIFT_SLUG_INVALID The specified gift slug is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.sendStarGiftOffer" /></para>
 /// </summary>
 /// <remarks>
@@ -30,34 +31,34 @@ public sealed partial class RequestSendStarGiftOffer : IRequest<MyTelegram.Schem
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Owner of the collectible gift: equal to <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a>.<code>owner_id</code>.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Identifier of the collectible gift: equal to <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a>.<code>slug</code>.
     /// </summary>
     public string Slug { get; set; }
 
     /// <summary>
-    ///  
+    /// Offer price, in stars or TON.
     /// See <a href="https://corefork.telegram.org/type/StarsAmount" />
     /// </summary>
     public MyTelegram.Schema.IStarsAmount Price { get; set; }
 
     /// <summary>
-    ///  
+    /// Duration of the offer, in seconds: must be one of <code>21600</code>, <code>43200</code>, <code>86400</code>, <code>129600</code>, <code>172800</code>, or <code>259200</code>; can also be <code>120</code> in test mode.
     /// </summary>
     public int Duration { get; set; }
 
     /// <summary>
-    ///  
+    /// Random 64-bit identifier used to avoid sending the same offer twice in case of network issues. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
     /// <summary>
-    ///  
+    /// If the destination peer has <a href="https://corefork.telegram.org/api/paid-messages">paid messages »</a> enabled, specifies the amount of <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a> the sending user has agreed to pay in order to send the offer (in addition to the amount for the offer itself, contained in <code>price</code>).
     /// </summary>
     public long? AllowPaidStars { get; set; }
 

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Broadcast a blockchain block to all members of a conference call, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls">here »</a> for more info.
+/// Submit a verification message to conference call subchain <code>1</code>, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls#subchains">subchains »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.sendConferenceCallBroadcast" /></para>
 /// </summary>
 /// <remarks>
@@ -18,13 +18,13 @@ public sealed partial class RequestSendConferenceCallBroadcast : IRequest<MyTele
     public uint ConstructorId => 0xc6701900;
 
     /// <summary>
-    /// The conference where to broadcast the block.
+    /// Conference whose verification subchain should receive the message
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// The block to broadcast.
+    /// Serialized <code>e2e.chain.GroupBroadcast</code> verification message.
     /// </summary>
     public ReadOnlyMemory<byte> Block { get; set; }
 

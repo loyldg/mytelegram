@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>403 CHAT_WRITE_FORBIDDEN You can't write in this chat.</c></para>
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
-/// <para><c>400 PARTICIPANT_ID_INVALID The specified participant ID is invalid. </c></para>
+/// <para><c>400 PARTICIPANT_ID_INVALID The specified participant ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.deleteParticipantHistory" /></para>
 /// </summary>
 /// <remarks>

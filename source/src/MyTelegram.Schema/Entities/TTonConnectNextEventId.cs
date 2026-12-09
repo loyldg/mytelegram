@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/tonConnectNextEventId" /></para>
 /// </summary>
 [TlObject(0x582464e3)]
 public sealed partial class TTonConnectNextEventId : ITonConnectNextEventId

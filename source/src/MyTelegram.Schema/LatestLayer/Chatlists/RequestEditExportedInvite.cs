@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Chatlists;
 /// <para><c>400 FILTER_NOT_SUPPORTED The specified filter cannot be used in this context.</c></para>
 /// <para><c>400 INVITE_SLUG_EMPTY The specified invite slug is empty.</c></para>
 /// <para><c>400 INVITE_SLUG_EXPIRED The specified chat folder link has expired.</c></para>
-/// <para><c>400 PEERS_LIST_EMPTY The specified list of peers is empty. </c></para>
+/// <para><c>400 PEERS_LIST_EMPTY The specified list of peers is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/chatlists.editExportedInvite" /></para>
 /// </summary>
 /// <remarks>

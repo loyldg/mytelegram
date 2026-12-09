@@ -71,7 +71,7 @@ public sealed partial class TInputMediaUploadedDocument : IInputMedia
     public int? VideoTimestamp { get; set; }
 
     /// <summary>
-    /// Time to live in seconds of self-destructing document
+    /// Time to live of self-destructing document, can be <code>0</code> to disable self-destruction, <code>0x7FFFFFFF</code> to self-destruct the document immediately after it's played; otherwise self-destructs <code>ttl_seconds</code> after it's played.
     /// </summary>
     public int? TtlSeconds { get; set; }
 

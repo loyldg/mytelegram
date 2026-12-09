@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Ephemeral;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/ephemeral.getCallbackAnswer" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x3fa464c8)]
 public sealed partial class RequestGetCallbackAnswer : IRequest<MyTelegram.Schema.Messages.IBotCallbackAnswer>

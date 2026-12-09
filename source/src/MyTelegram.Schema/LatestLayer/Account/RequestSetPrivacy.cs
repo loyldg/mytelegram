@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PRIVACY_KEY_INVALID The privacy key is invalid.</c></para>
 /// <para><c>400 PRIVACY_TOO_LONG Too many privacy rules were specified, the current limit is 1000.</c></para>
-/// <para><c>400 PRIVACY_VALUE_INVALID The specified privacy rule combination is invalid. </c></para>
+/// <para><c>400 PRIVACY_VALUE_INVALID The specified privacy rule combination is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.setPrivacy" /></para>
 /// </summary>
 /// <remarks>

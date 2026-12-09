@@ -24,7 +24,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 PHOTO_SAVE_FILE_INVALID Internal issues, try again later.</c></para>
 /// <para><c>400 USER_BANNED_IN_CHANNEL You're banned from sending messages in supergroups/channels.</c></para>
 /// <para><c>400 VOICE_MESSAGES_FORBIDDEN This user's privacy settings forbid you from sending voice messages.</c></para>
-/// <para><c>400 WEBPAGE_CURL_FAILED Failure while fetching the webpage with cURL. </c></para>
+/// <para><c>400 WEBPAGE_CURL_FAILED Failure while fetching the webpage with cURL.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.uploadMedia" /></para>
 /// </summary>
 /// <remarks>

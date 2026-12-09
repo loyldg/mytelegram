@@ -24,22 +24,22 @@ namespace MyTelegram.Schema;
 /// <see cref="TTextPhone"/> See <a href="https://corefork.telegram.org/constructor/textPhone" /><br/>
 /// <see cref="TTextImage"/> See <a href="https://corefork.telegram.org/constructor/textImage" /><br/>
 /// <see cref="TTextAnchor"/> See <a href="https://corefork.telegram.org/constructor/textAnchor" /><br/>
-/// <see cref="TTextMath"/> See <a href="" /><br/>
-/// <see cref="TTextCustomEmoji"/> See <a href="" /><br/>
-/// <see cref="TTextSpoiler"/> See <a href="" /><br/>
-/// <see cref="TTextMention"/> See <a href="" /><br/>
-/// <see cref="TTextHashtag"/> See <a href="" /><br/>
-/// <see cref="TTextBotCommand"/> See <a href="" /><br/>
-/// <see cref="TTextCashtag"/> See <a href="" /><br/>
-/// <see cref="TTextAutoUrl"/> See <a href="" /><br/>
-/// <see cref="TTextAutoEmail"/> See <a href="" /><br/>
-/// <see cref="TTextAutoPhone"/> See <a href="" /><br/>
-/// <see cref="TTextBankCard"/> See <a href="" /><br/>
-/// <see cref="TTextMentionName"/> See <a href="" /><br/>
-/// <see cref="TTextDate"/> See <a href="" /><br/>
-/// <see cref="TTextDiff"/> See <a href="" /><br/>
-/// <see cref="TTextButton"/> See <a href="" /><br/>
-/// <see cref="TTextTonAddress"/> See <a href="" /><br/>
+/// <see cref="TTextMath"/> See <a href="https://corefork.telegram.org/constructor/textMath" /><br/>
+/// <see cref="TTextCustomEmoji"/> See <a href="https://corefork.telegram.org/constructor/textCustomEmoji" /><br/>
+/// <see cref="TTextSpoiler"/> See <a href="https://corefork.telegram.org/constructor/textSpoiler" /><br/>
+/// <see cref="TTextMention"/> See <a href="https://corefork.telegram.org/constructor/textMention" /><br/>
+/// <see cref="TTextHashtag"/> See <a href="https://corefork.telegram.org/constructor/textHashtag" /><br/>
+/// <see cref="TTextBotCommand"/> See <a href="https://corefork.telegram.org/constructor/textBotCommand" /><br/>
+/// <see cref="TTextCashtag"/> See <a href="https://corefork.telegram.org/constructor/textCashtag" /><br/>
+/// <see cref="TTextAutoUrl"/> See <a href="https://corefork.telegram.org/constructor/textAutoUrl" /><br/>
+/// <see cref="TTextAutoEmail"/> See <a href="https://corefork.telegram.org/constructor/textAutoEmail" /><br/>
+/// <see cref="TTextAutoPhone"/> See <a href="https://corefork.telegram.org/constructor/textAutoPhone" /><br/>
+/// <see cref="TTextBankCard"/> See <a href="https://corefork.telegram.org/constructor/textBankCard" /><br/>
+/// <see cref="TTextMentionName"/> See <a href="https://corefork.telegram.org/constructor/textMentionName" /><br/>
+/// <see cref="TTextDate"/> See <a href="https://corefork.telegram.org/constructor/textDate" /><br/>
+/// <see cref="TTextDiff"/> See <a href="https://corefork.telegram.org/constructor/textDiff" /><br/>
+/// <see cref="TTextButton"/> See <a href="https://corefork.telegram.org/constructor/textButton" /><br/>
+/// <see cref="TTextTonAddress"/> See <a href="https://corefork.telegram.org/constructor/textTonAddress" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTextEmpty), nameof(TTextEmpty))]
 [JsonDerivedType(typeof(TTextPlain), nameof(TTextPlain))]

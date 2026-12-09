@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/messages.TranslatedRichMessage" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TTranslatedRichMessage"/> See <a href="" /><br/>
+/// <see cref="TTranslatedRichMessage"/> See <a href="https://corefork.telegram.org/constructor/messages.translatedRichMessage" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TTranslatedRichMessage), nameof(TTranslatedRichMessage))]
 public partial interface ITranslatedRichMessage : IObject

@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema.Account;
 
 /// <summary>
-/// Activate or deactivate a purchased <a href="https://fragment.com/">fragment.com</a> username associated to the currently logged-in user.
+/// Activate or deactivate a purchased <a href="https://fragment.com">fragment.com</a> username associated to the currently logged-in user.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 USERNAMES_ACTIVE_TOO_MUCH The maximum number of active usernames was reached.</c></para>
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
-/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified. </c></para>
+/// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.toggleUsername" /></para>
 /// </summary>
 /// <remarks>

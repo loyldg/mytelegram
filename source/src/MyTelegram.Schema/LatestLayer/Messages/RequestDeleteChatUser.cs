@@ -11,7 +11,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 INPUT_USER_DEACTIVATED The specified user was deleted.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
-/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel. </c></para>
+/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.deleteChatUser" /></para>
 /// </summary>
 /// <remarks>

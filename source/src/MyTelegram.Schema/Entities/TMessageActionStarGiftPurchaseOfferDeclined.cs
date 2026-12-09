@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// A <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">collectible gift purchase offer »</a> was declined, or the offer expired, see <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">here »</a> for the full flow.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionStarGiftPurchaseOfferDeclined" /></para>
 /// </summary>
 [TlObject(0x73ada76b)]
@@ -15,18 +16,18 @@ public sealed partial class TMessageActionStarGiftPurchaseOfferDeclined : IMessa
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, the owner didn't act before the <a href="https://corefork.telegram.org/constructor/messageActionStarGiftPurchaseOffer">messageActionStarGiftPurchaseOffer</a>.<code>expires_at</code> deadline and the offer expired automatically; otherwise, the owner explicitly declined the offer.
     /// </summary>
     public bool Expired { get; set; }
 
     /// <summary>
-    ///  
+    /// The collectible gift the declined or expired offer was about.
     /// See <a href="https://corefork.telegram.org/type/StarGift" />
     /// </summary>
     public MyTelegram.Schema.IStarGift Gift { get; set; }
 
     /// <summary>
-    ///  
+    /// Offered price that is refunded automatically to the buyer.
     /// See <a href="https://corefork.telegram.org/type/StarsAmount" />
     /// </summary>
     public MyTelegram.Schema.IStarsAmount Price { get; set; }

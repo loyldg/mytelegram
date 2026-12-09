@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Communities;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/communities.participantJoinedChats" /></para>
 /// </summary>
 [TlObject(0x8d78512a)]
 public sealed partial class TParticipantJoinedChats : IParticipantJoinedChats

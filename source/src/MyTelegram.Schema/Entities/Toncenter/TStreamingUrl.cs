@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/toncenter.streamingUrl" /></para>
 /// </summary>
 [TlObject(0x19887601)]
 public sealed partial class TStreamingUrl : IStreamingUrl

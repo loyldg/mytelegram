@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Service message: emitted to a supergroup when <a href="https://corefork.telegram.org/api/channel#leaving-groups-channels">ownership transfer completes after the old owner left the group »</a> (7 days after the old owner left without rejoining), indicating that ownership has been transferred to a new owner.Sent from the user ID of the old owner.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionChangeCreator" /></para>
 /// </summary>
 [TlObject(0xe188503b)]
@@ -10,7 +11,7 @@ public sealed partial class TMessageActionChangeCreator : IMessageAction
 {
     public uint ConstructorId => 0xe188503b;
     /// <summary>
-    ///  
+    /// The ID of the user who became the new owner of the group/channel.
     /// </summary>
     public long NewCreatorId { get; set; }
 

@@ -36,20 +36,38 @@ public sealed partial class TPoll : IPoll
     public bool MultipleChoice { get; set; }
 
     /// <summary>
-    /// Whether this is a quiz (with wrong and correct answers, results shown in the return type)
+    /// Whether this is a quiz (with wrong and correct answers, results shown in the return type). <br/>When creating a poll, the correct answers are specified in <a href="https://corefork.telegram.org/constructor/inputMediaPoll">inputMediaPoll</a>.<code>correct_answers</code>.
     /// </summary>
     public bool Quiz { get; set; }
 
+    /// <summary>
+    /// Whether users can add new answer options after the poll is created, see <a href="https://corefork.telegram.org/api/poll#open-answer-polls">open-answer polls »</a>
+    /// </summary>
     public bool OpenAnswers { get; set; }
 
+    /// <summary>
+    /// If set, users cannot change their vote after casting it
+    /// </summary>
     public bool RevotingDisabled { get; set; }
 
+    /// <summary>
+    /// Whether answer options are displayed in a randomized order to each user
+    /// </summary>
     public bool ShuffleAnswers { get; set; }
 
+    /// <summary>
+    /// Whether vote results are hidden from all participants until the poll is closed
+    /// </summary>
     public bool HideResultsUntilClose { get; set; }
 
+    /// <summary>
+    /// Whether the current user created this poll
+    /// </summary>
     public bool Creator { get; set; }
 
+    /// <summary>
+    /// Whether only subscribers can vote: a user may vote only if they are currently a member of the channel/supergroup and joined it at least 24 hours before the poll was posted, see <a href="https://corefork.telegram.org/api/poll#subscriber-only-polls">subscriber-only polls »</a>.
+    /// </summary>
     public bool SubscribersOnly { get; set; }
 
     /// <summary>
@@ -65,17 +83,23 @@ public sealed partial class TPoll : IPoll
     public TVector<MyTelegram.Schema.IPollAnswer> Answers { get; set; }
 
     /// <summary>
-    /// Amount of time in seconds the poll will be active after creation, 5-600. Can't be used together with close_date.
+    /// Amount of time in seconds the poll will be active after creation, up to <a href="https://corefork.telegram.org/api/config#poll-close-period-max"><code>poll_close_period_max</code> »</a> seconds. Can't be used together with close_date.
     /// </summary>
     public int? ClosePeriod { get; set; }
 
     /// <summary>
-    /// Point in time (Unix timestamp) when the poll will be automatically closed. Must be at least 5 and no more than 600 seconds in the future; can't be used together with close_period.
+    /// Point in time (Unix timestamp) when the poll will be automatically closed. Up to <a href="https://corefork.telegram.org/api/config#poll-close-period-max"><code>poll_close_period_max</code> »</a> seconds in the future; can't be used together with close_period.
     /// </summary>
     public int? CloseDate { get; set; }
 
+    /// <summary>
+    /// If set, only users from the specified ISO 3166-1 alpha-2 country codes may vote, see <a href="https://corefork.telegram.org/api/poll#country-restricted-polls">country-restricted polls »</a>; a user may vote only if the <a href="https://corefork.telegram.org/api/config#phone-country-iso2"><code>phone_country_iso2</code> »</a> configuration parameter is contained in this list.
+    /// </summary>
     public TVector<string>? CountriesIso2 { get; set; }
 
+    /// <summary>
+    /// Hash for use with <a href="https://corefork.telegram.org/method/messages.getPollResults">messages.getPollResults</a>
+    /// </summary>
     public long Hash { get; set; }
 
     public int CalculateFlags()

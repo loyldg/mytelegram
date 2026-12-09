@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Payments;
 /// <para><c>400 CHARGE_ALREADY_REFUNDED The transaction was already refunded.</c></para>
 /// <para><c>400 CHARGE_ID_EMPTY The specified charge_id is empty.</c></para>
 /// <para><c>400 USER_BOT_REQUIRED This method can only be called by a bot.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.refundStarsCharge" /></para>
 /// </summary>
 /// <remarks>

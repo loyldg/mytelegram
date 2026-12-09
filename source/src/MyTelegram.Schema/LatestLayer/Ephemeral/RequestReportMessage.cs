@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Ephemeral;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/ephemeral.reportMessage" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0x8704f2bf)]
 public sealed partial class RequestReportMessage : IRequest<MyTelegram.Schema.IReportResult>

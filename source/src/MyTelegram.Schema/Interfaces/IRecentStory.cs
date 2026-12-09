@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Summary of a peer's <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active stories »</a>.
 /// <para>See <a href="https://corefork.telegram.org/type/RecentStory" /></para>
 /// </summary>
 /// <remarks>
@@ -18,12 +19,12 @@ public partial interface IRecentStory : IObject
     int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Whether the peer is currently broadcasting a <a href="https://corefork.telegram.org/api/stories#live-stories">live story »</a>.
     /// </summary>
     bool Live { get; set; }
 
     /// <summary>
-    ///  
+    /// If <code>live</code> is set, ID of the peer's active <a href="https://corefork.telegram.org/api/stories#live-stories">live story »</a>; otherwise, ID of the peer's maximum active story.
     /// </summary>
     int? MaxId { get; set; }
 }

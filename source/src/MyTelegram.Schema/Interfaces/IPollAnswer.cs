@@ -9,7 +9,7 @@ namespace MyTelegram.Schema;
 /// <remarks>
 /// <para>Implementations:</para>
 /// <see cref="TPollAnswer"/> See <a href="https://corefork.telegram.org/constructor/pollAnswer" /><br/>
-/// <see cref="TInputPollAnswer"/> See <a href="" /><br/>
+/// <see cref="TInputPollAnswer"/> See <a href="https://corefork.telegram.org/constructor/inputPollAnswer" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TPollAnswer), nameof(TPollAnswer))]
 [JsonDerivedType(typeof(TInputPollAnswer), nameof(TInputPollAnswer))]

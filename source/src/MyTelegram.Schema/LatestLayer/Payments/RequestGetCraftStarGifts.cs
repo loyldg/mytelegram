@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Obtain owned <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gifts »</a> of a specific type that can be used for <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STARGIFT_INVALID The passed gift is invalid. </c></para>
+/// <para><c>400 STARGIFT_INVALID The passed gift is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.getCraftStarGifts" /></para>
 /// </summary>
 /// <remarks>
@@ -17,12 +18,12 @@ public sealed partial class RequestGetCraftStarGifts : IRequest<MyTelegram.Schem
     public uint ConstructorId => 0xfd05dd00;
 
     /// <summary>
-    ///  
+    /// Identifier of the base gift type, equal to <a href="https://corefork.telegram.org/constructor/starGiftUnique">starGiftUnique</a>.<code>gift_id</code> of the first selected gift.
     /// </summary>
     public long GiftId { get; set; }
 
     /// <summary>
-    ///  
+    /// Offset for pagination.
     /// </summary>
     public string Offset { get; set; }
 

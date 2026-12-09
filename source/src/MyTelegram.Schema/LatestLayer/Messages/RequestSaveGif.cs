@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Add GIF to saved gifs list
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GIF_ID_INVALID The provided GIF ID is invalid. </c></para>
+/// <para><c>400 GIF_ID_INVALID The provided GIF ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.saveGif" /></para>
 /// </summary>
 /// <remarks>

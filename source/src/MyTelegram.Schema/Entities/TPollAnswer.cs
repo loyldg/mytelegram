@@ -10,6 +10,9 @@ namespace MyTelegram.Schema;
 public sealed partial class TPollAnswer : IPollAnswer
 {
     public uint ConstructorId => 0x4b7d786a;
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
     /// <summary>
@@ -24,15 +27,20 @@ public sealed partial class TPollAnswer : IPollAnswer
     public string Option { get; set; }
 
     /// <summary>
+    /// Optional media attachment displayed alongside the answer
     /// See <a href="https://corefork.telegram.org/type/MessageMedia" />
     /// </summary>
     public MyTelegram.Schema.IMessageMedia? Media { get; set; }
 
     /// <summary>
+    /// The peer who added this answer; only set for answers dynamically added to an open-answer poll, see <a href="https://corefork.telegram.org/api/poll#open-answer-polls">polls »</a>
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer? AddedBy { get; set; }
 
+    /// <summary>
+    /// When this answer was added; only set for answers dynamically added to an open-answer poll
+    /// </summary>
     public int? Date { get; set; }
 
     public int CalculateFlags()

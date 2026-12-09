@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// A new E2E-encrypted message or emoji reaction was received in a conference call, see <a href="https://corefork.telegram.org/api/end-to-end/group-calls#receiving-and-decrypting-a-message">here »</a> for the decryption process.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateGroupCallEncryptedMessage" /></para>
 /// </summary>
 [TlObject(0xc957a766)]
@@ -10,19 +11,19 @@ public sealed partial class TUpdateGroupCallEncryptedMessage : IUpdate
 {
     public uint ConstructorId => 0xc957a766;
     /// <summary>
-    ///  
+    /// Conference call that received the encrypted message
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// Sender whose blockchain public key must be used to verify the encrypted packet
     /// See <a href="https://corefork.telegram.org/type/Peer" />
     /// </summary>
     public MyTelegram.Schema.IPeer FromId { get; set; }
 
     /// <summary>
-    ///  
+    /// Complete encrypted packet
     /// </summary>
     public ReadOnlyMemory<byte> EncryptedMessage { get; set; }
 

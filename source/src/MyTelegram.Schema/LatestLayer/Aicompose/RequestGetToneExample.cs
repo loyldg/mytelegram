@@ -3,10 +3,14 @@
 namespace MyTelegram.Schema.AiCompose;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Fetch an example showing how an <a href="https://corefork.telegram.org/api/ai#ai-compose-tones">AI composer tone »</a> rephrases a sample message, used as a preview in the tone picker.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 AICOMPOSE_TONE_INVALID The specified tone is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/aicompose.getToneExample" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xd1b4ab14)]
 public sealed partial class RequestGetToneExample : IRequest<MyTelegram.Schema.IAiComposeToneExample>
@@ -14,10 +18,14 @@ public sealed partial class RequestGetToneExample : IRequest<MyTelegram.Schema.I
     public uint ConstructorId => 0xd1b4ab14;
 
     /// <summary>
+    /// The tone to preview
     /// See <a href="https://corefork.telegram.org/type/InputAiComposeTone" />
     /// </summary>
     public MyTelegram.Schema.IInputAiComposeTone Tone { get; set; }
 
+    /// <summary>
+    /// 0-based index of the example to fetch, to cycle through the available examples (there are <a href="https://corefork.telegram.org/api/config#aicompose-tone-examples-num">aicompose_tone_examples_num »</a> examples per tone)
+    /// </summary>
     public int Num { get; set; }
 
 

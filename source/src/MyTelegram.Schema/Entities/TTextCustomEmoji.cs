@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textCustomEmoji" /></para>
 /// </summary>
 [TlObject(0xa26156c0)]
 public sealed partial class TTextCustomEmoji : IRichText

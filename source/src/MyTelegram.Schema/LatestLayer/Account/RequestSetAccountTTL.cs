@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Set account self-destruction period
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 TTL_DAYS_INVALID The provided TTL is invalid. </c></para>
+/// <para><c>400 TTL_DAYS_INVALID The provided TTL is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.setAccountTTL" /></para>
 /// </summary>
 /// <remarks>

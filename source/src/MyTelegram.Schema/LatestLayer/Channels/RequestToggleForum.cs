@@ -10,16 +10,16 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 CHAT_DISCUSSION_UNALLOWED You can't enable forum topics in a discussion group linked to a channel.</c></para>
 /// <para><c>400 CHAT_ID_INVALID The provided chat id is invalid.</c></para>
-/// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information. </c></para>
+/// <para><c>400 CHAT_NOT_MODIFIED No changes were made to chat information because the new information you passed is identical to the current information.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.toggleForum" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-[TlObject(0x3ff75734)]
+[TlObject(0xa2952b54)]
 public sealed partial class RequestToggleForum : IRequest<MyTelegram.Schema.IUpdates>
 {
-    public uint ConstructorId => 0x3ff75734;
+    public uint ConstructorId => 0xa2952b54;
 
     /// <summary>
     /// Supergroup ID
@@ -39,6 +39,11 @@ public sealed partial class RequestToggleForum : IRequest<MyTelegram.Schema.IUpd
     /// </summary>
     public bool Tabs { get; set; }
 
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/Bool" />
+    /// </summary>
+    public bool Sidebar { get; set; }
+
 
     public void Serialize(IBufferWriter<byte> writer)
     {
@@ -46,6 +51,7 @@ public sealed partial class RequestToggleForum : IRequest<MyTelegram.Schema.IUpd
         writer.Write(Channel);
         writer.Write(Enabled);
         writer.Write(Tabs);
+        writer.Write(Sidebar);
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -53,5 +59,6 @@ public sealed partial class RequestToggleForum : IRequest<MyTelegram.Schema.IUpd
         Channel = buffer.Read<MyTelegram.Schema.IInputChannel>();
         Enabled = buffer.Read();
         Tabs = buffer.Read();
+        Sidebar = buffer.Read();
     }
 }

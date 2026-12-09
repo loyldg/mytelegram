@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Upload notification sound, use <a href="https://corefork.telegram.org/method/account.saveRingtone">account.saveRingtone</a> to convert it and add it to the list of saved notification sounds.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 RINGTONE_MIME_INVALID The MIME type for the ringtone is invalid. </c></para>
+/// <para><c>400 RINGTONE_MIME_INVALID The MIME type for the ringtone is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.uploadRingtone" /></para>
 /// </summary>
 /// <remarks>

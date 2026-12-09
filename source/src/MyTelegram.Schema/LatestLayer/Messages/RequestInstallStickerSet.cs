@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Install a stickerset
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>406 STICKERSET_INVALID The provided sticker set is invalid. </c></para>
+/// <para><c>406 STICKERSET_INVALID The provided sticker set is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.installStickerSet" /></para>
 /// </summary>
 /// <remarks>

@@ -3,25 +3,48 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Create a <a href="https://corefork.telegram.org/api/bots/managed-bots#creating-a-managed-bot">managed bot »</a> owned by the current user and controlled by the specified manager bot.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BOT_CREATE_LIMIT_EXCEEDED The current user already owns the maximum allowed number of owned bots, as specified by <a href="https://corefork.telegram.org/api/config#bots-create-limit-default"><code>bots_create_limit_default</code> »</a> and <a href="https://corefork.telegram.org/api/config#bots-create-limit-premium"><code>bots_create_limit_premium</code> »</a>; if the current user doesn't have Telegram Premium, upgrading to Premium will allow them to create more bots.</c></para>
+/// <para><c>400 MANAGER_INVALID The specified manager bot is invalid.</c></para>
+/// <para><c>400 MANAGER_PERMISSION_MISSING The specified manager bot does not have the <a href="https://corefork.telegram.org/constructor/user">user</a>.<code>bot_can_manage_bots</code> flag set.</c></para>
+/// <para><c>400 NAME_INVALID The specified bot name is invalid.</c></para>
+/// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
+/// <para><c>400 USERNAME_OCCUPIED The provided username is already occupied.</c></para>
+/// <para><c>400 USERNAME_SUFFIX_MISSING The required <code>bot</code> suffix is missing from the passed username.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.createBot" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xe5b17f2b)]
 public sealed partial class RequestCreateBot : IRequest<MyTelegram.Schema.IUser>
 {
     public uint ConstructorId => 0xe5b17f2b;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// Set only if the creation prompt was opened from a <a href="https://corefork.telegram.org/api/links#managed-bot-creation-request-links">managed bot creation request deep link »</a>
+    /// </summary>
     public bool ViaDeeplink { get; set; }
 
+    /// <summary>
+    /// Display name of the bot, 1–64 characters
+    /// </summary>
     public string Name { get; set; }
 
+    /// <summary>
+    /// Username for the bot, as validated by <a href="https://corefork.telegram.org/method/bots.checkUsername">bots.checkUsername</a>
+    /// </summary>
     public string Username { get; set; }
 
     /// <summary>
+    /// The manager bot that will control the created bot; must have the <a href="https://corefork.telegram.org/constructor/user">user</a>.<code>bot_can_manage_bots</code> flag set
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser ManagerId { get; set; }

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/textBotCommand" /></para>
 /// </summary>
 [TlObject(0x2ff29d3)]
 public sealed partial class TTextBotCommand : IRichText

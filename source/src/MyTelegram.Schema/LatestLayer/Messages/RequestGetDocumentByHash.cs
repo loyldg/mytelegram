@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Get a document by its SHA256 hash, mainly used for gifs
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 SHA256_HASH_INVALID The provided SHA256 hash is invalid. </c></para>
+/// <para><c>400 SHA256_HASH_INVALID The provided SHA256 hash is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getDocumentByHash" /></para>
 /// </summary>
 /// <remarks>

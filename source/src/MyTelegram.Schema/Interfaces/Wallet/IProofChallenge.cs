@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/wallet.ProofChallenge" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TProofChallenge"/> See <a href="" /><br/>
+/// <see cref="TProofChallenge"/> See <a href="https://corefork.telegram.org/constructor/wallet.proofChallenge" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TProofChallenge), nameof(TProofChallenge))]
 public partial interface IProofChallenge : IObject

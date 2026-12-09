@@ -14,12 +14,12 @@ namespace MyTelegram.Schema;
 public partial interface IGroupCallStreamChannel : IObject
 {
     /// <summary>
-    /// Channel ID
+    /// Stream channel ID, used as a source of the synthetic <code>unified</code> video source group and as <a href="https://corefork.telegram.org/constructor/inputGroupCallStream">inputGroupCallStream</a>.<code>video_channel</code> when fetching the corresponding video segment
     /// </summary>
     int Channel { get; set; }
 
     /// <summary>
-    /// Specifies the duration of the video segment to fetch in milliseconds, by bitshifting <code>1000</code> to the right <code>scale</code> times: <code>duration_ms := 1000 &gt;&gt; scale</code>.
+    /// <strong>Deprecated</strong>, <a href="https://corefork.telegram.org/api/group-calls#rtmp-mode">ignored by clients »</a>: use the media segment duration hardcoded in clients (1000 milliseconds, i.e. <code>scale = 0</code>) instead. <br/>Historically, it specified the duration of the media segment to fetch, obtained in milliseconds by bitshifting <code>1000</code> to the right <code>scale</code> times: <code>duration_ms := 1000 &gt;&gt; scale</code>.
     /// </summary>
     int Scale { get; set; }
 

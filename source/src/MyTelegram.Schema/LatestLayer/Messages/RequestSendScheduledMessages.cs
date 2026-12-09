@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used. </c></para>
+/// <para><c>500 RANDOM_ID_DUPLICATE You provided a random ID that was already used.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.sendScheduledMessages" /></para>
 /// </summary>
 /// <remarks>

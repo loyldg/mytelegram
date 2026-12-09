@@ -3,25 +3,39 @@
 namespace MyTelegram.Schema.Stats;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Get <a href="https://corefork.telegram.org/api/stats#poll-statistics">statistics</a> for a poll sent in a message.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/stats.getPollStats" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xc27dfa68)]
 public sealed partial class RequestGetPollStats : IRequest<MyTelegram.Schema.Stats.IPollStats>
 {
     public uint ConstructorId => 0xc27dfa68;
 
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     public int Flags { get; set; }
 
+    /// <summary>
+    /// Whether to enable dark theme for graph colors
+    /// </summary>
     public bool Dark { get; set; }
 
     /// <summary>
+    /// The peer where the poll was sent
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer Peer { get; set; }
 
+    /// <summary>
+    /// ID of the message containing the poll
+    /// </summary>
     public int MsgId { get; set; }
 
     public int CalculateFlags()

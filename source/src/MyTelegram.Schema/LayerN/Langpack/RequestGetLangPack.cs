@@ -8,14 +8,14 @@ namespace MyTelegram.Schema.Langpack.LayerN;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 LANGUAGE_INVALID The specified lang_code is invalid.</c></para>
 /// <para><c>400 LANG_CODE_NOT_SUPPORTED The specified language code is not supported.</c></para>
-/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid. </c></para>
+/// <para><c>400 LANG_PACK_INVALID The provided language pack is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/langpack.getLangPack" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✔]
 /// </remarks>
 [TlObject(0x9ab5c58e)]
-public sealed partial class RequestGetLangPack : IRequest<MyTelegram.Schema.ILangPackDifference>, ILayeredData
+public sealed partial class RequestGetLangPack : IRequest<MyTelegram.Schema.ILangPackDifference>
 {
     public uint ConstructorId => 0x9ab5c58e;
 

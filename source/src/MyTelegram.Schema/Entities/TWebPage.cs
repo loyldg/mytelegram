@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Webpage preview
+/// Webpage previewThe <code>type</code> field indicates the type of the web page, which influences how the preview is rendered (i.e. which extra action button is offered, where the media is taken from, and which <a href="https://corefork.telegram.org/type/WebPageAttribute">WebPageAttribute</a> is present in the <code>attributes</code> field). It can be one of the following:
 /// <para>See <a href="https://corefork.telegram.org/constructor/webPage" /></para>
 /// </summary>
 [TlObject(0xe89c45b2)]
@@ -46,7 +46,7 @@ public sealed partial class TWebPage : IWebPage
     public int Hash { get; set; }
 
     /// <summary>
-    /// Type of the web page. One of the following: <!-- start type --><br/><br/>- <code>app</code><br/>- <code>article</code><br/>- <code>document</code><br/>- <code>gif</code><br/>- <code>photo</code><br/>- <code>profile</code><br/>- <code>telegram_album</code><br/>- <code>telegram_auction</code><br/>- <code>telegram_background</code><br/>- <code>telegram_bot</code><br/>- <code>telegram_botapp</code><br/>- <code>telegram_call</code><br/>- <code>telegram_channel</code><br/>- <code>telegram_channel_boost</code><br/>- <code>telegram_channel_direct</code><br/>- <code>telegram_channel_request</code><br/>- <code>telegram_chat</code><br/>- <code>telegram_chat_request</code><br/>- <code>telegram_chatlist</code><br/>- <code>telegram_collection</code><br/>- <code>telegram_community</code><br/>- <code>telegram_giftcode</code><br/>- <code>telegram_group_boost</code><br/>- <code>telegram_livestream</code><br/>- <code>telegram_megagroup</code><br/>- <code>telegram_megagroup_request</code><br/>- <code>telegram_message</code><br/>- <code>telegram_nft</code><br/>- <code>telegram_stickerset</code><br/>- <code>telegram_story</code><br/>- <code>telegram_story_album</code><br/>- <code>telegram_theme</code><br/>- <code>telegram_user</code><br/>- <code>telegram_videochat</code><br/>- <code>telegram_voicechat</code><br/>- <code>video</code><br/><br/><!-- end type -->
+    /// Type of the web page, which influences how the preview is rendered (i.e. which extra action button is offered, where the media is taken from, and which <a href="https://corefork.telegram.org/type/WebPageAttribute">WebPageAttribute</a> is present in the <code>attributes</code> field). See <a href="#">above</a> for the list of possible values.
     /// </summary>
     public string? Type { get; set; }
 
@@ -108,7 +108,7 @@ public sealed partial class TWebPage : IWebPage
     public MyTelegram.Schema.IDocument? Document { get; set; }
 
     /// <summary>
-    /// Page contents in <a href="https://instantview.telegram.org/">instant view</a> format
+    /// Page contents in <a href="https://instantview.telegram.org">instant view</a> format
     /// See <a href="https://corefork.telegram.org/type/Page" />
     /// </summary>
     public MyTelegram.Schema.IPage? CachedPage { get; set; }

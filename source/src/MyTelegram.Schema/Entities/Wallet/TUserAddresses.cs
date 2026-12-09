@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema.Wallet;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/wallet.userAddresses" /></para>
 /// </summary>
 [TlObject(0x928e7b55)]
 public sealed partial class TUserAddresses : IUserAddresses

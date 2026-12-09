@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Enable or disable <a href="https://corefork.telegram.org/api/folders#folder-tags">folder tags »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action. </c></para>
+/// <para><c>403 PREMIUM_ACCOUNT_REQUIRED A premium account is required to execute this action.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.toggleDialogFilterTags" /></para>
 /// </summary>
 /// <remarks>

@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/botInlineMessageRichMessage" /></para>
 /// </summary>
 [TlObject(0xa617e7b)]
 public sealed partial class TBotInlineMessageRichMessage : IBotInlineMessage

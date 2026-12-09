@@ -13,7 +13,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>403 EDIT_BOT_INVITE_FORBIDDEN Normal users can't edit invites that were created by bots.</c></para>
 /// <para><c>400 INVITE_HASH_EXPIRED The invite link has expired.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 USAGE_LIMIT_INVALID The specified usage limit is invalid. </c></para>
+/// <para><c>400 USAGE_LIMIT_INVALID The specified usage limit is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.editExportedChatInvite" /></para>
 /// </summary>
 /// <remarks>

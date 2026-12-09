@@ -111,7 +111,7 @@ public sealed partial class TChannelAdminLogEventsFilter : IChannelAdminLogEvent
     public bool SubExtend { get; set; }
 
     /// <summary>
-    ///  
+    /// Events where a participant's custom <a href="https://corefork.telegram.org/api/rank">tag (rank) »</a> was changed (<a href="https://corefork.telegram.org/constructor/channelAdminLogEventActionParticipantEditRank">channelAdminLogEventActionParticipantEditRank</a>).
     /// </summary>
     public bool EditRank { get; set; }
 

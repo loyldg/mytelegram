@@ -3,23 +3,29 @@
 namespace MyTelegram.Schema.Messages;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Represents a message modified by AI.
+/// <para>See <a href="https://corefork.telegram.org/type/messages.ComposedMessageWithAI" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TComposedMessageWithAI"/> See <a href="" /><br/>
+/// <see cref="TComposedMessageWithAI"/> See <a href="https://corefork.telegram.org/constructor/messages.composedMessageWithAI" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TComposedMessageWithAI), nameof(TComposedMessageWithAI))]
 public partial interface IComposedMessageWithAI : IObject
 {
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     int Flags { get; set; }
 
     /// <summary>
+    /// The modified message.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     MyTelegram.Schema.ITextWithEntities ResultText { get; set; }
 
     /// <summary>
+    /// If <strong>only</strong> the proofreading mode (<a href="https://corefork.telegram.org/method/messages.composeMessageWithAI">messages.composeMessageWithAI</a>.<code>proofread</code>) is enabled, this field will be populated with a "pre-rendered" diff between the old and the new message text using <strong>only</strong> <a href="https://corefork.telegram.org/api/entities#diff-entities">diff entities »</a>.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     MyTelegram.Schema.ITextWithEntities? DiffText { get; set; }

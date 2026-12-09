@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
 /// <para><c>400 USERNAME_NOT_MODIFIED The username was not modified.</c></para>
 /// <para><c>400 USERNAME_OCCUPIED The provided username is already occupied.</c></para>
-/// <para><c>400 USERNAME_PURCHASE_AVAILABLE The specified username can be purchased on <a href="https://fragment.com/">https://fragment.com</a>. </c></para>
+/// <para><c>400 USERNAME_PURCHASE_AVAILABLE The specified username can be purchased on <a href="https://fragment.com">https://fragment.com</a>.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.updateUsername" /></para>
 /// </summary>
 /// <remarks>

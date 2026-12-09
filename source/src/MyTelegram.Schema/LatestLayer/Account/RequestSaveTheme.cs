@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Save a theme
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 THEME_INVALID Invalid theme provided. </c></para>
+/// <para><c>400 THEME_INVALID Invalid theme provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.saveTheme" /></para>
 /// </summary>
 /// <remarks>

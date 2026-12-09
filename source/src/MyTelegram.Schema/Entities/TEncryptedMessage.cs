@@ -11,7 +11,7 @@ public sealed partial class TEncryptedMessage : IEncryptedMessage
 {
     public uint ConstructorId => 0xed18c118;
     /// <summary>
-    /// Random message ID, assigned by the author of message
+    /// Random message ID, assigned by the author of message. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 

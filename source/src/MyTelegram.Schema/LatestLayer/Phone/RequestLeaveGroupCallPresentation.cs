@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Stop screen sharing in a group call
+/// Stop screen sharing in a non-RTMP video chat/livestream or conference. Presentations are not supported in live stories or RTMP-mode video chats/livestreams, see <a href="https://corefork.telegram.org/api/group-calls#presentations">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.leaveGroupCallPresentation" /></para>
 /// </summary>
 /// <remarks>
@@ -18,7 +18,7 @@ public sealed partial class RequestLeaveGroupCallPresentation : IRequest<MyTeleg
     public uint ConstructorId => 0x1c50d144;
 
     /// <summary>
-    /// The group call
+    /// Group call whose presentation connection should be stopped
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }

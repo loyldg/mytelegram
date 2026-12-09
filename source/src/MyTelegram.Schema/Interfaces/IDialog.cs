@@ -8,16 +8,16 @@ namespace MyTelegram.Schema;
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TDialogFolder"/> See <a href="https://corefork.telegram.org/constructor/dialogFolder" /><br/>
 /// <see cref="TDialog"/> See <a href="https://corefork.telegram.org/constructor/dialog" /><br/>
-/// <see cref="TDialogCommunity"/> See <a href="" /><br/>
+/// <see cref="TDialogFolder"/> See <a href="https://corefork.telegram.org/constructor/dialogFolder" /><br/>
+/// <see cref="TDialogCommunity"/> See <a href="https://corefork.telegram.org/constructor/dialogCommunity" /><br/>
 /// </remarks>
-[JsonDerivedType(typeof(TDialogFolder), nameof(TDialogFolder))]
 [JsonDerivedType(typeof(TDialog), nameof(TDialog))]
+[JsonDerivedType(typeof(TDialogFolder), nameof(TDialogFolder))]
 [JsonDerivedType(typeof(TDialogCommunity), nameof(TDialogCommunity))]
 public partial interface IDialog : IObject
 {
     int Flags { get; set; }
-    int TopMessage { get; set; }
+
     bool Pinned { get; set; }
 }

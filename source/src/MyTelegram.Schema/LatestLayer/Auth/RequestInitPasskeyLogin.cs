@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema.Auth;
 
 /// <summary>
+/// Initialize login with a passkey over an unauthenticated connection, see <a href="https://corefork.telegram.org/api/passkeys#logging-in-with-a-passkey">here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 API_ID_INVALID API ID invalid.</c></para>
 /// <para><c>500 AUTH_RESTART Restart the authorization process.</c></para>
-/// <para><c>500 PASSKEY_AUTH_RESTART   </c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/auth.initPasskeyLogin" /></para>
 /// </summary>
 /// <remarks>
@@ -19,12 +19,12 @@ public sealed partial class RequestInitPasskeyLogin : IRequest<MyTelegram.Schema
     public uint ConstructorId => 0x518ad0b7;
 
     /// <summary>
-    ///  
+    /// Application identifier (see <a href="https://corefork.telegram.org/myapp">App configuration</a>)
     /// </summary>
     public int ApiId { get; set; }
 
     /// <summary>
-    ///  
+    /// Application identifier hash (see <a href="https://corefork.telegram.org/myapp">App configuration</a>)
     /// </summary>
     public string ApiHash { get; set; }
 

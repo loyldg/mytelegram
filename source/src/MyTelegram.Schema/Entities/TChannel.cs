@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Channel/supergroup infoWhen updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).The only exception to the above rule is when the <code>min</code> flag is set, in which case <strong>only</strong> the following fields must be applied over any locally stored version:See <a href="https://github.com/tdlib/td/blob/a24af0992245f838f2b4b418a0a2d5fa9caa27b5/td/telegram/ChatManager.cpp#L8329">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local user peer database</a>.
+/// Channel/supergroup infoWhen updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).The only exception to the above rule is when the <code>min</code> flag is set, in which case <strong>only</strong> the following fields must be applied over any locally stored version:See <a href="https://github.com/tdlib/td/blob/077f71addad9db5d1a5692cc1255438793e75636/td/telegram/ChatManager.cpp#L9176">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local channel peer database</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/channel" /></para>
 /// </summary>
 [TlObject(0x7ad15240)]
-public sealed partial class TChannel : IChat, ILayeredChannel
+public sealed partial class TChannel : IChat
 {
     public uint ConstructorId => 0x7ad15240;
     /// <summary>
@@ -96,7 +96,7 @@ public sealed partial class TChannel : IChat, ILayeredChannel
     public bool Gigagroup { get; set; }
 
     /// <summary>
-    /// Whether this channel or group is <a href="https://telegram.org/blog/protected-content-delete-by-date-and-more">protected</a>, thus does not allow forwarding messages from it
+    /// Whether this channel or group is <a href="https://telegram.org/blog/content-protection-delete-by-date-and-more">protected</a>, thus does not allow forwarding messages from it
     /// </summary>
     public bool Noforwards { get; set; }
 
@@ -161,6 +161,8 @@ public sealed partial class TChannel : IChat, ILayeredChannel
     public bool ForumTabs { get; set; }
 
     public bool InNews { get; set; }
+
+    public bool ForumSidebar { get; set; }
 
     /// <summary>
     /// ID of the channel, see <a href="https://corefork.telegram.org/api/peers#peer-id">here »</a> for more info and the available ID range.
@@ -229,7 +231,7 @@ public sealed partial class TChannel : IChat, ILayeredChannel
     public TVector<MyTelegram.Schema.IUsername>? Usernames { get; set; }
 
     /// <summary>
-    /// ID of the maximum read <a href="https://corefork.telegram.org/api/stories">story</a>.
+    /// Summary of the channel or supergroup's <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active stories »</a>.
     /// See <a href="https://corefork.telegram.org/type/RecentStory" />
     /// </summary>
     public MyTelegram.Schema.IRecentStory? StoriesMaxId { get; set; }
@@ -325,6 +327,7 @@ public sealed partial class TChannel : IChat, ILayeredChannel
         if (Monoforum) { flags2 = flags2.SetBit(17); }
         if (ForumTabs) { flags2 = flags2.SetBit(19); }
         if (InNews) { flags2 = flags2.SetBit(21); }
+        if (ForumSidebar) { flags2 = flags2.SetBit(23); }
         if (Usernames?.Count > 0) { flags2 = flags2.SetBit(0); }
         if (StoriesMaxId != null) { flags2 = flags2.SetBit(4); }
         if (Color != null) { flags2 = flags2.SetBit(7); }
@@ -343,7 +346,7 @@ public sealed partial class TChannel : IChat, ILayeredChannel
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);
@@ -405,6 +408,7 @@ public sealed partial class TChannel : IChat, ILayeredChannel
         if (Flags2.IsBitSet(17)) { Monoforum = true; }
         if (Flags2.IsBitSet(19)) { ForumTabs = true; }
         if (Flags2.IsBitSet(21)) { InNews = true; }
+        if (Flags2.IsBitSet(23)) { ForumSidebar = true; }
         Id = buffer.ReadInt64();
         if (Flags.IsBitSet(13)) { AccessHash = buffer.ReadInt64(); }
         Title = buffer.ReadString();

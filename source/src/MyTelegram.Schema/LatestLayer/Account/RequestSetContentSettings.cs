@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Set sensitive content settings (for viewing or hiding NSFW content)
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>403 SENSITIVE_CHANGE_FORBIDDEN You can't change your sensitive content settings. </c></para>
+/// <para><c>403 SENSITIVE_CHANGE_FORBIDDEN You can't change your sensitive content settings.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.setContentSettings" /></para>
 /// </summary>
 /// <remarks>

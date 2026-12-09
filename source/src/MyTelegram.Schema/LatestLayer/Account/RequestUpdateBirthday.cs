@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Account;
 /// Update our <a href="https://corefork.telegram.org/api/profile#birthday">birthday, see here »</a> for more info.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 BIRTHDAY_INVALID An invalid age was specified, must be between 0 and 150 years. </c></para>
+/// <para><c>400 BIRTHDAY_INVALID An invalid age was specified, must be between 0 and 150 years.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.updateBirthday" /></para>
 /// </summary>
 /// <remarks>

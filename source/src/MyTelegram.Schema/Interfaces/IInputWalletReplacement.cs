@@ -3,12 +3,12 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InputWalletReplacement" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInputWalletNew"/> See <a href="" /><br/>
-/// <see cref="TInputWalletImported"/> See <a href="" /><br/>
+/// <see cref="TInputWalletNew"/> See <a href="https://corefork.telegram.org/constructor/inputWalletNew" /><br/>
+/// <see cref="TInputWalletImported"/> See <a href="https://corefork.telegram.org/constructor/inputWalletImported" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputWalletNew), nameof(TInputWalletNew))]
 [JsonDerivedType(typeof(TInputWalletImported), nameof(TInputWalletImported))]

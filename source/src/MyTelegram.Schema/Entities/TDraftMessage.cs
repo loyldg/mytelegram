@@ -6,10 +6,10 @@ namespace MyTelegram.Schema;
 /// Represents a message <a href="https://corefork.telegram.org/api/drafts">draft</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/draftMessage" /></para>
 /// </summary>
-[TlObject(0x60fe3294)]
-public sealed partial class TDraftMessage : ILayeredDraftMessage
+[TlObject(0x9cb1d4fa)]
+public sealed partial class TDraftMessage : IDraftMessage
 {
-    public uint ConstructorId => 0x60fe3294;
+    public uint ConstructorId => 0x9cb1d4fa;
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
@@ -69,6 +69,11 @@ public sealed partial class TDraftMessage : ILayeredDraftMessage
     /// </summary>
     public MyTelegram.Schema.IRichMessage? RichMessage { get; set; }
 
+    /// <summary>
+    /// See <a href="https://corefork.telegram.org/type/InputAiComposeStyle" />
+    /// </summary>
+    public MyTelegram.Schema.IInputAiComposeStyle? AiStyle { get; set; }
+
     public int CalculateFlags()
     {
         var flags = 0;
@@ -80,6 +85,7 @@ public sealed partial class TDraftMessage : ILayeredDraftMessage
         if (/*Effect != 0 &&*/ Effect.HasValue) { flags = flags.SetBit(7); }
         if (SuggestedPost != null) { flags = flags.SetBit(8); }
         if (RichMessage != null) { flags = flags.SetBit(9); }
+        if (AiStyle != null) { flags = flags.SetBit(10); }
         return flags;
     }
 
@@ -96,6 +102,7 @@ public sealed partial class TDraftMessage : ILayeredDraftMessage
         if (flags.IsBitSet(7)) { writer.Write(Effect.Value); }
         if (flags.IsBitSet(8)) { writer.Write(SuggestedPost); }
         if (flags.IsBitSet(9)) { writer.Write(RichMessage); }
+        if (flags.IsBitSet(10)) { writer.Write(AiStyle); }
     }
 
     public void Deserialize(ref ReadOnlyMemory<byte> buffer)
@@ -111,5 +118,6 @@ public sealed partial class TDraftMessage : ILayeredDraftMessage
         if (Flags.IsBitSet(7)) { Effect = buffer.ReadInt64(); }
         if (Flags.IsBitSet(8)) { SuggestedPost = buffer.Read<MyTelegram.Schema.ISuggestedPost>(); }
         if (Flags.IsBitSet(9)) { RichMessage = buffer.Read<MyTelegram.Schema.IRichMessage>(); }
+        if (Flags.IsBitSet(10)) { AiStyle = buffer.Read<MyTelegram.Schema.IInputAiComposeStyle>(); }
     }
 }

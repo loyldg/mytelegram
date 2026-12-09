@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Indicates that a <a href="https://corefork.telegram.org/api/gifts#crafting-collectible-gifts">crafting »</a> attempt did not produce a new collectible gift.
 /// <para>See <a href="https://corefork.telegram.org/constructor/updateStarGiftCraftFail" /></para>
 /// </summary>
 [TlObject(0xac072444)]

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
-/// Invite a user to a conference call.
+/// Invite a user to a <a href="https://corefork.telegram.org/api/group-calls#conference-calls">conference call</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.inviteConferenceCallParticipant" /></para>
 /// </summary>
 /// <remarks>
@@ -23,7 +23,7 @@ public sealed partial class RequestInviteConferenceCallParticipant : IRequest<My
     public int Flags { get; set; }
 
     /// <summary>
-    /// Invite the user to also turn on their video feed.
+    /// Whether this is a video conference invitation
     /// </summary>
     public bool Video { get; set; }
 

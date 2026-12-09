@@ -3,22 +3,22 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/InlineButtonType" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TInlineButtonTypeUrl"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeUrlAuth"/> See <a href="" /><br/>
-/// <see cref="TInputInlineButtonTypeUrlAuth"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeWebView"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeCallback"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeGame"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeBuy"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeSwitchInline"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeUserProfile"/> See <a href="" /><br/>
-/// <see cref="TInputInlineButtonTypeUserProfile"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeCopy"/> See <a href="" /><br/>
-/// <see cref="TInlineButtonTypeDisabled"/> See <a href="" /><br/>
+/// <see cref="TInlineButtonTypeUrl"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeUrl" /><br/>
+/// <see cref="TInlineButtonTypeUrlAuth"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeUrlAuth" /><br/>
+/// <see cref="TInputInlineButtonTypeUrlAuth"/> See <a href="https://corefork.telegram.org/constructor/inputInlineButtonTypeUrlAuth" /><br/>
+/// <see cref="TInlineButtonTypeWebView"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeWebView" /><br/>
+/// <see cref="TInlineButtonTypeCallback"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeCallback" /><br/>
+/// <see cref="TInlineButtonTypeGame"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeGame" /><br/>
+/// <see cref="TInlineButtonTypeBuy"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeBuy" /><br/>
+/// <see cref="TInlineButtonTypeSwitchInline"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeSwitchInline" /><br/>
+/// <see cref="TInlineButtonTypeUserProfile"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeUserProfile" /><br/>
+/// <see cref="TInputInlineButtonTypeUserProfile"/> See <a href="https://corefork.telegram.org/constructor/inputInlineButtonTypeUserProfile" /><br/>
+/// <see cref="TInlineButtonTypeCopy"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeCopy" /><br/>
+/// <see cref="TInlineButtonTypeDisabled"/> See <a href="https://corefork.telegram.org/constructor/inlineButtonTypeDisabled" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInlineButtonTypeUrl), nameof(TInlineButtonTypeUrl))]
 [JsonDerivedType(typeof(TInlineButtonTypeUrlAuth), nameof(TInlineButtonTypeUrlAuth))]

@@ -3,10 +3,10 @@
 namespace MyTelegram.Schema.Toncenter;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/method/toncenter.getStreamingUrl" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ?] [Bot ?] [Anonymous ?]
 /// </remarks>
 [TlObject(0xcdaf63c7)]
 public sealed partial class RequestGetStreamingUrl : IRequest<MyTelegram.Schema.Toncenter.IStreamingUrl>

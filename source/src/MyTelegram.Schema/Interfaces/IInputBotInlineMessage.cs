@@ -16,7 +16,9 @@ namespace MyTelegram.Schema;
 /// <see cref="TInputBotInlineMessageGame"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageGame" /><br/>
 /// <see cref="TInputBotInlineMessageMediaInvoice"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageMediaInvoice" /><br/>
 /// <see cref="TInputBotInlineMessageMediaWebPage"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageMediaWebPage" /><br/>
-/// <see cref="TInputBotInlineMessageRichMessage"/> See <a href="" /><br/>
+/// <see cref="TInputBotInlineMessageRichMessage"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageRichMessage" /><br/>
+/// <see cref="TInputBotInlineMessageWidget"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageWidget" /><br/>
+/// <see cref="TInputBotInlineMessageWidgetId"/> See <a href="https://corefork.telegram.org/constructor/inputBotInlineMessageWidgetId" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TInputBotInlineMessageMediaAuto), nameof(TInputBotInlineMessageMediaAuto))]
 [JsonDerivedType(typeof(TInputBotInlineMessageText), nameof(TInputBotInlineMessageText))]
@@ -27,16 +29,12 @@ namespace MyTelegram.Schema;
 [JsonDerivedType(typeof(TInputBotInlineMessageMediaInvoice), nameof(TInputBotInlineMessageMediaInvoice))]
 [JsonDerivedType(typeof(TInputBotInlineMessageMediaWebPage), nameof(TInputBotInlineMessageMediaWebPage))]
 [JsonDerivedType(typeof(TInputBotInlineMessageRichMessage), nameof(TInputBotInlineMessageRichMessage))]
+[JsonDerivedType(typeof(TInputBotInlineMessageWidget), nameof(TInputBotInlineMessageWidget))]
+[JsonDerivedType(typeof(TInputBotInlineMessageWidgetId), nameof(TInputBotInlineMessageWidgetId))]
 public partial interface IInputBotInlineMessage : IObject
 {
     /// <summary>
     /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
     /// </summary>
     int Flags { get; set; }
-
-    /// <summary>
-    /// Inline keyboard
-    /// See <a href="https://corefork.telegram.org/type/ReplyMarkup" />
-    /// </summary>
-    MyTelegram.Schema.IReplyMarkup? ReplyMarkup { get; set; }
 }

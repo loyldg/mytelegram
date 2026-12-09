@@ -3,11 +3,11 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Indicates info about a certain user.Unless specified otherwise, when updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).See <a href="https://github.com/tdlib/td/blob/cb164927417f22811c74cd8678ed4a5ab7cb80ba/td/telegram/UserManager.cpp#L2267">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local user peer database</a>.
+/// Indicates info about a certain user.Unless specified otherwise, when updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, all fields from the newly received constructor take priority over the old constructor cached locally (including by removing fields that aren't set in the new constructor).See <a href="https://github.com/tdlib/td/blob/73035e4a69ed26df563652de14aa9c4c86d23420/td/telegram/UserManager.cpp#L3106">here »</a> for an implementation of the logic to use when updating the <a href="https://corefork.telegram.org/api/peers">local user peer database</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/user" /></para>
 /// </summary>
 [TlObject(0xb1b8cc83)]
-public sealed partial class TUser : IUser, ILayeredUser
+public sealed partial class TUser : IUser
 {
     public uint ConstructorId => 0xb1b8cc83;
     /// <summary>
@@ -146,20 +146,28 @@ public sealed partial class TUser : IUser, ILayeredUser
     public bool BotHasMainApp { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this bot supports <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forum topics »</a>.
     /// </summary>
     public bool BotForumView { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this bot supports <a href="https://corefork.telegram.org/api/forum#bot-forums">bot forum topics »</a>, and users (not just the bot!) are allowed to create and manage bot forum topics in their private chat with the bot.
     /// </summary>
     public bool BotForumCanManageTopics { get; set; }
 
+    /// <summary>
+    /// If set, this bot is a <a href="https://corefork.telegram.org/api/bots/managed-bots">manager bot</a> that can create and manage <a href="https://corefork.telegram.org/api/bots/managed-bots">managed bots »</a> on behalf of the user.
+    /// </summary>
     public bool BotCanManageBots { get; set; }
 
+    /// <summary>
+    /// If set, this bot can be invoked as a <a href="https://corefork.telegram.org/api/bots/guest-mode">guest in chats »</a>.
+    /// </summary>
     public bool BotGuestchat { get; set; }
 
     public bool BotGuard { get; set; }
+
+    public bool BotForumSidebar { get; set; }
 
     /// <summary>
     /// ID of the user, see <a href="https://corefork.telegram.org/api/peers#peer-id">here »</a> for more info and the available ID range.
@@ -237,7 +245,7 @@ public sealed partial class TUser : IUser, ILayeredUser
     public TVector<MyTelegram.Schema.IUsername>? Usernames { get; set; }
 
     /// <summary>
-    /// ID of the maximum read <a href="https://corefork.telegram.org/api/stories">story</a>.  <br/>When updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag of the incoming constructor is set.
+    /// Summary of the user's <a href="https://corefork.telegram.org/api/stories#recent-story-summaries">active stories »</a>.  <br/>When updating the <a href="https://corefork.telegram.org/api/peers">local peer database</a>, do not apply changes to this field if the <code>min</code> flag of the incoming constructor is set.
     /// See <a href="https://corefork.telegram.org/type/RecentStory" />
     /// </summary>
     public MyTelegram.Schema.IRecentStory? StoriesMaxId { get; set; }
@@ -321,6 +329,7 @@ public sealed partial class TUser : IUser, ILayeredUser
         if (BotCanManageBots) { flags2 = flags2.SetBit(18); }
         if (BotGuestchat) { flags2 = flags2.SetBit(19); }
         if (BotGuard) { flags2 = flags2.SetBit(20); }
+        if (BotForumSidebar) { flags2 = flags2.SetBit(22); }
         if (Usernames?.Count > 0) { flags2 = flags2.SetBit(0); }
         if (StoriesMaxId != null) { flags2 = flags2.SetBit(5); }
         if (Color != null) { flags2 = flags2.SetBit(8); }
@@ -335,7 +344,7 @@ public sealed partial class TUser : IUser, ILayeredUser
     public void Serialize(IBufferWriter<byte> writer)
     {
         var flags = CalculateFlags();
-        var flags2  = CalculateFlags2();
+        var flags2 = CalculateFlags2();
         writer.Write(ConstructorId);
         writer.Write(flags);
         writer.Write(flags2);
@@ -396,6 +405,7 @@ public sealed partial class TUser : IUser, ILayeredUser
         if (Flags2.IsBitSet(18)) { BotCanManageBots = true; }
         if (Flags2.IsBitSet(19)) { BotGuestchat = true; }
         if (Flags2.IsBitSet(20)) { BotGuard = true; }
+        if (Flags2.IsBitSet(22)) { BotForumSidebar = true; }
         Id = buffer.ReadInt64();
         if (Flags.IsBitSet(0)) { AccessHash = buffer.ReadInt64(); }
         if (Flags.IsBitSet(1)) { FirstName = buffer.ReadString(); }

@@ -3,9 +3,11 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// Send an in-call message to all participants of a video chat/livestream or live story, including in RTMP mode, see <a href="https://corefork.telegram.org/api/group-calls#in-call-messages">here »</a> for more info.The <code>send_as</code> field can only be populated for live stories, where it optionally selects the displayed author. If omitted, the server automatically selects the appropriate author. Do not populate it for video chats/livestreams.Video chats/livestreams and live stories support <a href="https://corefork.telegram.org/api/group-calls#in-call-reactions">animated emoji reactions »</a>, encoded as messages containing only a standard available reaction emoji or a single custom emoji entity.For a paid live story comment, pass the user-confirmed donation amount in <code>allow_paid_stars</code>. For commenters other than the live story owner, this amount must be at least the current <a href="https://corefork.telegram.org/constructor/groupCall">groupCall</a>.<code>send_paid_messages_stars</code> minimum. A higher amount may be donated to highlight the comment. The live story owner may comment without populating <code>allow_paid_stars</code>. To send a standalone paid live story donation, pass a positive <code>allow_paid_stars</code> value and an empty <code>message</code>, see <a href="https://corefork.telegram.org/api/group-calls#paid-live-story-donations">here »</a> for the full flow.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
+/// <para><c>400 GROUPCALL_JOIN_MISSING You haven't joined this group call.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.sendGroupCallMessage" /></para>
 /// </summary>
 /// <remarks>
@@ -22,29 +24,29 @@ public sealed partial class RequestSendGroupCallMessage : IRequest<MyTelegram.Sc
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// Video chat/livestream or live story that should receive the message, reaction or donation
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// Fresh client-generated random ID used to deduplicate the message or donation. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
     /// <summary>
-    ///  
+    /// Message text or emoji reaction; pass an empty value when sending a standalone paid live story donation
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities Message { get; set; }
 
     /// <summary>
-    ///  
+    /// User-confirmed number of Telegram Stars to donate with a live story comment or standalone donation
     /// </summary>
     public long? AllowPaidStars { get; set; }
 
     /// <summary>
-    ///  
+    /// Optional peer to display as the author of a live story message or reaction; can only be used for live stories
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer? SendAs { get; set; }

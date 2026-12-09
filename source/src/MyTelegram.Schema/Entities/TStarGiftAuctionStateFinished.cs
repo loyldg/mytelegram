@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Represents a finished <a href="https://corefork.telegram.org/api/auctions">auction »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/starGiftAuctionStateFinished" /></para>
 /// </summary>
 [TlObject(0x972dabbf)]
@@ -15,32 +16,32 @@ public sealed partial class TStarGiftAuctionStateFinished : IStarGiftAuctionStat
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// UNIX timestamp indicating when the auction started.
     /// </summary>
     public int StartDate { get; set; }
 
     /// <summary>
-    ///  
+    /// UNIX timestamp indicating when the auction ended.
     /// </summary>
     public int EndDate { get; set; }
 
     /// <summary>
-    ///  
+    /// Average price of distributed gifts.
     /// </summary>
     public long AveragePrice { get; set; }
 
     /// <summary>
-    ///  
+    /// Number of gifts from the auction currently being resold on Telegram: if set, when the corresponding element is clicked in graphical clients, <a href="https://corefork.telegram.org/method/payments.getResaleStarGifts">payments.getResaleStarGifts</a> should be invoked with the ID of the gift associated to this auction, see <a href="https://corefork.telegram.org/api/auctions">here »</a> for more info.
     /// </summary>
     public int? ListedCount { get; set; }
 
     /// <summary>
-    ///  
+    /// Number of gifts from the auction currently being resold on <a href="https://fragment.com">Fragment</a>.
     /// </summary>
     public int? FragmentListedCount { get; set; }
 
     /// <summary>
-    ///  
+    /// Only set if <code>fragment_listed_count</code> is set. If set, when the corresponding element is clicked in graphical clients, this URL should be opened.
     /// </summary>
     public string? FragmentListedUrl { get; set; }
 

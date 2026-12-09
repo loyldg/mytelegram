@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/constructor/walletTransaction" /></para>
 /// </summary>
 [TlObject(0x952dc143)]
 public sealed partial class TWalletTransaction : IWalletTransaction
@@ -20,6 +20,8 @@ public sealed partial class TWalletTransaction : IWalletTransaction
     public bool KeyChange { get; set; }
 
     public bool CommentEncrypted { get; set; }
+
+    public bool SuspectedSpam { get; set; }
 
     public string Id { get; set; }
 
@@ -51,6 +53,7 @@ public sealed partial class TWalletTransaction : IWalletTransaction
         if (Failed) { flags = flags.SetBit(2); }
         if (KeyChange) { flags = flags.SetBit(5); }
         if (CommentEncrypted) { flags = flags.SetBit(6); }
+        if (SuspectedSpam) { flags = flags.SetBit(8); }
         if (Comment != null) { flags = flags.SetBit(3); }
         if (TxHash != null) { flags = flags.SetBit(4); }
         if (Nft != null) { flags = flags.SetBit(7); }
@@ -80,6 +83,7 @@ public sealed partial class TWalletTransaction : IWalletTransaction
         if (Flags.IsBitSet(2)) { Failed = true; }
         if (Flags.IsBitSet(5)) { KeyChange = true; }
         if (Flags.IsBitSet(6)) { CommentEncrypted = true; }
+        if (Flags.IsBitSet(8)) { SuspectedSpam = true; }
         Id = buffer.ReadString();
         Amount = buffer.ReadInt64();
         Fee = buffer.ReadInt64();

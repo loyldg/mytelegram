@@ -66,22 +66,22 @@ public sealed partial class TStarsTransaction : IStarsTransaction
     public bool StargiftPrepaidUpgrade { get; set; }
 
     /// <summary>
-    ///  
+    /// Represents payment for the removal of the <a href="https://corefork.telegram.org/constructor/starGiftAttributeOriginalDetails">starGiftAttributeOriginalDetails</a> attribute from a gift, see <a href="https://corefork.telegram.org/api/gifts#dropping-the-original-details-of-an-upgraded-gift">here »</a> for the full flow.
     /// </summary>
     public bool StargiftDropOriginalDetails { get; set; }
 
     /// <summary>
-    ///  
+    /// Represents payment for a paid text message sent during a <a href="https://corefork.telegram.org/api/group-calls">group call or live video stream »</a>.
     /// </summary>
     public bool PhonegroupMessage { get; set; }
 
     /// <summary>
-    ///  
+    /// Represents payment for placing a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction bid »</a>.
     /// </summary>
     public bool StargiftAuctionBid { get; set; }
 
     /// <summary>
-    ///  
+    /// Represents payment for a <a href="https://corefork.telegram.org/api/gifts#collectible-gift-purchase-offers">collectible gift purchase offer »</a>.
     /// </summary>
     public bool Offer { get; set; }
 

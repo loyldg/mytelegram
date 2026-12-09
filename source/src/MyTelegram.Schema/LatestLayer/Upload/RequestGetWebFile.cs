@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Upload;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 DOCUMENT_INVALID The specified document is invalid.</c></para>
-/// <para><c>400 LOCATION_INVALID The provided location is invalid. </c></para>
+/// <para><c>400 LOCATION_INVALID The provided location is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/upload.getWebFile" /></para>
 /// </summary>
 /// <remarks>

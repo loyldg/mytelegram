@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Approve or reject a <a href="https://corefork.telegram.org/api/suggested-posts">suggested post »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.toggleSuggestedPostApproval" /></para>
 /// </summary>
 /// <remarks>

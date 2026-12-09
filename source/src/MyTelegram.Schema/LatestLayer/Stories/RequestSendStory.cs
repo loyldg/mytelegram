@@ -11,6 +11,7 @@ namespace MyTelegram.Schema.Stories;
 /// <para><c>400 CHANNEL_INVALID The provided channel is invalid.</c></para>
 /// <para><c>400 CHAT_ADMIN_REQUIRED You must be an admin in this chat to do this.</c></para>
 /// <para><c>400 IMAGE_PROCESS_FAILED Failure while processing image.</c></para>
+/// <para><c>400 MEDIA_CAPTION_TOO_LONG The caption is too long.</c></para>
 /// <para><c>400 MEDIA_EMPTY The provided media object is invalid.</c></para>
 /// <para><c>400 MEDIA_FILE_INVALID The specified media file is invalid.</c></para>
 /// <para><c>400 MEDIA_TYPE_INVALID The specified media type cannot be used in stories.</c></para>
@@ -21,7 +22,8 @@ namespace MyTelegram.Schema.Stories;
 /// <para><c>400 REACTION_INVALID The specified reaction is invalid.</c></para>
 /// <para><c>400 STORIES_TOO_MUCH You have hit the maximum active stories limit as specified by the <a href="https://corefork.telegram.org/api/config#story-expiring-limit-default"><code>story_expiring_limit_*</code> client configuration parameters</a>: you should buy a <a href="https://corefork.telegram.org/api/premium">Premium</a> subscription, delete an active story, or wait for the oldest story to expire.</c></para>
 /// <para><c>400 STORY_PERIOD_INVALID The specified story period is invalid for this account.</c></para>
-/// <para><c>400 VENUE_ID_INVALID The specified venue ID is invalid. </c></para>
+/// <para><c>400 VENUE_ID_INVALID The specified venue ID is invalid.</c></para>
+/// <para><c>400 VIDEO_DURATION_INVALID The duration of the specified video is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stories.sendStory" /></para>
 /// </summary>
 /// <remarks>
@@ -48,7 +50,7 @@ public sealed partial class RequestSendStory : IRequest<MyTelegram.Schema.IUpdat
     public bool Noforwards { get; set; }
 
     /// <summary>
-    /// Set this flag when reposting stories with <code>fwd_from_id</code>+<code>fwd_from_id</code>, if the <code>media</code> was modified before reposting.
+    /// Set this flag when reposting stories with <code>fwd_from_id</code>+<code>fwd_from_story</code>, if the <code>media</code> was modified before reposting.
     /// </summary>
     public bool FwdModified { get; set; }
 
@@ -88,7 +90,7 @@ public sealed partial class RequestSendStory : IRequest<MyTelegram.Schema.IUpdat
     public TVector<MyTelegram.Schema.IInputPrivacyRule> PrivacyRules { get; set; }
 
     /// <summary>
-    /// Unique client message ID required to prevent message resending.
+    /// Unique client message ID required to prevent message resending. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public long RandomId { get; set; }
 
@@ -114,6 +116,7 @@ public sealed partial class RequestSendStory : IRequest<MyTelegram.Schema.IUpdat
     public TVector<int>? Albums { get; set; }
 
     /// <summary>
+    /// If set, the audio track to play as background music for the story.
     /// See <a href="https://corefork.telegram.org/type/InputDocument" />
     /// </summary>
     public MyTelegram.Schema.IInputDocument? Music { get; set; }

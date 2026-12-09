@@ -3,20 +3,28 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Access restriction settings for a managed bot.
+/// <para>See <a href="https://corefork.telegram.org/type/bots.AccessSettings" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TAccessSettings"/> See <a href="" /><br/>
+/// <see cref="TAccessSettings"/> See <a href="https://corefork.telegram.org/constructor/bots.accessSettings" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TAccessSettings), nameof(TAccessSettings))]
 public partial interface IAccessSettings : IObject
 {
+    /// <summary>
+    /// Flags, see <a href="https://corefork.telegram.org/mtproto/TL-combinators#conditional-fields">TL conditional fields</a>
+    /// </summary>
     int Flags { get; set; }
 
+    /// <summary>
+    /// If set, only the owner and the users in <code>add_users</code> can access the managed bot
+    /// </summary>
     bool Restricted { get; set; }
 
     /// <summary>
+    /// Additional users (max 10, excluding the owner) who can access the managed bot; only present when <code>restricted</code> is set
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     TVector<MyTelegram.Schema.IUser>? AddUsers { get; set; }

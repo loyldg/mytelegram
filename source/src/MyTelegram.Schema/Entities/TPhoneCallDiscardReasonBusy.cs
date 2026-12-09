@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// The phone call was discarded because the user is busy in another call
+/// The phone call was discarded because the user is busy in another call, see <a href="https://corefork.telegram.org/api/calls">here »</a> for more info.
 /// <para>See <a href="https://corefork.telegram.org/constructor/phoneCallDiscardReasonBusy" /></para>
 /// </summary>
 [TlObject(0xfaf7e8c9)]

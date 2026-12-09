@@ -14,7 +14,7 @@ namespace MyTelegram.Schema.Channels;
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para><c>400 USERNAME_INVALID The provided username is not valid.</c></para>
 /// <para><c>400 USERNAME_OCCUPIED The provided username is already occupied.</c></para>
-/// <para><c>400 USERNAME_PURCHASE_AVAILABLE The specified username can be purchased on <a href="https://fragment.com/">https://fragment.com</a>. </c></para>
+/// <para><c>400 USERNAME_PURCHASE_AVAILABLE The specified username can be purchased on <a href="https://fragment.com">https://fragment.com</a>.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.checkUsername" /></para>
 /// </summary>
 /// <remarks>

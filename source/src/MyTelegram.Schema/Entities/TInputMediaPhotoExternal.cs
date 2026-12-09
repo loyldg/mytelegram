@@ -26,7 +26,7 @@ public sealed partial class TInputMediaPhotoExternal : IInputMedia
     public string Url { get; set; }
 
     /// <summary>
-    /// Self-destruct time to live of photo
+    /// Time to live of self-destructing photo, can be <code>0</code> to disable self-destruction, <code>0x7FFFFFFF</code> to self-destruct the photo immediately after it's played; otherwise self-destructs <code>ttl_seconds</code> after it's played.
     /// </summary>
     public int? TtlSeconds { get; set; }
 

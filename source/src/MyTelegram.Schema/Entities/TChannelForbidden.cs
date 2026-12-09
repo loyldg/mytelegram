@@ -26,7 +26,7 @@ public sealed partial class TChannelForbidden : IChat
     public bool Megagroup { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, this is a <a href="https://corefork.telegram.org/api/monoforum">monoforum »</a>.
     /// </summary>
     public bool Monoforum { get; set; }
 

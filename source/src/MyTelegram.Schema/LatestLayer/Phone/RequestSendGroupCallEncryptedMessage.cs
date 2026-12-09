@@ -3,9 +3,10 @@
 namespace MyTelegram.Schema.Phone;
 
 /// <summary>
+/// Send an E2E-encrypted message or emoji reaction to all participants of a conference call. This method can only be used with conferences; see <a href="https://corefork.telegram.org/api/end-to-end/group-calls#conference-in-call-messages">here »</a> for the serialization and encryption process.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid. </c></para>
+/// <para><c>400 GROUPCALL_INVALID The specified group call is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/phone.sendGroupCallEncryptedMessage" /></para>
 /// </summary>
 /// <remarks>
@@ -17,13 +18,13 @@ public sealed partial class RequestSendGroupCallEncryptedMessage : IRequest<IBoo
     public uint ConstructorId => 0xe5afa56d;
 
     /// <summary>
-    ///  
+    /// Conference call that should receive the encrypted message or reaction
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    ///  
+    /// Complete encrypted message or reaction packet produced as specified <a href="https://corefork.telegram.org/api/end-to-end/group-calls#encrypting-and-sending-a-message">here »</a>
     /// </summary>
     public ReadOnlyMemory<byte> EncryptedMessage { get; set; }
 

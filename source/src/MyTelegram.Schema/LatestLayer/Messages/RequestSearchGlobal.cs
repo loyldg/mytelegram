@@ -8,7 +8,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 FOLDER_ID_INVALID Invalid folder ID.</c></para>
 /// <para><c>400 INPUT_FILTER_INVALID The specified filter is invalid.</c></para>
-/// <para><c>400 SEARCH_QUERY_EMPTY The search query is empty. </c></para>
+/// <para><c>400 SEARCH_QUERY_EMPTY The search query is empty.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.searchGlobal" /></para>
 /// </summary>
 /// <remarks>

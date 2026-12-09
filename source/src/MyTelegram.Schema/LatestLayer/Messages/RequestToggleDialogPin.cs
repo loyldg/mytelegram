@@ -9,7 +9,7 @@ namespace MyTelegram.Schema.Messages;
 /// <para><c>400 CHANNEL_PRIVATE You haven't joined this channel/supergroup.</c></para>
 /// <para><c>400 PEER_HISTORY_EMPTY You can't pin an empty chat with a user.</c></para>
 /// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
-/// <para><c>400 PINNED_DIALOGS_TOO_MUCH Too many pinned dialogs. </c></para>
+/// <para><c>400 PINNED_DIALOGS_TOO_MUCH Too many pinned dialogs.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.toggleDialogPin" /></para>
 /// </summary>
 /// <remarks>

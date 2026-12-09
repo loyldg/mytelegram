@@ -3,16 +3,18 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// <para>See <a href="https://corefork.telegram.org/type/WalletTransactionPeer" /></para>
 /// </summary>
 /// <remarks>
 /// <para>Implementations:</para>
-/// <see cref="TWalletTransactionPeerUser"/> See <a href="" /><br/>
-/// <see cref="TWalletTransactionPeerAddress"/> See <a href="" /><br/>
-/// <see cref="TWalletTransactionPeerOnramp"/> See <a href="" /><br/>
-/// <see cref="TWalletTransactionPeerUnsupported"/> See <a href="" /><br/>
-/// <see cref="TWalletTransactionPeerChannel"/> See <a href="" /><br/>
-/// <see cref="TWalletTransactionPeerTelegramGift"/> See <a href="" /><br/>
+/// <see cref="TWalletTransactionPeerUser"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerUser" /><br/>
+/// <see cref="TWalletTransactionPeerAddress"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerAddress" /><br/>
+/// <see cref="TWalletTransactionPeerOnramp"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerOnramp" /><br/>
+/// <see cref="TWalletTransactionPeerUnsupported"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerUnsupported" /><br/>
+/// <see cref="TWalletTransactionPeerChannel"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerChannel" /><br/>
+/// <see cref="TWalletTransactionPeerTelegramGift"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerTelegramGift" /><br/>
+/// <see cref="TWalletTransactionPeerOnchainGift"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerOnchainGift" /><br/>
+/// <see cref="TWalletTransactionPeerStaking"/> See <a href="https://corefork.telegram.org/constructor/walletTransactionPeerStaking" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TWalletTransactionPeerUser), nameof(TWalletTransactionPeerUser))]
 [JsonDerivedType(typeof(TWalletTransactionPeerAddress), nameof(TWalletTransactionPeerAddress))]
@@ -20,6 +22,8 @@ namespace MyTelegram.Schema;
 [JsonDerivedType(typeof(TWalletTransactionPeerUnsupported), nameof(TWalletTransactionPeerUnsupported))]
 [JsonDerivedType(typeof(TWalletTransactionPeerChannel), nameof(TWalletTransactionPeerChannel))]
 [JsonDerivedType(typeof(TWalletTransactionPeerTelegramGift), nameof(TWalletTransactionPeerTelegramGift))]
+[JsonDerivedType(typeof(TWalletTransactionPeerOnchainGift), nameof(TWalletTransactionPeerOnchainGift))]
+[JsonDerivedType(typeof(TWalletTransactionPeerStaking), nameof(TWalletTransactionPeerStaking))]
 public partial interface IWalletTransactionPeer : IObject
 {
 }

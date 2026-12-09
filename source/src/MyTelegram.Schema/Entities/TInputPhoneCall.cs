@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Phone call
+/// Identifies a <a href="https://corefork.telegram.org/api/calls">phone call</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputPhoneCall" /></para>
 /// </summary>
 [TlObject(0x1e36fded)]

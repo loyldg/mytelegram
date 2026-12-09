@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stories;
 /// Globally search for <a href="https://corefork.telegram.org/api/stories">stories</a> using a hashtag or a <a href="https://corefork.telegram.org/api/stories#location-tags">location media area</a>, see <a href="https://corefork.telegram.org/api/stories#searching-stories">here »</a> for more info on the full flow.Either <code>hashtag</code> <strong>or</strong> <code>area</code> <strong>must</strong> be set when invoking the method.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 HASHTAG_INVALID The specified hashtag is invalid. </c></para>
+/// <para><c>400 HASHTAG_INVALID The specified hashtag is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stories.searchPosts" /></para>
 /// </summary>
 /// <remarks>

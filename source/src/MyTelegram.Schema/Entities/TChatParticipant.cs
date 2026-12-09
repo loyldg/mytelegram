@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// Group member.
+/// <a href="https://corefork.telegram.org/api/channel#basic-groups">Basic group</a> member (not usable by supergroups).
 /// <para>See <a href="https://corefork.telegram.org/constructor/chatParticipant" /></para>
 /// </summary>
 [TlObject(0x38e79fde)]
@@ -31,7 +31,7 @@ public sealed partial class TChatParticipant : IChatParticipant
     public int Date { get; set; }
 
     /// <summary>
-    ///  
+    /// The participant's <a href="https://corefork.telegram.org/api/rank">tag »</a>.
     /// </summary>
     public string? Rank { get; set; }
 

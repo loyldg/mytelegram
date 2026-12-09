@@ -13,7 +13,7 @@ namespace MyTelegram.Schema;
 /// <see cref="TNotifyChats"/> See <a href="https://corefork.telegram.org/constructor/notifyChats" /><br/>
 /// <see cref="TNotifyBroadcasts"/> See <a href="https://corefork.telegram.org/constructor/notifyBroadcasts" /><br/>
 /// <see cref="TNotifyForumTopic"/> See <a href="https://corefork.telegram.org/constructor/notifyForumTopic" /><br/>
-/// <see cref="TNotifyCommunity"/> See <a href="" /><br/>
+/// <see cref="TNotifyCommunity"/> See <a href="https://corefork.telegram.org/constructor/notifyCommunity" /><br/>
 /// </remarks>
 [JsonDerivedType(typeof(TNotifyPeer), nameof(TNotifyPeer))]
 [JsonDerivedType(typeof(TNotifyUsers), nameof(TNotifyUsers))]

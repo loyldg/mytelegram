@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// Describes all currently active <a href="https://corefork.telegram.org/api/auctions">gift auctions</a> <strong>where the user has placed a bid</strong>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/payments.starGiftActiveAuctions" /></para>
 /// </summary>
 [TlObject(0xaef6abbc)]
@@ -10,19 +11,19 @@ public sealed partial class TStarGiftActiveAuctions : IStarGiftActiveAuctions
 {
     public uint ConstructorId => 0xaef6abbc;
     /// <summary>
-    ///  
+    /// Auctions where the user has placed a bid
     /// See <a href="https://corefork.telegram.org/type/StarGiftActiveAuctionState" />
     /// </summary>
     public TVector<MyTelegram.Schema.IStarGiftActiveAuctionState> Auctions { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned users
     /// See <a href="https://corefork.telegram.org/type/User" />
     /// </summary>
     public TVector<MyTelegram.Schema.IUser> Users { get; set; }
 
     /// <summary>
-    ///  
+    /// Mentioned chats
     /// See <a href="https://corefork.telegram.org/type/Chat" />
     /// </summary>
     public TVector<MyTelegram.Schema.IChat> Chats { get; set; }

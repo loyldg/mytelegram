@@ -7,7 +7,7 @@ namespace MyTelegram.Schema.Account;
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 PASSWORD_REQUIRED A <a href="https://corefork.telegram.org/api/srp">2FA password</a> must be configured to use Telegram Passport.</c></para>
-/// <para><c>400 SECURE_SECRET_REQUIRED A secure secret is required. </c></para>
+/// <para><c>400 SECURE_SECRET_REQUIRED A secure secret is required.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/account.saveSecureValue" /></para>
 /// </summary>
 /// <remarks>

@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
+/// List of just the collectible attributes that may appear for a gift type once it's upgraded to a <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gift »</a>.
 /// <para>See <a href="https://corefork.telegram.org/type/payments.StarGiftUpgradeAttributes" /></para>
 /// </summary>
 /// <remarks>
@@ -13,7 +14,7 @@ namespace MyTelegram.Schema.Payments;
 public partial interface IStarGiftUpgradeAttributes : IObject
 {
     /// <summary>
-    ///  
+    /// Full list of possible attributes that may be assigned when gifts of the specified type are turned into <a href="https://corefork.telegram.org/api/gifts#collectible-gifts">collectible gifts »</a>, including craft-only models marked with <a href="https://corefork.telegram.org/constructor/starGiftAttributeModel">starGiftAttributeModel</a>.<code>crafted</code>.
     /// See <a href="https://corefork.telegram.org/type/StarGiftAttribute" />
     /// </summary>
     TVector<MyTelegram.Schema.IStarGiftAttribute> Attributes { get; set; }

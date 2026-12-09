@@ -3,7 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// The group call has ended
+/// A <a href="https://corefork.telegram.org/api/group-calls#video-chats-livestreams">video chat/livestream</a> was started or terminated.
 /// <para>See <a href="https://corefork.telegram.org/constructor/messageActionGroupCall" /></para>
 /// </summary>
 [TlObject(0x7a0d7f42)]
@@ -16,13 +16,13 @@ public sealed partial class TMessageActionGroupCall : IMessageAction
     public int Flags { get; set; }
 
     /// <summary>
-    /// Group call
+    /// Video chat/livestream that started or ended
     /// See <a href="https://corefork.telegram.org/type/InputGroupCall" />
     /// </summary>
     public MyTelegram.Schema.IInputGroupCall Call { get; set; }
 
     /// <summary>
-    /// Group call duration
+    /// Duration of the group call in seconds, for terminated calls.
     /// </summary>
     public int? Duration { get; set; }
 

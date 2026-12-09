@@ -4,6 +4,10 @@ namespace MyTelegram.Schema.Messages;
 
 /// <summary>
 /// Returns the list of messages by their IDs.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getMessages" /></para>
 /// </summary>
 /// <remarks>

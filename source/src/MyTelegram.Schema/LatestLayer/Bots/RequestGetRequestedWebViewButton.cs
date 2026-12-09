@@ -3,10 +3,15 @@
 namespace MyTelegram.Schema.Bots;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Fetch the peer request button a bot prepared for a <a href="https://corefork.telegram.org/api/bots/webapps">Mini App</a> with <a href="https://corefork.telegram.org/method/bots.requestWebViewButton">bots.requestWebViewButton</a>, invoked when the Mini App emits a <a href="https://corefork.telegram.org/api/web-events#web-app-request-chat"><code>web_app_request_chat</code></a> event, see <a href="https://corefork.telegram.org/api/bots/buttons#requesting-peers-via-mini-apps">here »</a> for more info.
+/// <para><c>Possible errors</c></para>
+/// <para><c>Code Type Description</c></para>
+/// <para><c>400 BOT_ID_INVALID The specified bot ID is invalid.</c></para>
+/// <para><c>400 WEBAPP_REQ_ID_INVALID The specified webapp_req_id is invalid.</c></para>
+/// <para>See <a href="https://corefork.telegram.org/method/bots.getRequestedWebViewButton" /></para>
 /// </summary>
 /// <remarks>
-/// Access: [User ] [Bot ] [Anonymous ]
+/// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
 [TlObject(0xbf25b7f3)]
 public sealed partial class RequestGetRequestedWebViewButton : IRequest<MyTelegram.Schema.IKeyboardButton>
@@ -14,10 +19,14 @@ public sealed partial class RequestGetRequestedWebViewButton : IRequest<MyTelegr
     public uint ConstructorId => 0xbf25b7f3;
 
     /// <summary>
+    /// The bot that owns the Mini App
     /// See <a href="https://corefork.telegram.org/type/InputUser" />
     /// </summary>
     public MyTelegram.Schema.IInputUser Bot { get; set; }
 
+    /// <summary>
+    /// The Mini App request ID, taken from the <a href="https://corefork.telegram.org/api/web-events#web-app-request-chat"><code>web_app_request_chat</code></a> event's <code>req_id</code>
+    /// </summary>
     public string WebappReqId { get; set; }
 
 

@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Contacts;
 /// Deletes several contacts from the list.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 MSG_ID_INVALID Invalid message ID provided. </c></para>
+/// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/contacts.deleteContacts" /></para>
 /// </summary>
 /// <remarks>

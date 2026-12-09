@@ -12,14 +12,14 @@ namespace MyTelegram.Schema.Channels.LayerN;
 /// <para><c>400 MSG_ID_INVALID Invalid message ID provided.</c></para>
 /// <para><c>400 PARTICIPANT_ID_INVALID The specified participant ID is invalid.</c></para>
 /// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
-/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel. </c></para>
+/// <para><c>400 USER_NOT_PARTICIPANT You're not a member of this supergroup/channel.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/channels.getParticipant" /></para>
 /// </summary>
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
 [TlObject(0x546dd7a6)]
-public sealed partial class RequestGetParticipant : IRequest<MyTelegram.Schema.Channels.IChannelParticipant>, ILayeredData
+public sealed partial class RequestGetParticipant : IRequest<MyTelegram.Schema.Channels.IChannelParticipant>
 {
     public uint ConstructorId => 0x546dd7a6;
 

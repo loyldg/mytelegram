@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Fetch (a subset or all) messages in a <a href="https://corefork.telegram.org/api/business#quick-reply-shortcuts">quick reply shortcut »</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 SHORTCUT_INVALID The specified shortcut is invalid. </c></para>
+/// <para><c>400 SHORTCUT_INVALID The specified shortcut is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.getQuickReplyMessages" /></para>
 /// </summary>
 /// <remarks>

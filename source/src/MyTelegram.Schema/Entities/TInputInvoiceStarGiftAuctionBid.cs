@@ -3,6 +3,7 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
+/// Used to place a bid in a <a href="https://corefork.telegram.org/api/auctions">collectible gift auction »</a>.
 /// <para>See <a href="https://corefork.telegram.org/constructor/inputInvoiceStarGiftAuctionBid" /></para>
 /// </summary>
 [TlObject(0x1ecafa10)]
@@ -15,33 +16,33 @@ public sealed partial class TInputInvoiceStarGiftAuctionBid : IInputInvoice
     public int Flags { get; set; }
 
     /// <summary>
-    ///  
+    /// If set, your name will be hidden if the destination peer decides to display the gift on their profile (they will still see that you sent the gift).  <br/>  Must not be set when updating an existing bid, as the value cannot be changed for existing bids.
     /// </summary>
     public bool HideName { get; set; }
 
     /// <summary>
-    ///  
+    /// Must be set when increasing an already existing bid.
     /// </summary>
     public bool UpdateBid { get; set; }
 
     /// <summary>
-    ///  
+    /// Identifier of the user or channel (only if <a href="https://corefork.telegram.org/constructor/channelFull">channelFull</a>.<code>stargifts_available</code> is set) that will receive the gift.
     /// See <a href="https://corefork.telegram.org/type/InputPeer" />
     /// </summary>
     public MyTelegram.Schema.IInputPeer? Peer { get; set; }
 
     /// <summary>
-    ///  
+    /// Identifier of the gift, from <a href="https://corefork.telegram.org/constructor/starGift">starGift</a>.<code>id</code>
     /// </summary>
     public long GiftId { get; set; }
 
     /// <summary>
-    ///  
+    /// Total amount of the bid in <a href="https://corefork.telegram.org/api/stars">Telegram Stars</a>.
     /// </summary>
     public long BidAmount { get; set; }
 
     /// <summary>
-    ///  
+    /// Optional message that will be attached with the gift if we end up winning this round: the maximum length for this field is specified in the <a href="https://corefork.telegram.org/api/config#stargifts-message-length-max">stargifts_message_length_max client configuration value »</a>.  <br/>  Must not be set when updating an existing bid, as the value cannot be changed for existing bids.
     /// See <a href="https://corefork.telegram.org/type/TextWithEntities" />
     /// </summary>
     public MyTelegram.Schema.ITextWithEntities? Message { get; set; }

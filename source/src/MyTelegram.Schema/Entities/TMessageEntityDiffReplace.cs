@@ -3,16 +3,26 @@
 namespace MyTelegram.Schema;
 
 /// <summary>
-/// <para>See <a href="" /></para>
+/// Represents an diff replacement, render it as follows:See <a href="https://corefork.telegram.org/api/entities#diff-entities">here »</a> for more info on how to render diff entities.
+/// <para>See <a href="https://corefork.telegram.org/constructor/messageEntityDiffReplace" /></para>
 /// </summary>
 [TlObject(0xc6c1e5a7)]
 public sealed partial class TMessageEntityDiffReplace : IMessageEntity
 {
     public uint ConstructorId => 0xc6c1e5a7;
+    /// <summary>
+    /// Offset of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Offset { get; set; }
 
+    /// <summary>
+    /// Length of message entity within message (in <a href="https://corefork.telegram.org/api/entities#entity-length">UTF-16 code units</a>)
+    /// </summary>
     public int Length { get; set; }
 
+    /// <summary>
+    /// The chunk of text that was removed.
+    /// </summary>
     public string OldText { get; set; }
 
 

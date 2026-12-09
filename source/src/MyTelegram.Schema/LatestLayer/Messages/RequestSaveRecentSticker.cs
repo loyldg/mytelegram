@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Messages;
 /// Add/remove sticker from recent stickers list
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 STICKER_ID_INVALID The provided sticker ID is invalid. </c></para>
+/// <para><c>400 STICKER_ID_INVALID The provided sticker ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/messages.saveRecentSticker" /></para>
 /// </summary>
 /// <remarks>

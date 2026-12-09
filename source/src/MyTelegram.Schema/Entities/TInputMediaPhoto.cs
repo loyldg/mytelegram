@@ -20,6 +20,9 @@ public sealed partial class TInputMediaPhoto : IInputMedia
     /// </summary>
     public bool Spoiler { get; set; }
 
+    /// <summary>
+    /// Whether this is a live photo, i.e. a still photo paired with the short <code>video</code> clip captured alongside it
+    /// </summary>
     public bool LivePhoto { get; set; }
 
     /// <summary>
@@ -29,11 +32,12 @@ public sealed partial class TInputMediaPhoto : IInputMedia
     public MyTelegram.Schema.IInputPhoto Id { get; set; }
 
     /// <summary>
-    /// Time to live in seconds of self-destructing photo
+    /// Time to live of self-destructing photo, can be <code>0</code> to disable self-destruction, <code>0x7FFFFFFF</code> to self-destruct the document immediately after it's played; otherwise self-destructs <code>ttl_seconds</code> after it's played.
     /// </summary>
     public int? TtlSeconds { get; set; }
 
     /// <summary>
+    /// The short video clip of the live photo
     /// See <a href="https://corefork.telegram.org/type/InputDocument" />
     /// </summary>
     public MyTelegram.Schema.IInputDocument? Video { get; set; }

@@ -26,7 +26,7 @@ public sealed partial class TSponsoredMessage : ISponsoredMessage
     public bool CanReport { get; set; }
 
     /// <summary>
-    /// Message ID
+    /// Message ID. See <a href="https://corefork.telegram.org/api/updates#updatemessageid-updates">here »</a> for more info on random ID deduplication and updateMessageID mapping.
     /// </summary>
     public ReadOnlyMemory<byte> RandomId { get; set; }
 

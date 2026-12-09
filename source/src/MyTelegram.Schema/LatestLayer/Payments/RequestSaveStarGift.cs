@@ -3,13 +3,14 @@
 namespace MyTelegram.Schema.Payments;
 
 /// <summary>
-/// Display or remove a <a href="https://corefork.telegram.org/api/gifts">received gift »</a> from our profile.
+/// Display or remove a <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">received or hosted gift »</a> from our profile.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
 /// <para><c>400 MESSAGE_ID_INVALID The provided message id is invalid.</c></para>
 /// <para><c>400 SAVED_ID_EMPTY The passed inputSavedStarGiftChat.saved_id is empty.</c></para>
+/// <para><c>400 STARGIFT_OBJECT_INVALID The specified star gift object is invalid.</c></para>
 /// <para><c>400 STARGIFT_OWNER_INVALID You cannot transfer or sell a gift owned by another user.</c></para>
-/// <para><c>400 USER_ID_INVALID The provided user ID is invalid. </c></para>
+/// <para><c>400 USER_ID_INVALID The provided user ID is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/payments.saveStarGift" /></para>
 /// </summary>
 /// <remarks>
@@ -31,7 +32,7 @@ public sealed partial class RequestSaveStarGift : IRequest<IBool>
     public bool Unsave { get; set; }
 
     /// <summary>
-    /// The gift to display or remove.
+    /// The gift to display or remove. A <a href="https://corefork.telegram.org/api/gifts#hosted-collectible-gifts">hosted collectible gift »</a> may be used by its host or owner.
     /// See <a href="https://corefork.telegram.org/type/InputSavedStarGift" />
     /// </summary>
     public MyTelegram.Schema.IInputSavedStarGift Stargift { get; set; }

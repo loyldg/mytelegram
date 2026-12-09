@@ -6,7 +6,7 @@ namespace MyTelegram.Schema.Stories;
 /// Creates a <a href="https://corefork.telegram.org/api/stories#story-albums">story album</a>.
 /// <para><c>Possible errors</c></para>
 /// <para><c>Code Type Description</c></para>
-/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid. </c></para>
+/// <para><c>400 PEER_ID_INVALID The provided peer id is invalid.</c></para>
 /// <para>See <a href="https://corefork.telegram.org/method/stories.createAlbum" /></para>
 /// </summary>
 /// <remarks>
