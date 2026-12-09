@@ -10,43 +10,63 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class SearchPostsHandler(IQueryProcessor queryProcessor, ITokenizer tokenizer, IChatConverterService chatConverterService, IUserConverterService userConverterService, IMessageConverterService messageConverterService, IPeerHelper peerHelper, IMessageAppService messageAppService) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestSearchPosts, MyTelegram.Schema.Messages.IMessages>
+public sealed class SearchPostsHandler(
+    IQueryProcessor queryProcessor,
+    ITokenizer tokenizer,
+    IChatConverterService chatConverterService,
+    IUserConverterService userConverterService,
+    IMessageConverterService messageConverterService,
+    IPeerHelper peerHelper,
+    IMessageAppService messageAppService)
+    : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestSearchPosts, MyTelegram.Schema.Messages.IMessages>
 {
     protected override async Task<MyTelegram.Schema.Messages.IMessages> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestSearchPosts obj)
     {
-        //if (string.IsNullOrEmpty(obj.Hashtag))
-        //{
-        //    RpcErrors.RpcErrors400.HashtagInvalid.ThrowRpcError();
-        //}
-        var peer = peerHelper.GetPeer(obj.OffsetPeer);
-        var tokens = tokenizer.BuildSearchTokens(obj.Query);
-        var messageReadModels = await queryProcessor.ProcessAsync(new SearchPostsQuery(obj.Hashtag ?? string.Empty, obj.Query, tokens, obj.OffsetRate, peer.PeerId, obj.OffsetId, obj.Limit));
-        var messages = messageConverterService.ToMessageList(input.UserId, messageReadModels, [], [], []);
-        var (userIds, channelIds) = messageAppService.GetExtraPeerIds(messageReadModels);
-        var channelIdList = channelIds.ToList();
-        var channelMemberReadModels = await queryProcessor.ProcessAsync(new GetChannelMemberListByChannelIdListQuery(input.UserId, channelIdList));
-        var channels = await chatConverterService.GetChannelListAsync(input, channelIdList, channelMemberReadModels);
-        var users = await userConverterService.GetUserListAsync(input, userIds.ToList(), false, false);
-        if (messageReadModels.Count == obj.Limit && messageReadModels.Count > 0)
+        var hasHashtag = !string.IsNullOrWhiteSpace(obj.Hashtag);
+        var hasQuery = !string.IsNullOrWhiteSpace(obj.Query);
+        if (hasHashtag == hasQuery)
         {
-            var nextRate = messageReadModels.Max(p => p.Date);
-            var totalCount = await queryProcessor.ProcessAsync(new GetPostsCountQuery(obj.Hashtag ?? string.Empty, obj.OffsetRate, obj.OffsetId));
-            return new TMessagesSlice
+            if (hasHashtag)
             {
-                Count = totalCount,
-                Chats = [.. channels],
-                Messages = [.. messages],
-                Users = [.. users],
-                NextRate = nextRate,
-                Topics = []
-            };
+                RpcErrors.RpcErrors400.HashtagInvalid.ThrowRpcError();
+            }
+            else
+            {
+                RpcErrors.RpcErrors400.SearchQueryEmpty.ThrowRpcError();
+            }
         }
 
-        return new TMessages
+        var peer = peerHelper.GetPeer(obj.OffsetPeer, input.UserId);
+        var tokens = hasQuery ? tokenizer.BuildSearchTokens(obj.Query) : null;
+        var limit = obj.Limit > 0 ? obj.Limit : 20;
+
+        var fetchedMessages = await queryProcessor.ProcessAsync(
+            new SearchPostsQuery(obj.Hashtag, obj.Query, tokens, obj.OffsetRate, peer.PeerId, obj.OffsetId, limit + 1));
+        var hasMore = fetchedMessages.Count > limit;
+        var messageReadModels = hasMore ? fetchedMessages.Take(limit).ToList() : fetchedMessages.ToList();
+        var messages = messageConverterService.ToMessageList(input.UserId, messageReadModels, [], []);
+        var (userIds, channelIds) = messageAppService.GetExtraPeerIds(messageReadModels);
+        var channelIdList = channelIds.ToList();
+        var channelMemberReadModels = channelIdList.Count == 0
+            ? []
+            : await queryProcessor.ProcessAsync(new GetChannelMemberListByChannelIdListQuery(input.UserId, channelIdList));
+        var channels = channelIdList.Count == 0
+            ? []
+            : await chatConverterService.GetChannelListAsync(input, channelIdList, channelMemberReadModels);
+        var users = userIds.Count == 0
+            ? []
+            : await userConverterService.GetUserListAsync(input, userIds.ToList(), false, false);
+
+        var totalCount = await queryProcessor.ProcessAsync(new GetPostsCountQuery(obj.Hashtag, obj.Query, tokens));
+        int? nextRate = hasMore && messageReadModels.Count > 0 ? messageReadModels.Min(p => p.Date) : null;
+
+        return new TMessagesSlice
         {
+            Count = Math.Max(messages.Count, totalCount),
             Chats = [.. channels],
             Messages = [.. messages],
             Users = [.. users],
+            NextRate = nextRate,
             Topics = []
         };
     }

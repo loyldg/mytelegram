@@ -17,24 +17,48 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class CheckUsernameHandler(IQueryProcessor queryProcessor, IUsernameHelper usernameHelper) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestCheckUsername, IBool>
+public sealed class CheckUsernameHandler(IUsernameHelper usernameHelper, IChannelAppService channelAppService, IChannelAdminRightsChecker channelAdminRightsChecker)
+    : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestCheckUsername, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestCheckUsername obj)
     {
-        if (!string.IsNullOrEmpty(obj.Username))
+        Peer? channelPeer = null;
+        var isPublic = false;
+        switch (obj.Channel)
         {
-            if (!usernameHelper.IsValidUsername(obj.Username))
-            {
-                RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
-            }
+            case TInputChannel inputChannel:
+                await channelAdminRightsChecker.ThrowIfNotChannelOwnerAsync(inputChannel, input.UserId);
+                var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
+                channelPeer = inputChannel.ChannelId.ToChannelPeer();
+                isPublic = !string.IsNullOrEmpty(channelReadModel.UserName);
+                break;
+            case TInputChannelEmpty:
+                // Checking a username for a channel that is about to be created
+                break;
+            default:
+                RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
+                break;
         }
 
-        var userNameReadModel = await queryProcessor.ProcessAsync(new GetUserNameByNameQuery(obj.Username.ToLower()));
-        if (userNameReadModel == null)
+        // Checked before the format: clients probe the limit with an invalid username when opening the channel type box
+        if (!isPublic)
         {
-            return new TBoolTrue();
+            await usernameHelper.EnsurePublicChannelLimitNotReachedAsync(input.UserId);
         }
 
-        return new TBoolFalse();
+        if (!usernameHelper.IsValidUsernameFormat(obj.Username))
+        {
+            RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
+        }
+
+        var availability = await usernameHelper.GetAvailabilityAsync(obj.Username, channelPeer);
+        if (availability == UsernameAvailability.PurchaseAvailable)
+        {
+            RpcErrors.RpcErrors400.UsernamePurchaseAvailable.ThrowRpcError();
+        }
+
+        return availability is UsernameAvailability.Available or UsernameAvailability.OwnedBySelf
+            ? new TBoolTrue()
+            : new TBoolFalse();
     }
 }

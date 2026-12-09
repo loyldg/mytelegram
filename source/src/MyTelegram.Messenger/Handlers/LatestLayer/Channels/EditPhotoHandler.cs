@@ -22,74 +22,73 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class EditPhotoHandler(IMediaHelper mediaHelper, ICommandBus commandBus, IRandomHelper randomHelper, IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestEditPhoto, MyTelegram.Schema.IUpdates>
+public sealed class EditPhotoHandler(IMediaHelper mediaHelper, ICommandBus commandBus, IRandomHelper randomHelper, IChannelAdminRightsChecker channelAdminRightsChecker, IPhotoAppService photoAppService, ILayeredService<IPhotoConverter> layeredPhotoService) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestEditPhoto, MyTelegram.Schema.IUpdates>
 {
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestEditPhoto obj)
     {
-        long channelId = obj.Channel.ToChannelPeer().PeerId;
-
-        await channelAdminRightsChecker.CheckAdminRightAsync(obj.Channel, input.UserId, adminRights => adminRights.ChangeInfo);
-        long fileId = 0;
-        var parts = 0;
-        var md5 = string.Empty;
-        var name = string.Empty;
-        var hasVideo = false;
-        double? videoStartTs = 0;
-        IVideoSize? videoSize = null;
-        switch (obj.Photo)
+        long channelId = 0;
+        if (obj.Channel is TInputChannel inputChannel)
         {
-            case Schema.TInputChatUploadedPhoto inputChatUploadedPhoto1:
-                {
-                    var file = inputChatUploadedPhoto1.File ?? inputChatUploadedPhoto1.Video;
-                    if (file is TInputFile tInputFile)
-                    {
-                        fileId = tInputFile!.Id;
-                        parts = tInputFile.Parts;
-                        name = tInputFile.Name;
-                        hasVideo = inputChatUploadedPhoto1.Video != null;
-                        videoStartTs = inputChatUploadedPhoto1.VideoStartTs;
-                        switch (file)
-                        {
-                            case TInputFile inputFile:
-                                md5 = inputFile.Md5Checksum;
-                                break;
-                            case TInputFileBig:
-                                break;
-                            default:
-                                throw new ArgumentOutOfRangeException(nameof(file));
-                        }
-                    }
-
-                    videoSize = inputChatUploadedPhoto1.VideoEmojiMarkup;
-                }
-
-                break;
-            case TInputChatPhoto inputChatPhoto:
-                //photo=await _mediaHelper.SavePhotoAsync(input.ReqMsgId,inputChatPhoto.)
-                switch (inputChatPhoto.Id)
-                {
-                    case TInputPhoto inputPhoto:
-                        fileId = inputPhoto.Id;
-                        break;
-                    case TInputPhotoEmpty:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(inputChatPhoto.Id));
-                }
-
-                break;
-            case TInputChatPhotoEmpty:
-                break;
-            default:
-                throw new ArgumentOutOfRangeException();
+            channelId = inputChannel.ChannelId;
+        }
+        else
+        {
+            throw new NotImplementedException();
         }
 
-        IPhoto photo = new TPhotoEmpty();
+        await channelAdminRightsChecker.CheckAdminRightAsync(obj.Channel, input.UserId, adminRights => adminRights.ChangeInfo);
         long? photoId = null;
-        var r = await mediaHelper.SavePhotoAsync(input.ReqMsgId, input.UserId, fileId, hasVideo, videoStartTs, parts, name, md5, videoSize);
-        photoId = r.PhotoId;
-        photo = r.Photo;
-        var command = new EditChannelPhotoCommand(ChannelId.Create(channelId), input.ToRequestInfo(), photoId, new TMessageActionChatEditPhoto { Photo = photo }, randomHelper.NextInt64());
+        IMessageAction messageAction;
+        switch (obj.Photo)
+        {
+            case Schema.TInputChatUploadedPhoto inputChatUploadedPhoto:
+                {
+                    // tdesktop and Android send the static cover (file) together with the animation (video),
+                    // both inputFile and inputFileBig are supported
+                    var file = inputChatUploadedPhoto.File;
+                    var video = inputChatUploadedPhoto.Video;
+                    var name = file switch
+                    {
+                        TInputFile inputFile => inputFile.Name,
+                        TInputFileBig inputFileBig => inputFileBig.Name,
+                        _ => string.Empty
+                    };
+                    var r = await mediaHelper.SavePhotoAsync(input.ReqMsgId, input, file.GetFileId(), video != null,
+                        inputChatUploadedPhoto.VideoStartTs, file.GetFileParts(), name,
+                        file.GetFileMd5Checksum() ?? string.Empty, inputChatUploadedPhoto.VideoEmojiMarkup, true,
+                        video.GetFileId(), video.GetFileParts(), video.GetFileMd5Checksum());
+                    photoId = r.PhotoId;
+                    messageAction = new TMessageActionChatEditPhoto { Photo = r.Photo };
+                }
+
+                break;
+            case TInputChatPhoto { Id: TInputPhoto inputPhoto }:
+                {
+                    // Reuse an existing photo, nothing has to be uploaded
+                    var photoReadModel = await photoAppService.GetAsync(inputPhoto.Id, false);
+                    if (photoReadModel == null!)
+                    {
+                        RpcErrors.RpcErrors400.PhotoInvalid.ThrowRpcError();
+                    }
+
+                    photoId = photoReadModel.PhotoId;
+                    messageAction = new TMessageActionChatEditPhoto
+                    {
+                        Photo = layeredPhotoService.Converter.ToPhoto(photoReadModel)
+                    };
+                }
+
+                break;
+            case TInputChatPhoto:
+            case TInputChatPhotoEmpty:
+                // Remove the current photo
+                messageAction = new TMessageActionChatDeletePhoto();
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(obj.Photo));
+        }
+
+        var command = new EditChannelPhotoCommand(ChannelId.Create(channelId), input.ToRequestInfo(), photoId, messageAction, randomHelper.NextInt64());
         await commandBus.PublishAsync(command);
         return null!;
     }

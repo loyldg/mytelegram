@@ -46,7 +46,6 @@ public class InviteToChannelSaga :
             domainEvent.AggregateEvent.HasLink,
             domainEvent.AggregateEvent.InviterId,
             domainEvent.AggregateEvent.MemberUserIds,
-            domainEvent.AggregateEvent.BotUserIds,
             domainEvent.AggregateEvent.ChannelHistoryMinId,
             domainEvent.AggregateEvent.MaxMessageId,
             domainEvent.AggregateEvent.ChatJoinType
@@ -55,11 +54,9 @@ public class InviteToChannelSaga :
         var date = DateTime.UtcNow.ToTimestamp();
         foreach (var userId in domainEvent.AggregateEvent.MemberUserIds)
         {
-            var isBot = domainEvent.AggregateEvent.BotUserIds.Contains(userId);
             CreateChannelMember(_state.RequestInfo, domainEvent.AggregateEvent.ChannelId,
                 userId,
                 domainEvent.AggregateEvent.RequestInfo.UserId,
-                isBot,
                 domainEvent.AggregateEvent.IsBroadcast,
                 date
             );
@@ -69,7 +66,7 @@ public class InviteToChannelSaga :
     }
 
     private void CreateChannelMember(RequestInfo requestInfo, long channelId, long userId, long inviterUserId,
-        bool isBot, bool isBroadcast, int date)
+       bool isBroadcast, int date)
     {
         var command = new CreateChannelMemberCommand(
             ChannelMemberId.Create(channelId, userId),
@@ -78,7 +75,6 @@ public class InviteToChannelSaga :
             userId,
             inviterUserId,
             date,
-            isBot,
             null,
             isBroadcast
         );

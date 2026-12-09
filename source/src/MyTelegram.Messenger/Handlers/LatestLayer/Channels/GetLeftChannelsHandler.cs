@@ -10,34 +10,33 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetLeftChannelsHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestGetLeftChannels, MyTelegram.Schema.Messages.IChats>
+public sealed class GetLeftChannelsHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestGetLeftChannels, MyTelegram.Schema.Messages.IChats>
 {
+    private const int PageSize = 100;
+
     protected override async Task<MyTelegram.Schema.Messages.IChats> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestGetLeftChannels obj)
     {
-        var pageSize = 100;
-        var leftChannelIds = await queryProcessor.ProcessAsync(new GetLeftChannelIdsQuery(input.UserId, OffsetChannelId: obj.Offset, Limit: pageSize));
-        if (leftChannelIds?.Count > 0)
-        {
-            var channels = await chatConverterService.GetChannelListAsync(input, [..leftChannelIds]);
-            if (leftChannelIds.Count == pageSize)
-            {
-                var totalCount = await queryProcessor.ProcessAsync(new GetLeftChannelCountQuery(input.UserId));
-                return new TChatsSlice
-                {
-                    Chats = [..channels],
-                    Count = totalCount
-                };
-            }
+        // offset is the number of left channels already returned, not a channel id
+        var offset = Math.Max(obj.Offset, 0);
+        var leftChannelIds = await queryProcessor.ProcessAsync(new GetLeftChannelIdsQuery(input.UserId, Skip: offset, Limit: PageSize));
+        var channels = leftChannelIds.Count > 0
+            ? await chatConverterService.GetChannelListAsync(input, [.. leftChannelIds])
+            : [];
 
+        if (offset == 0 && leftChannelIds.Count < PageSize)
+        {
             return new TChats
             {
-                Chats = [..channels]
+                Chats = [.. channels]
             };
         }
 
-        return new TChats
+        // The client stops at messages.chats or at an empty messages.chatsSlice page
+        var totalCount = await queryProcessor.ProcessAsync(new GetLeftChannelCountQuery(input.UserId));
+        return new TChatsSlice
         {
-            Chats = []
+            Chats = [.. channels],
+            Count = totalCount
         };
     }
 }

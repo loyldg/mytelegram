@@ -15,7 +15,6 @@ public class ChannelMemberReadModel : ReadModelBase, IChannelMemberReadModel,
     public virtual string Id { get; private set; } = null!;
     // ReSharper disable once IdentifierTypo
     public long InviterId { get; private set; }
-    public bool IsBot { get; private set; }
     public bool Kicked { get; private set; }
     public long KickedBy { get; private set; }
     public bool Left { get; private set; }
@@ -74,7 +73,6 @@ public class ChannelMemberReadModel : ReadModelBase, IChannelMemberReadModel,
         UserId = domainEvent.AggregateEvent.UserId;
         InviterId = domainEvent.AggregateEvent.InviterId;
         Date = domainEvent.AggregateEvent.Date;
-        IsBot = domainEvent.AggregateEvent.IsBot;
 
         Left = false;
         Kicked = domainEvent.AggregateEvent.Kicked;

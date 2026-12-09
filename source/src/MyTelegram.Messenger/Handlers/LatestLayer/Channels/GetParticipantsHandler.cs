@@ -13,14 +13,15 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService, IUserConverterService userConverterService, IPhotoAppService photoAppService, IChannelAdminRightsChecker channelAdminRightsChecker, IChannelAppService channelAppService) : RpcResultObjectHandler<RequestGetParticipants, IChannelParticipants>
+public sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService, IUserConverterService userConverterService, IPhotoAppService photoAppService, IChannelAdminRightsChecker channelAdminRightsChecker, IChannelAppService channelAppService) : RpcResultObjectHandler<RequestGetParticipants, IChannelParticipants>
 {
     protected override async Task<IChannelParticipants> HandleCoreAsync(IRequestInput input, RequestGetParticipants obj)
     {
         if (obj.Channel is TInputChannel inputChannel)
         {
-            var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
+            var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId, false);
             channelReadModel.ThrowExceptionIfChannelDeleted();
+
             var participants = new TChannelParticipants
             {
                 Chats = [],
@@ -47,7 +48,7 @@ internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, ICh
 
                 var joinedChannelIdList = await queryProcessor.ProcessAsync(new GetJoinedChannelIdListQuery(input.UserId, [inputChannel.ChannelId]));
                 // Private group
-                if (channelReadModel.LinkedChatId == null && string.IsNullOrEmpty(channelReadModel.UserName) && joinedChannelIdList.Count == 0)
+                if (string.IsNullOrEmpty(channelReadModel.UserName) && joinedChannelIdList.Count == 0)
                 {
                     if (channelReadModel.LinkedChatId == null)
                     {
@@ -57,7 +58,6 @@ internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, ICh
             }
 
             var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(channelReadModel.ChannelId, input.UserId));
-            //ChatAdminRights? adminRights = null;
             bool isAdmin = channelReadModel.CreatorId == input.UserId || (channelMemberReadModel != null && channelMemberReadModel.AdminRights != 0 && channelMemberReadModel.IsAdmin);
             var onlyAdmin = false;
             var onlyBanned = false;
@@ -100,7 +100,7 @@ internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, ICh
                     break;
             }
 
-            var channelMemberReadModels = await queryProcessor.ProcessAsync(new GetChannelMembersByChannelIdQuery(inputChannel.ChannelId, [], obj.Offset, obj.Limit, onlyAdmin, onlyBots, onlyKicked, onlyBanned, keyword));
+            var channelMemberReadModels = await queryProcessor.ProcessAsync(new GetChannelMembersByChannelIdQuery(inputChannel.ChannelId, [], obj.Offset, obj.Limit is > 0 and <= 200 ? obj.Limit : 200, onlyAdmin, onlyBots, onlyKicked, onlyBanned, keyword));
             var participantCount = channelReadModel.ParticipantsCount ?? 0;
             if (!isAdmin)
             {
@@ -108,7 +108,7 @@ internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, ICh
                 var newChannelMemberReadModels = channelMemberReadModels.ToList();
                 newChannelMemberReadModels.RemoveAll(p =>
                 {
-                    if (p is { IsAdmin: true, IsBot: false })
+                    if (p is { IsAdmin: true })
                     {
                         var anonymous = (p.AdminRights & (1 << 10)) != 0;
                         if (anonymous)
@@ -142,9 +142,17 @@ internal sealed class GetParticipantsHandler(IQueryProcessor queryProcessor, ICh
 
             var users = await userConverterService.GetUserListAsync(input, userIds, false, false);
             var photoReadModel = await photoAppService.GetAsync(channelReadModel.PhotoId);
-            return chatConverterService.ToChannelParticipants(input, channelReadModel, photoReadModel, participantCount, channelMemberReadModels, users, input.DeviceType, forceNotLeft);
+            var r = chatConverterService.ToChannelParticipants(input, channelReadModel, photoReadModel, participantCount, channelMemberReadModels, users, input.DeviceType, forceNotLeft);
+
+            return r;
         }
 
-        throw new NotImplementedException();
+        return new TChannelParticipants
+        {
+            Chats = [],
+            Users = [],
+            Participants = [],
+            Count = 0
+        };
     }
 }

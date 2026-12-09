@@ -5,9 +5,15 @@ public class
     IApply<ImportChatInviteStartedSagaEvent>,
     IApply<ImportChatInviteCompletedSagaEvent>
 {
+    public ChatInviteImportType ImportType { get; private set; }
+    public int TopMessageId { get; private set; }
+    public int ChannelHistoryMinId { get; private set; }
+
     public void Apply(ImportChatInviteStartedSagaEvent aggregateEvent)
     {
-
+        ImportType = aggregateEvent.ImportType;
+        TopMessageId = aggregateEvent.TopMessageId;
+        ChannelHistoryMinId = aggregateEvent.ChannelHistoryMinId;
     }
 
     public void Apply(ImportChatInviteCompletedSagaEvent aggregateEvent)
@@ -16,12 +22,23 @@ public class
     }
 }
 
-public class ImportChatInviteStartedSagaEvent : AggregateEvent<ImportChatInviteSaga, ImportChatInviteSagaId> { }
-public class ImportChatInviteCompletedSagaEvent(RequestInfo requestInfo, long channelId, bool broadcast) : AggregateEvent<ImportChatInviteSaga, ImportChatInviteSagaId>
+public class ImportChatInviteStartedSagaEvent(
+    ChatInviteImportType importType = ChatInviteImportType.Normal,
+    int topMessageId = 0,
+    int channelHistoryMinId = 0) : AggregateEvent<ImportChatInviteSaga, ImportChatInviteSagaId>
+{
+    public ChatInviteImportType ImportType { get; } = importType;
+    public int TopMessageId { get; } = topMessageId;
+    public int ChannelHistoryMinId { get; } = channelHistoryMinId;
+}
+
+public class ImportChatInviteCompletedSagaEvent(RequestInfo requestInfo, long channelId, bool broadcast,
+    ChatInviteImportType importType = ChatInviteImportType.Normal) : AggregateEvent<ImportChatInviteSaga, ImportChatInviteSagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
     public long ChannelId { get; } = channelId;
     public bool Broadcast { get; } = broadcast;
+    public ChatInviteImportType ImportType { get; } = importType;
 }
 
 public class ImportChatInviteSaga :
@@ -40,7 +57,10 @@ public class ImportChatInviteSaga :
 
     public async Task HandleAsync(IDomainEvent<ChatInviteAggregate, ChatInviteId, ChatInviteImportedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        Emit(new ImportChatInviteStartedSagaEvent());
+        Emit(new ImportChatInviteStartedSagaEvent(
+            domainEvent.AggregateEvent.ImportType,
+            domainEvent.AggregateEvent.TopMessageId,
+            domainEvent.AggregateEvent.ChannelHistoryMinId));
         if (domainEvent.AggregateEvent.ChatInviteRequestState == ChatInviteRequestState.NoApprovalRequired)
         {
             var inviterId = domainEvent.AggregateEvent.AdminId;
@@ -57,7 +77,6 @@ public class ImportChatInviteSaga :
                 domainEvent.AggregateEvent.RequestInfo.UserId,
                 inviterId,
                 DateTime.UtcNow.ToTimestamp(),
-                false, // Bot can only be invited by admin
                 domainEvent.AggregateEvent.InviteId,
                 domainEvent.AggregateEvent.IsBroadcast,
                 ChatJoinType.ByChatInvite
@@ -83,6 +102,17 @@ public class ImportChatInviteSaga :
     {
         var incrementParticipantCountCommand = new IncrementParticipantCountCommand(ChannelId.Create(domainEvent.AggregateEvent.ChannelId));
         Publish(incrementParticipantCountCommand);
+
+        var toPeer = new Peer(PeerType.Channel, domainEvent.AggregateEvent.ChannelId);
+        var createDialogCommand = new CreateDialogCommand(
+            DialogId.Create(domainEvent.AggregateEvent.UserId, toPeer),
+            domainEvent.AggregateEvent.RequestInfo,
+            domainEvent.AggregateEvent.UserId,
+            toPeer,
+            _state.ChannelHistoryMinId,
+            _state.TopMessageId
+        );
+        Publish(createDialogCommand);
 
         if (!domainEvent.AggregateEvent.IsBroadcast)
         {
@@ -115,7 +145,7 @@ public class ImportChatInviteSaga :
                 [new SendMessageItem(messageItem)]);
             Publish(command);
         }
-        Emit(new ImportChatInviteCompletedSagaEvent(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId, domainEvent.AggregateEvent.IsBroadcast));
+        Emit(new ImportChatInviteCompletedSagaEvent(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId, domainEvent.AggregateEvent.IsBroadcast, _state.ImportType));
 
         await CompleteAsync(cancellationToken);
     }

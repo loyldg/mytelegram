@@ -79,7 +79,6 @@ public class JoinChannelSaga : MyInMemoryAggregateSaga<JoinChannelSaga, JoinChan
             domainEvent.AggregateEvent.RequestInfo.UserId,
             domainEvent.AggregateEvent.RequestInfo.UserId,
             DateTime.UtcNow.ToTimestamp(),
-            false,
             null,
             domainEvent.AggregateEvent.Broadcast,
             ChatJoinType.BySelf

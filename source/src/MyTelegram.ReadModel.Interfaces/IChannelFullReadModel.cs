@@ -18,9 +18,6 @@ public interface IChannelFullReadModel : IReadModel
     string Id { get; }
     int KickedCount { get; }
     long? LinkedChatId { get; }
-    long? MigratedFromChatId { get; }
-    int? MigratedFromMaxId { get; }
-    int OnlineCount { get; }
     int? PinnedMsgId { get; }
 
     List<int> PinnedMsgIdList { get; }
@@ -30,11 +27,6 @@ public interface IChannelFullReadModel : IReadModel
     int? SlowModeSeconds { get; }
     int UnreadCount { get; set; }
     string? UserName { get; }
-    ReactionType ReactionType { get; }
-    bool AllowCustomReaction { get; }
-    List<string>? AvailableReactions { get; }
-    bool AntiSpam { get; }
-    int? TtlPeriod { get; }
     int? RequestsPending { get; }
     List<long>? RecentRequesters { get; }
     bool ParticipantsHidden { get; }

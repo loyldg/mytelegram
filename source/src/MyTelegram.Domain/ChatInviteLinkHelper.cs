@@ -1,4 +1,5 @@
 ﻿using System.Buffers.Text;
+using System.Security.Cryptography;
 
 namespace MyTelegram.Domain;
 
@@ -7,7 +8,7 @@ public class ChatInviteLinkHelper : IChatInviteLinkHelper
     public string GenerateInviteLink()
     {
         Span<byte> bytes = stackalloc byte[12];
-        Random.Shared.NextBytes(bytes);
+        RandomNumberGenerator.Fill(bytes);
 
         return Base64Url.EncodeToString(bytes);
     }

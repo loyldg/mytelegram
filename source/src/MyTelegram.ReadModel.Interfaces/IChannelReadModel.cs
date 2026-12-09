@@ -8,7 +8,6 @@ public interface IChannelReadModel : IReadModel
     //string? Address { get; }
 
     List<ChatAdmin> AdminList { get; }
-    List<long> Bots { get; }
     bool Broadcast { get; }
 
     long ChannelId { get; }
@@ -29,24 +28,16 @@ public interface IChannelReadModel : IReadModel
     string Title { get; }
     int TopMessageId { get; }
     string? UserName { get; }
-    bool Verified { get; }
     long? LinkedChatId { get; }
-    bool Forum { get; }
-    //int? TtlPeriod { get; }
 
     long? PhotoId { get; }
     bool NoForwards { get; }
     PeerColor? Color { get; }
     PeerColor? ProfileColor { get; }
-    long? BackgroundEmojiId { get; }
-    int? Level { get; }
     bool HasLink { get; }
     bool IsDeleted { get; }
-    EmojiStatus? EmojiStatus { get; }
     bool SignatureProfiles { get; }
-    int? SubscriptionUntilDate { get; }
     bool HiddenPreHistory { get; }
-    List<string>? Usernames { get; }
     bool ParticipantsHidden { get; }
     bool JoinToSend { get; }
     bool JoinRequest { get; }

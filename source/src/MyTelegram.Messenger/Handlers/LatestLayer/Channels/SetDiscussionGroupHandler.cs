@@ -45,7 +45,7 @@ internal sealed class SetDiscussionGroupHandler(ICommandBus commandBus, IChannel
         if (groupId.HasValue)
         {
             var groupReadModel = await channelAppService.GetAsync(groupId.Value);
-            if (groupReadModel.Broadcast || groupReadModel.Forum)
+            if (groupReadModel.Broadcast)
             {
                 RpcErrors.RpcErrors400.MegagroupIdInvalid.ThrowRpcError();
             }

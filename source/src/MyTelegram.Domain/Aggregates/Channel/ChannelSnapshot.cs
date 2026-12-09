@@ -9,7 +9,6 @@ public class ChannelSnapshot(
     long? photoId,
     bool preHistoryHidden,
     int maxMessageId,
-    IReadOnlyList<long> botUidList,
     long latestNoneBotSenderPeerId,
     int latestNoneBotSenderMessageId,
     ChatBannedRights? defaultBannedRights,
@@ -20,11 +19,6 @@ public class ChannelSnapshot(
     byte[]? photo,
     long? linkedChannelId,
     string? userName,
-    bool forum,
-    int maxTopicId,
-    int? ttlPeriod,
-    long? migratedFromChatId,
-    int? migratedMaxId,
     bool noForwards,
     bool isFirstChatInviteCreated,
     int? requestsPending,
@@ -34,31 +28,17 @@ public class ChannelSnapshot(
     PeerColor? color,
     bool hasLink,
     bool isDeleted,
-    long? wallPaperId,
-    string? themeEmoticon,
-    WallPaperSettings? wallPaperSettings,
-    bool isGeoGroup,
     int topMessageId,
-    long? stickerSetId,
-    long? emojiStickerSetId,
-    EmojiStatus? emojiStatus,
     bool participantsHidden,
-    bool joinRequest
+    bool joinRequest,
+    string? about
 )
     : ISnapshot
 {
-    //bool megaGroup,
-    //long lastSenderPeerId,
-    //MegaGroup = megaGroup;
-    //LastSenderPeerId = lastSenderPeerId;
-
-    //public long LastSenderPeerId { get; private set; }
     public IReadOnlyList<ChatAdmin> AdminList { get; } = adminList;
-    public IReadOnlyList<long> BotUidList { get; } = botUidList;
 
     public bool Broadcast { get; } = broadcast;
 
-    //public bool MegaGroup { get; }
     public long ChannelId { get; } = channelId;
     public long AccessHash { get; } = accessHash;
     public string Title { get; } = title;
@@ -78,11 +58,6 @@ public class ChannelSnapshot(
     public bool PreHistoryHidden { get; } = preHistoryHidden;
     public int SlowModeSeconds { get; } = slowModeSeconds;
     public string? UserName { get; } = userName;
-    public bool Forum { get; } = forum;
-    public int MaxTopicId { get; } = maxTopicId;
-    public int? TtlPeriod { get; } = ttlPeriod;
-    public long? MigratedFromChatId { get; } = migratedFromChatId;
-    public int? MigratedMaxId { get; } = migratedMaxId;
     public bool NoForwards { get; } = noForwards;
     public bool IsFirstChatInviteCreated { get; } = isFirstChatInviteCreated;
     public int? RequestsPending { get; } = requestsPending;
@@ -92,14 +67,8 @@ public class ChannelSnapshot(
     public PeerColor? Color { get; } = color;
     public bool HasLink { get; } = hasLink;
     public bool IsDeleted { get; } = isDeleted;
-    public long? WallPaperId { get; } = wallPaperId;
-    public string? ThemeEmoticon { get; } = themeEmoticon;
-    public WallPaperSettings? WallPaperSettings { get; } = wallPaperSettings;
-    public bool IsGeoGroup { get; } = isGeoGroup;
     public int TopMessageId { get; } = topMessageId;
-    public long? StickerSetId { get; } = stickerSetId;
-    public long? EmojiStickerSetId { get; } = emojiStickerSetId;
-    public EmojiStatus? EmojiStatus { get; } = emojiStatus;
     public bool ParticipantsHidden { get; } = participantsHidden;
     public bool JoinRequest { get; } = joinRequest;
+    public string? About { get; } = about;
 }

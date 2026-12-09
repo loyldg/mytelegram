@@ -6,7 +6,6 @@ public class ChannelMemberSnapshot(
     bool kicked,
     long kickedBy,
     bool left,
-    bool isBot,
     bool broadcast,
     int untilDate,
     string? rank,
@@ -24,7 +23,6 @@ public class ChannelMemberSnapshot(
     public bool Kicked { get; } = kicked;
     public long KickedBy { get; } = kickedBy;
     public bool Left { get; } = left;
-    public bool IsBot { get; } = isBot;
     public bool Broadcast { get; } = broadcast;
     public int UntilDate { get; } = untilDate;
     public string? Rank { get; } = rank;

@@ -38,8 +38,6 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
 {
     public string? About { get; private set; }
     public long AccessHash { get; private set; }
-    public string? Address { get; private set; }
-    //public ChatAdminRights AdminRights { get; private set; }
     public virtual List<ChatAdmin> AdminList { get; protected set; } = new();
     public List<long> Bots { get; private set; } = new();
 
@@ -53,41 +51,26 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
     public long LastSenderPeerId { get; private set; }
     public bool MegaGroup { get; private set; }
     public int? ParticipantsCount { get; private set; }
-    //public byte[]? Photo { get; private set; }
     public int Pts { get; private set; }
     public bool Signatures { get; private set; }
     public bool SlowModeEnabled { get; private set; }
 
     public string Title { get; private set; } = null!;
-    //public string Link { get; private set; }
-    //public string TopMessageBoxId { get; private set; }
-
     public int TopMessageId { get; private set; }
     public string? UserName { get; private set; }
-    public bool Verified { get; private set; }
     public long? LinkedChatId { get; private set; }
 
-    public bool Forum { get; private set; }
-    public int? TtlPeriod { get; private set; }
     public long? PhotoId { get; private set; }
     public bool NoForwards { get; private set; }
     public PeerColor? Color { get; private set; }
     public PeerColor? ProfileColor { get; private set; }
-    public long? BackgroundEmojiId { get; private set; }
-    public int? Level { get; private set; }
     public bool HasLink { get; private set; }
-    public EmojiStatus? EmojiStatus { get; private set; }
     public bool SignatureProfiles { get; private set; }
-    public int? SubscriptionUntilDate { get; private set; }
     public bool HiddenPreHistory { get; private set; }
-    public List<string>? Usernames { get; private set; } = [];
     public bool ParticipantsHidden { get; private set; }
     public bool JoinToSend { get; private set; }
     public bool JoinRequest { get; private set; }
 
-    //public ReactionType ReactionType { get; private set; }
-    //public bool AllowCustomReaction { get; private set; }
-    //public List<string>? AvailableReactions { get; private set; }
     public virtual long? Version { get; set; }
 
     public Task ApplyAsync(IReadModelContext context,
@@ -158,13 +141,10 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
         MegaGroup = aggregateEvent.MegaGroup;
         AccessHash = aggregateEvent.AccessHash;
         About = aggregateEvent.About;
-        Address = aggregateEvent.Address;
         Date = aggregateEvent.Date;
         ParticipantsCount = 1;
-        Verified = false;
         Signatures = false;
         AdminList = new List<ChatAdmin>();
-        TtlPeriod = aggregateEvent.TtlPeriod;
         PhotoId = aggregateEvent.PhotoId;
 
         AdminList = new List<ChatAdmin>
@@ -253,21 +233,9 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
         IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberBannedRightsChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        if (domainEvent.AggregateEvent.BannedRights.ViewMessages)
-        {
-            //ParticipantsCount--;
-            if (domainEvent.AggregateEvent.IsBot)
-            {
-                Bots.Remove(domainEvent.AggregateEvent.MemberUserId);
-            }
-        }
-        else if (domainEvent.AggregateEvent.RemovedFromKicked)
+        if (domainEvent.AggregateEvent.RemovedFromKicked)
         {
             ParticipantsCount++;
-            if (domainEvent.AggregateEvent.IsBot)
-            {
-                Bots.Add(domainEvent.AggregateEvent.MemberUserId);
-            }
         }
 
         return Task.CompletedTask;
@@ -278,22 +246,10 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
         CancellationToken cancellationToken)
     {
         ParticipantsCount--;
-        if (domainEvent.AggregateEvent.IsBot)
-        {
-            Bots.Remove(domainEvent.AggregateEvent.MemberUserId);
-        }
+        
         return Task.CompletedTask;
     }
 
-    //public Task ApplyAsync(IReadModelContext context,
-    //    IDomainEvent<ChannelAggregate, ChannelId, CheckChannelStateCompletedEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    TopMessageId = domainEvent.AggregateEvent.MessageId;
-    //    LastSendDate = domainEvent.AggregateEvent.Date;
-    //    LastSenderPeerId = domainEvent.AggregateEvent.SenderPeerId;
-    //    return Task.CompletedTask;
-    //}
     public Task ApplyAsync(IReadModelContext context,
         IDomainEvent<ChannelAggregate, ChannelId, DiscussionGroupUpdatedEvent> domainEvent,
         CancellationToken cancellationToken)
@@ -355,7 +311,6 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
         {
             Color = domainEvent.AggregateEvent.Color;
         }
-        BackgroundEmojiId = domainEvent.AggregateEvent.BackgroundEmojiId;
 
         return Task.CompletedTask;
     }
@@ -393,11 +348,6 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberCreatedEvent> domainEvent, CancellationToken cancellationToken)
     {
-        if (domainEvent.AggregateEvent.IsBot)
-        {
-            Bots.Add(domainEvent.AggregateEvent.UserId);
-        }
-
         return Task.CompletedTask;
     }
 

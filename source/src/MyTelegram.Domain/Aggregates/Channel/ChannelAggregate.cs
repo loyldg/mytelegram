@@ -1,7 +1,7 @@
 ﻿namespace MyTelegram.Domain.Aggregates.Channel;
 
 [EnableAutoGeneration]
-public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate, ChannelId, ChannelSnapshot>
+public partial class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate, ChannelId, ChannelSnapshot>
 {
     private static readonly int[] AllowedSlowModeSeconds = [0, 10, 30, 60, 300, 900, 3600];
     private readonly ChannelState _state = new();
@@ -12,6 +12,14 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
         Register(_state);
     }
 
+    public void TransferCreator(long newCreatorId)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        var adminList = _state.ChatAdmins.Values.Where(p => p.UserId != _state.CreatorId && p.UserId != newCreatorId).ToList();
+        adminList.Add(new ChatAdmin(newCreatorId, true, newCreatorId, ChatAdminRights.GetCreatorRights(), string.Empty));
+
+        Emit(new ChannelCreatorTransferedEvent(_state.ChannelId, newCreatorId, adminList));
+    }
     public void RemoveChannelAdmin(long adminUserId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
@@ -27,6 +35,43 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
         Emit(new ChannelTopMessageIdUpdatedEvent(_state.ChannelId, topMessageId));
     }
 
+    public void EditCreator(RequestInfo requestInfo, long newCreatorId, bool isNewOwnerChannelMember,
+        bool shouldCreatePermanentChatInvite)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        if (_state.CreatorId != requestInfo.UserId)
+        {
+            RpcErrors.RpcErrors400.ChatAdminRequired.ThrowRpcError();
+        }
+
+        var adminList = _state.ChatAdmins.Values.ToList();
+        adminList.RemoveAll(p => p.UserId == requestInfo.UserId);
+        adminList.Add(new ChatAdmin(newCreatorId, true, newCreatorId, ChatAdminRights.GetCreatorRights(), string.Empty));
+        adminList.Add(new ChatAdmin(newCreatorId, true, requestInfo.UserId, new ChatAdminRights
+        {
+            PostMessages = true,
+            EditMessages = true,
+            DeleteMessages = true,
+            BanUsers = true,
+            Other = true
+        }, string.Empty));
+
+        Emit(new ChannelCreatorChangedEvent(requestInfo,
+            _state.ChannelId,
+            newCreatorId,
+            adminList,
+            isNewOwnerChannelMember,
+            _state.Broadcast,
+            _state.TopMessageId,
+            shouldCreatePermanentChatInvite));
+    }
+
+    public void ToggleJoinToSend(RequestInfo requestInfo, bool enabled)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        CheckAdminRights(requestInfo, r => r.ChangeInfo);
+        Emit(new ChannelJoinToSendUpdatedEvent(requestInfo, _state.ChannelId, enabled));
+    }
     public void ToggleJoinRequest(RequestInfo requestInfo, bool enabled)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
@@ -105,7 +150,6 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             date,
             _state.Broadcast,
             views,
-            _state.BotUserIdList,
             _state.LinkedChannelId));
     }
 
@@ -116,21 +160,13 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
         bool megaGroup,
         string title,
         string? about,
-        GeoPoint? geoPoint,
-        string? address,
         long accessHash,
         int date,
         long randomId,
         IMessageAction messageAction,
-        int? ttlPeriod,
-        bool migratedFromChat,
-        long? migratedFromChatId,
-        int? migratedMaxId,
         long? photoId,
         bool autoCreateFromChat = false,
-        bool ttlFromDefaultSetting = false,
-        List<long>? memberUserIds = null,
-        List<long>? botUserIds = null
+        List<long>? memberUserIds = null
         )
     {
         Specs.AggregateIsNew.ThrowDomainErrorIfNotSatisfied(this);
@@ -141,21 +177,13 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             megaGroup,
             title,
             about,
-            geoPoint,
-            address,
             accessHash,
             date,
             randomId,
             messageAction,
-            ttlPeriod,
-            migratedFromChat,
-            migratedFromChatId,
-            migratedMaxId,
             photoId,
             autoCreateFromChat,
-            ttlFromDefaultSetting,
-            memberUserIds ?? [],
-            botUserIds ?? []
+            memberUserIds ?? []
         ));
     }
 
@@ -165,21 +193,21 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         CheckAdminRights(requestInfo, r => r.ChangeInfo);
-        CheckBannedRights(requestInfo, _state.GetDefaultBannedRights().ChangeInfo);
+        //CheckBannedRights(requestInfo, _state.GetDefaultBannedRights().ChangeInfo);
 
         if (about?.Length > MyTelegramConsts.ChatAboutMaxLength)
         {
             RpcErrors.RpcErrors400.ChatAboutTooLong.ThrowRpcError();
         }
 
-        Emit(new ChannelAboutEditedEvent(requestInfo, _state.ChannelId, about));
+        string? oldAbout = _state.About;
+        Emit(new ChannelAboutEditedEvent(requestInfo, _state.ChannelId, oldAbout, about));
     }
 
     public void EditChannelAdmin(RequestInfo requestInfo,
         long promotedBy,
         bool canEdit,
         long userId,
-        bool isBot,
         bool isChannelMember,
         ChatAdminRights adminRights,
         string rank,
@@ -220,13 +248,14 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             RpcErrors.RpcErrors400.UserAdminInvalid.ThrowRpcError();
         }
         var isBroadcast = _state.Broadcast;
+        var oldAdmin = _state.GetAdmin(userId);
+        var isCreator = userId == _state.CreatorId;
 
         Emit(new ChannelAdminRightsEditedEvent(requestInfo,
             _state.ChannelId,
             promotedBy,
             canEdit,
             userId,
-            isBot,
             isChannelMember,
             isNewAdmin,
             adminRights,
@@ -234,7 +263,9 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             removeAdminFromList,
             date,
             isBroadcast,
-            shouldCreatePermanentChatInvite
+            shouldCreatePermanentChatInvite,
+            oldAdmin,
+            isCreator
         ));
     }
 
@@ -260,10 +291,11 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         CheckAdminRights(requestInfo, r => r.ChangeInfo);
-
+        var oldPhotoId = _state.PhotoId;
         Emit(new ChannelPhotoEditedEvent(requestInfo,
             _state.ChannelId,
             _state.Broadcast,
+            oldPhotoId,
             photoId,
             messageAction,
             _state.LinkedChannelId,
@@ -278,10 +310,11 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         CheckAdminRights(requestInfo, r => r.ChangeInfo);
-
+        var oldTitle = _state.Title;
         Emit(new ChannelTitleEditedEvent(requestInfo,
             _state.ChannelId,
             _state.Broadcast,
+            oldTitle,
             title,
             _state.LinkedChannelId,
             messageAction,
@@ -313,10 +346,17 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
         long? groupChannelId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        if (requestInfo.UserId != _state.CreatorId)
+        CheckAdminRights(requestInfo, r => r.ChangeInfo);
+        if (!_state.Broadcast)
         {
             RpcErrors.RpcErrors400.BroadcastIdInvalid.ThrowRpcError();
         }
+
+        if (_state.LinkedChannelId == groupChannelId)
+        {
+            RpcErrors.RpcErrors400.LinkNotModified.ThrowRpcError();
+        }
+
         var oldGroupChannelId = _state.LinkedChannelId;
         Emit(new DiscussionGroupUpdatedEvent(requestInfo, broadcastChannelId, groupChannelId, oldGroupChannelId));
     }
@@ -325,6 +365,21 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     public void SetLinkedChannelId(RequestInfo requestInfo, long? linkedChannelId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        if (linkedChannelId.HasValue && !_state.Broadcast)
+        {
+            // Linking a supergroup as the discussion group of a channel
+            CheckAdminRights(requestInfo, r => r.ChangeInfo);
+            if (_state.LinkedChannelId.HasValue && _state.LinkedChannelId != linkedChannelId)
+            {
+                RpcErrors.RpcErrors400.MegagroupIdInvalid.ThrowRpcError();
+            }
+
+            if (_state.PreHistoryHidden)
+            {
+                RpcErrors.RpcErrors400.MegagroupPrehistoryHidden.ThrowRpcError();
+            }
+        }
+
         var oldLinkedChannelId = _state.LinkedChannelId;
         Emit(new LinkedChannelChangedEvent(requestInfo, _state.ChannelId, linkedChannelId, oldLinkedChannelId));
     }
@@ -348,7 +403,13 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     public void ToggleChannelNoForwards(RequestInfo requestInfo, bool enabled)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        CheckAdminRights(requestInfo, rights => rights.ChangeInfo);
+        // Only the owner can toggle the content protection of a channel
+        CheckAdminRights(requestInfo, _ => false);
+        if (_state.NoForwards == enabled)
+        {
+            RpcErrors.RpcErrors400.ChatNotModified.ThrowRpcError();
+        }
+
         Emit(new ChannelNoForwardsChangedEvent(requestInfo, _state.ChannelId, enabled));
     }
 
@@ -357,8 +418,13 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
         long selfUserId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        // Only channel creator can change this setting
-        CheckAdminRights(selfUserId, r => false, RpcErrors.RpcErrors400.ChatAdminRequired);
+        CheckAdminRights(selfUserId, r => r.ChangeInfo, RpcErrors.RpcErrors400.ChatAdminRequired);
+        // The history of a discussion group must stay visible to commenters
+        if (hidden && !_state.Broadcast && _state.LinkedChannelId.HasValue)
+        {
+            RpcErrors.RpcErrors400.ChatLinkExists.ThrowRpcError();
+        }
+
         Emit(new PreHistoryHiddenChangedEvent(requestInfo, _state.ChannelId, hidden));
     }
 
@@ -366,7 +432,22 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         CheckAdminRights(requestInfo, rights => rights.ChangeInfo);
-        Emit(new ChannelSignatureChangedEvent(requestInfo, _state.ChannelId, signatureEnabled, profilesEnabled));
+        // Signatures only exist in broadcast channels
+        if (!_state.Broadcast)
+        {
+            RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
+        }
+
+        // Author profiles are a part of the signatures and can not be enabled without them
+        profilesEnabled &= signatureEnabled;
+        var profilesEnabledChanged = _state.SignatureProfilesEnabled != profilesEnabled;
+        var signatureEnabledChanged = _state.SignatureEnabled != signatureEnabled;
+        if (!profilesEnabledChanged && !signatureEnabledChanged)
+        {
+            RpcErrors.RpcErrors400.ChatNotModified.ThrowRpcError();
+        }
+
+        Emit(new ChannelSignatureChangedEvent(requestInfo, _state.ChannelId, signatureEnabled, profilesEnabled, signatureEnabledChanged, profilesEnabledChanged));
     }
 
     public void ToggleSlowMode(RequestInfo requestInfo,
@@ -386,21 +467,23 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             RpcErrors.RpcErrors400.SecondsInvalid.ThrowRpcError();
         }
 
-        Emit(new SlowModeChangedEvent(requestInfo, _state.ChannelId, seconds));
+        var oldSeconds = _state.SlowModeSeconds;
+        Emit(new SlowModeChangedEvent(requestInfo, _state.ChannelId, seconds, oldSeconds));
     }
 
     public void UpdateChannelColor(RequestInfo requestInfo, PeerColor color, long? backgroundEmojiId, bool forProfile)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         CheckAdminRights(requestInfo, rights => rights.ChangeInfo);
-        Emit(new ChannelColorUpdatedEvent(requestInfo, _state.ChannelId, color, backgroundEmojiId, forProfile));
+        var oldColor = forProfile ? _state.ProfileColor : _state.Color;
+        Emit(new ChannelColorUpdatedEvent(requestInfo, _state.ChannelId, color, backgroundEmojiId, forProfile, oldColor));
     }
 
     public void UpdateChannelUserName(RequestInfo requestInfo,
             string userName)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        var oldUserName = _state.UserName;
+        string? oldUserName = _state.UserName;
         Emit(new ChannelUserNameChangedEvent(requestInfo,
             _state.ChannelId,
             userName,
@@ -417,7 +500,6 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             _state.PhotoId,
             _state.PreHistoryHidden,
             _state.MaxMessageId,
-            _state.BotUserIdList,
             _state.LatestNonBotSenderPeerId,
             _state.LatestNonBotSenderMessageId,
             _state.DefaultBannedRights,
@@ -428,11 +510,6 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             _state.Photo,
             _state.LinkedChannelId,
             _state.UserName,
-            _state.Forum,
-            _state.MaxTopicId,
-            _state.TtlPeriod,
-            _state.MigratedFromChatId,
-            _state.MigratedMaxId,
             _state.NoForwards,
             _state.IsFirstChatInviteCreated,
             _state.RequestsPending,
@@ -442,16 +519,11 @@ public class ChannelAggregate : MyInMemorySnapshotAggregateRoot<ChannelAggregate
             _state.Color,
             _state.HasLink,
             _state.IsDeleted,
-            _state.WallPaperId,
-            _state.ThemeEmoticon,
-            _state.WallPaperSettings,
-            _state.IsGeoGroup,
             _state.TopMessageId,
-            _state.StickerSetId,
-            _state.EmojiStickerSetId,
-            _state.EmojiStatus,
             _state.ParticipantsHidden,
-            _state.JoinRequest
+            _state.JoinRequest,
+            _state.About
+            
         ));
     }
     protected override Task LoadSnapshotAsync(ChannelSnapshot snapshot,

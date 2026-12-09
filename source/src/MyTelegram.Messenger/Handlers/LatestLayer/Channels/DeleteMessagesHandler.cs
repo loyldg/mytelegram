@@ -13,62 +13,108 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class DeleteMessagesHandler(ICommandBus commandBus, IPtsHelper ptsHelper, IQueryProcessor queryProcessor, IChannelAppService channelAppService, IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestDeleteMessages, MyTelegram.Schema.Messages.IAffectedMessages>
+public sealed class DeleteMessagesHandler(
+    ICommandBus commandBus,
+    IPtsHelper ptsHelper,
+    IQueryProcessor queryProcessor,
+    IPeerHelper peerHelper,
+    IChannelAppService channelAppService,
+    IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestDeleteMessages, MyTelegram.Schema.Messages.IAffectedMessages>
 {
+    // Bots can't delete messages older than 2 days
+    private const int BotDeleteTimeLimitSeconds = 2 * 86400;
+
     protected override async Task<IAffectedMessages> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestDeleteMessages obj)
     {
-        if (obj.Channel is TInputChannel inputChannel)
+        var channelId = peerHelper.GetChannel(obj.Channel).PeerId;
+        // At most 100 messages can be deleted at once
+        if (obj.Id.Count > 100)
         {
-            // At most 100 messages can be deleted at once
-            if (obj.Id.Count > 100)
-            {
-                RpcErrors.RpcErrors400.LimitInvalid.ThrowRpcError();
-            }
-
-            if (obj.Id.Count > 0)
-            {
-                var ids = obj.Id.ToList();
-                if (!await channelAdminRightsChecker.HasChatAdminRightAsync(inputChannel.ChannelId, input.UserId, p => p.DeleteMessages))
-                {
-                    var firstInboxMessageId = await queryProcessor.ProcessAsync(new GetFirstInboxMessageIdByMessageIdListQuery(input.UserId, inputChannel.ChannelId, ids));
-                    if (firstInboxMessageId > 0)
-                    {
-                        RpcErrors.RpcErrors403.MessageDeleteForbidden.ThrowRpcError();
-                    }
-                }
-
-                // Delete channel post message: delete all repies
-                // Delete forwarded post message: update post message channelId to 777
-                var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
-                channelReadModel.ThrowExceptionIfChannelDeleted();
-                IReadOnlyCollection<int>? repliesMessageIds = null;
-                long? discussionGroupChannelId = null;
-                var newTopMessageId = await queryProcessor.ProcessAsync(new GetTopMessageIdQuery(inputChannel.ChannelId, inputChannel.ChannelId, ids));
-                int? newTopMessageIdForDiscussionGroup = null;
-                if (channelReadModel!.Broadcast && channelReadModel.LinkedChatId.HasValue)
-                {
-                    discussionGroupChannelId = channelReadModel.LinkedChatId;
-                    repliesMessageIds = await queryProcessor.ProcessAsync(new GetCommentsMessageIdListQuery(channelReadModel.ChannelId, ids));
-                    if (repliesMessageIds.Count > 0)
-                    {
-                        newTopMessageIdForDiscussionGroup = await queryProcessor.ProcessAsync(new GetTopMessageIdQuery(channelReadModel.LinkedChatId.Value,
-                            channelReadModel.LinkedChatId.Value, repliesMessageIds.ToList()));
-                    }
-                }
-
-                var command = new StartDeleteChannelMessagesCommand(TempId.New, input.ToRequestInfo(), inputChannel.ChannelId, ids, newTopMessageId, newTopMessageIdForDiscussionGroup, discussionGroupChannelId, repliesMessageIds);
-                await commandBus.PublishAsync(command);
-                return null!;
-            }
-
-            var pts = ptsHelper.GetCachedPts(input.UserId);
-            return new TAffectedMessages
-            {
-                Pts = pts,
-                PtsCount = 0
-            };
+            RpcErrors.RpcErrors400.LimitInvalid.ThrowRpcError();
         }
 
-        throw new NotImplementedException();
+        var channelReadModel = await channelAppService.GetAsync(channelId);
+        channelReadModel.ThrowExceptionIfChannelDeleted();
+
+        // Messages that do not exist (anymore) are skipped, deleting them again would never complete
+        IReadOnlyCollection<IMessageReadModel> messages = obj.Id.Count == 0
+            ? []
+            : await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(obj.Id.Distinct()
+                .Select(id => MessageId.Create(channelId, id).Value).ToList()));
+        if (messages.Count > 0)
+        {
+            await EnsureMessagesCanBeDeletedAsync(input.UserId, channelReadModel!, messages);
+
+            var ids = messages.Select(p => p.MessageId).ToList();
+            // Delete channel post message: delete all repies
+            // Delete forwarded post message: update post message channelId to 777
+            IReadOnlyCollection<int>? repliesMessageIds = null;
+            long? discussionGroupChannelId = null;
+            var newTopMessageId = await queryProcessor.ProcessAsync(new GetTopMessageIdQuery(channelId, channelId, ids));
+            int? newTopMessageIdForDiscussionGroup = null;
+            if (channelReadModel!.Broadcast && channelReadModel.LinkedChatId.HasValue)
+            {
+                discussionGroupChannelId = channelReadModel.LinkedChatId;
+                repliesMessageIds = await queryProcessor.ProcessAsync(new GetCommentsMessageIdListQuery(channelReadModel.ChannelId, ids));
+                if (repliesMessageIds.Count > 0)
+                {
+                    newTopMessageIdForDiscussionGroup = await queryProcessor.ProcessAsync(new GetTopMessageIdQuery(channelReadModel.LinkedChatId.Value,
+                        channelReadModel.LinkedChatId.Value, repliesMessageIds.ToList()));
+                }
+            }
+
+            var command = new StartDeleteChannelMessagesCommand(TempId.New, input.ToRequestInfo(), channelId, ids, newTopMessageId, newTopMessageIdForDiscussionGroup, discussionGroupChannelId, repliesMessageIds);
+            await commandBus.PublishAsync(command);
+            return null!;
+        }
+
+        // Channel messages use the channel pts
+        var pts = ptsHelper.GetCachedPts(channelId);
+        return new TAffectedMessages
+        {
+            Pts = pts,
+            PtsCount = 0
+        };
+    }
+
+    private async Task EnsureMessagesCanBeDeletedAsync(long userId, IChannelReadModel channelReadModel,
+        IReadOnlyCollection<IMessageReadModel> messages)
+    {
+        var channelId = channelReadModel.ChannelId;
+
+        var canDeleteMessages = await channelAdminRightsChecker.HasChatAdminRightAsync(channelId, userId, p => p.DeleteMessages);
+        bool? canPostMessages = null;
+        var now = DateTime.UtcNow.ToTimestamp();
+        foreach (var message in messages)
+        {
+
+            // The first message (channel created/migrated) and the messages that created a topic can't be deleted,
+            // a topic is deleted with messages.deleteTopicHistory
+            if (message.MessageId == 1 || message.MessageActionType is MessageActionType.ChannelCreate)
+            {
+                RpcErrors.RpcErrors403.MessageDeleteForbidden.ThrowRpcError();
+            }
+
+            if (canDeleteMessages)
+            {
+                continue;
+            }
+
+            // Without the delete_messages right only own messages can be deleted
+            if (message.SenderUserId != userId)
+            {
+                RpcErrors.RpcErrors403.MessageDeleteForbidden.ThrowRpcError();
+            }
+
+            // Channel posts are sent as the channel, deleting them needs the post_messages right
+            if (channelReadModel.Broadcast || message.Post)
+            {
+                canPostMessages ??= await channelAdminRightsChecker.HasChatAdminRightAsync(channelId, userId, p => p.PostMessages);
+                if (!canPostMessages.Value)
+                {
+                    RpcErrors.RpcErrors403.MessageDeleteForbidden.ThrowRpcError();
+                }
+            }
+        }
     }
 }

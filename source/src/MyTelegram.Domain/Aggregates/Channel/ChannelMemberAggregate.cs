@@ -12,7 +12,7 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
 
     public void ToggleParticipantBanned(RequestInfo requestInfo, long communityId, long userId, bool banned)
     {
-        Emit(new ParticipantBannedToggledEvent(requestInfo,communityId,userId,banned));
+        Emit(new ParticipantBannedToggledEvent(requestInfo, communityId, userId, banned));
     }
 
     public void EditRank(RequestInfo requestInfo, long channelId, long userId, string? rank)
@@ -40,7 +40,6 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
         long userId,
         long inviterId,
         int date,
-        bool isBot,
         long? chatInviteId,
         bool isBroadcast,
         ChatJoinType chatJoinType = ChatJoinType.InvitedByAdmin,
@@ -73,7 +72,6 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
             date,
             isRejoin,
             _state.BannedRights,
-            isBot,
             chatInviteId,
             chatJoinType,
             isBroadcast,
@@ -143,12 +141,14 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
         }
 
         var oldBannedRights = _state.BannedRights;
+        var oldKicked = _state.Kicked;
+        var oldKickedBy = _state.KickedBy;
+        var oldLeft = _state.Left;
         var banned = bannedRights.ToIntValue() != ChatBannedRights.CreateDefaultBannedRights().ToIntValue();
         Emit(new ChannelMemberBannedRightsChangedEvent(requestInfo,
             adminId,
             channelId,
             memberUserId,
-            _state.IsBot,
             kicked,
             kickedBy,
             left,
@@ -158,7 +158,10 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
             oldBannedRights,
             bannedRights,
             _state.IsAdmin,
-            wasActiveMember
+            wasActiveMember,
+            oldKicked,
+            oldKickedBy,
+            oldLeft
             ));
     }
 
@@ -174,7 +177,7 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
             RpcErrors.RpcErrors400.UserNotParticipant.ThrowRpcError();
         }
 
-        Emit(new ChannelMemberLeftEvent(requestInfo, channelId, memberUserId, _state.IsBot, _state.Broadcast, notifyOtherParticipants));
+        Emit(new ChannelMemberLeftEvent(requestInfo, channelId, memberUserId, _state.Broadcast, notifyOtherParticipants));
     }
 
     public void LeaveChannel2(RequestInfo requestInfo,
@@ -182,13 +185,13 @@ public class ChannelMemberAggregate : SnapshotAggregateRoot<ChannelMemberAggrega
         long memberUserId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        Emit(new ChannelMemberLeftEvent2(requestInfo, channelId, memberUserId, _state.IsBot, _state.Broadcast));
+        Emit(new ChannelMemberLeftEvent2(requestInfo, channelId, memberUserId, _state.Broadcast));
     }
 
     protected override Task<ChannelMemberSnapshot> CreateSnapshotAsync(CancellationToken cancellationToken)
     {
         return Task.FromResult(new ChannelMemberSnapshot(_state.Banned, _state.BannedRights, _state.Kicked,
-            _state.KickedBy, _state.Left, _state.IsBot, _state.Broadcast, _state.UntilDate, _state.Rank, _state.IsAdmin, _state.Version));
+            _state.KickedBy, _state.Left, _state.Broadcast, _state.UntilDate, _state.Rank, _state.IsAdmin, _state.Version));
     }
 
     protected override Task LoadSnapshotAsync(ChannelMemberSnapshot snapshot, ISnapshotMetadata metadata, CancellationToken cancellationToken)

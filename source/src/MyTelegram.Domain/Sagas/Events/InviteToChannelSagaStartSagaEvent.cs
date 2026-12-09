@@ -7,14 +7,12 @@ public class InviteToChannelSagaStartSagaEvent(
     bool hasLink,
     long inviterId,
     IReadOnlyCollection<long> memberUserIds,
-    IReadOnlyCollection<long> botUserIds,
     int channelHistoryMinId,
     int maxMessageId,
     ChatJoinType chatJoinType
     )
     : RequestAggregateEvent2<InviteToChannelSaga, InviteToChannelSagaId>(requestInfo)
 {
-    public IReadOnlyCollection<long> BotUserIds { get; } = botUserIds;
     public bool Broadcast { get; } = broadcast;
     public int ChannelHistoryMinId { get; } = channelHistoryMinId;
     public long ChannelId { get; } = channelId;

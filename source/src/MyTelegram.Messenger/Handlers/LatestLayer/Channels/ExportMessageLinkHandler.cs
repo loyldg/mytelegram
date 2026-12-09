@@ -12,11 +12,16 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class ExportMessageLinkHandler(IPeerHelper peerHelper) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestExportMessageLink, MyTelegram.Schema.IExportedMessageLink>
+public sealed class ExportMessageLinkHandler(IPeerHelper peerHelper,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> options) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestExportMessageLink, MyTelegram.Schema.IExportedMessageLink>
 {
     protected override Task<IExportedMessageLink> HandleCoreAsync(IRequestInput input, RequestExportMessageLink obj)
     {
         var peer = peerHelper.GetChannel(obj.Channel);
-        return Task.FromResult<IExportedMessageLink>(new TExportedMessageLink { Link = $"Not support export link.Id={obj.Id},channelId={peer.PeerId}", Html = "No html" });
+        return Task.FromResult<IExportedMessageLink>(new TExportedMessageLink
+        {
+            Link = $"{options.CurrentValue.JoinChatDomain.EnsureEndsWith("/")}c/{peer.PeerId}/{obj.Id}",
+            Html = string.Empty
+        });
     }
 }

@@ -36,36 +36,24 @@ public class
         string? title, bool requestNeeded, int? startDate, int? expireDate, int? usageLimit, bool permanent, bool revoked)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        var oldTitle = _state.Title;
+        var oldRequestNeeded = _state.RequestNeeded;
+        var oldStartDate = _state.StartDate;
+        var oldExpireDate = _state.ExpireDate;
+        var oldUsageLimit = _state.UsageLimit;
+        var oldRevoked = _state.Revoked;
         Emit(new ChatInviteEditedEvent(requestInfo, _state.ChannelId, inviteId, hash, newHash, adminId, title, requestNeeded,
             _state.Date,
-            startDate, expireDate, usageLimit, permanent, revoked, _state.Requested, _state.Usage, _state.IsBroadcast));
+            startDate, expireDate, usageLimit, permanent, revoked, _state.Requested, _state.Usage, _state.IsBroadcast,
+            oldTitle, oldRequestNeeded, oldStartDate, oldExpireDate, oldUsageLimit, oldRevoked));
     }
 
-    public void ImportChatInvite(RequestInfo requestInfo, ChatInviteRequestState chatInviteRequestState, int date)
+    public void ImportChatInvite(RequestInfo requestInfo, ChatInviteRequestState chatInviteRequestState, int date,
+        ChatInviteImportType importType = ChatInviteImportType.Normal, int? subscriptionUntilDate = null,
+        int topMessageId = 0, int channelHistoryMinId = 0)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        if (_state.Revoked)
-        {
-            RpcErrors.RpcErrors400.InviteHashInvalid.ThrowRpcError();
-        }
-
-        if (_state.ExpireDate > 0)
-        {
-            var now = DateTime.UtcNow.ToTimestamp();
-            if (_state.ExpireDate.Value < now)
-            {
-                RpcErrors.RpcErrors400.InviteHashExpired.ThrowRpcError();
-            }
-        }
-
-        if (_state.UsageLimit > 0)
-        {
-            if (_state.Usage > _state.UsageLimit)
-            {
-                RpcErrors.RpcErrors400.UsersTooMuch.ThrowRpcError();
-            }
-        }
-
+        
         var requested = _state.Requested;
         var usage = _state.Usage;
         if (chatInviteRequestState == ChatInviteRequestState.WaitingForApproval)
@@ -89,7 +77,10 @@ public class
             usage,
             _state.Hash,
             date,
-            _state.IsBroadcast));
+            _state.IsBroadcast,
+            importType,
+            topMessageId,
+            channelHistoryMinId));
     }
 
     public void DeleteExportedInvite(RequestInfo requestInfo)

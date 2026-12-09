@@ -15,7 +15,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetParticipantHandler(IQueryProcessor queryProcessor, IPeerHelper peerHelper, IChannelAppService channelAppService, IChatConverterService chatConverterService, IUserConverterService userConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<RequestGetParticipant, MyTelegram.Schema.Channels.IChannelParticipant>
+public sealed class GetParticipantHandler(IQueryProcessor queryProcessor, IPeerHelper peerHelper, IChannelAppService channelAppService, IChatConverterService chatConverterService, IUserConverterService userConverterService, IRpcErrorHelper rpcErrorHelper, IPhotoAppService photoAppService) : RpcResultObjectHandler<RequestGetParticipant, MyTelegram.Schema.Channels.IChannelParticipant>
 {
     protected override async Task<MyTelegram.Schema.Channels.IChannelParticipant> HandleCoreAsync(IRequestInput input, RequestGetParticipant obj)
     {
@@ -23,7 +23,7 @@ internal sealed class GetParticipantHandler(IQueryProcessor queryProcessor, IPee
         if (obj.Channel is TInputChannel inputChannel)
         {
             var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
-            
+
             // Non-members can not query participants of private channels
             if (await channelAppService.SendRpcErrorIfNotChannelMemberAsync(input, channelReadModel))
             {
@@ -39,16 +39,16 @@ internal sealed class GetParticipantHandler(IQueryProcessor queryProcessor, IPee
             }
 
             var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(inputChannel.ChannelId, peer.PeerId));
-            if (channelMemberReadModel == null)
+            if (channelMemberReadModel == null && string.IsNullOrEmpty(channelReadModel.UserName))
             {
                 RpcErrors.RpcErrors400.UserNotParticipant.ThrowRpcError();
             }
 
-            var userId = channelMemberReadModel?.UserId ?? input.UserId;
+            var userId = channelMemberReadModel?.UserId ?? peer.PeerId;
             channelReadModel.ThrowExceptionIfChannelDeleted();
             var user = await userConverterService.GetUserAsync(input, userId, false, false);
             var photoReadModel = await photoAppService.GetAsync(channelReadModel!.PhotoId);
-            var r = chatConverterService.ToChannelParticipant(input, channelReadModel, photoReadModel, channelMemberReadModel!, user);
+            var r = chatConverterService.ToChannelParticipant(input, channelReadModel, photoReadModel, channelMemberReadModel, user);
             return r;
         }
 

@@ -10,7 +10,6 @@ public class ChatAdminReadModel : ReadModelBase, IChatAdminReadModel,
     public long PromotedBy { get; private set; }
     public bool CanEdit { get; private set; }
     public long UserId { get; private set; }
-    public bool IsBot { get; private set; }
     public string? Rank { get; private set; }
     public ChatAdminRights AdminRights { get; private set; } = default!;
     public int Date { get; private set; }
@@ -34,7 +33,6 @@ public class ChatAdminReadModel : ReadModelBase, IChatAdminReadModel,
                 PeerId = domainEvent.AggregateEvent.ChannelId;
                 PromotedBy = domainEvent.AggregateEvent.PromotedBy;
                 UserId = domainEvent.AggregateEvent.UserId;
-                IsBot = domainEvent.AggregateEvent.IsBot;
 
                 Date = domainEvent.AggregateEvent.Date;
             }
@@ -56,7 +54,6 @@ public class ChatAdminReadModel : ReadModelBase, IChatAdminReadModel,
 
         PromotedBy = domainEvent.AggregateEvent.CreatorId;
         UserId = domainEvent.AggregateEvent.CreatorId;
-        IsBot = false;
         CanEdit = true;
         Rank = null;
         IsCreator = true;

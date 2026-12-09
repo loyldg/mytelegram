@@ -1,5 +1,3 @@
-using EventFlow.Queries;
-
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <summary>
 /// Change or remove the username of a supergroup/channel
@@ -20,37 +18,44 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class UpdateUsernameHandler(ICommandBus commandBus, IChannelAppService channelAppService, IUsernameHelper usernameHelper, IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestUpdateUsername, IBool>
+public sealed class UpdateUsernameHandler(ICommandBus commandBus, IChannelAppService channelAppService, IUsernameHelper usernameHelper, IChannelAdminRightsChecker channelAdminRightsChecker,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> optionsMonitor) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestUpdateUsername, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestUpdateUsername obj)
     {
-        if (obj.Channel is TInputChannel inputChannel)
+        if (obj.Channel is not TInputChannel inputChannel)
         {
-            if (!string.IsNullOrEmpty(obj.Username))
-            {
-                if (!usernameHelper.IsValidUsername(obj.Username))
-                {
-                    RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
-                }
-            }
-
-            await channelAdminRightsChecker.ThrowIfNotChannelOwnerAsync(obj.Channel, input.UserId);
-            var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
-            var oldUserName = channelReadModel.UserName;
-            if (string.Equals(obj.Username ?? string.Empty, oldUserName ?? string.Empty, StringComparison.OrdinalIgnoreCase))
-            {
-                RpcErrors.RpcErrors400.UsernameNotModified.ThrowRpcError();
-            }
-
-            // Removing the username: use the aggregate of the old username instead of a shared empty username aggregate
-            var userNameId = string.IsNullOrEmpty(obj.Username)
-                ? UserNameId.Create(oldUserName!.ToLower())
-                : UserNameId.Create(obj.Username.ToLower());
-            var command = new UpdateUserNameCommand(userNameId, input.ToRequestInfo(), inputChannel.ChannelId.ToChannelPeer(), obj.Username, oldUserName);
-            await commandBus.PublishAsync(command);
-            return new TBoolTrue();
+            RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
+            return null!;
         }
 
-        throw new NotImplementedException();
+        await channelAdminRightsChecker.ThrowIfNotChannelOwnerAsync(obj.Channel, input.UserId);
+        var channelReadModel = await channelAppService.GetAsync(inputChannel.ChannelId);
+
+        var newUserName = obj.Username ?? string.Empty;
+        var oldUserName = channelReadModel.UserName ?? string.Empty;
+        if (string.Equals(newUserName, oldUserName, StringComparison.OrdinalIgnoreCase))
+        {
+            RpcErrors.RpcErrors400.UsernameNotModified.ThrowRpcError();
+        }
+
+        var channelPeer = inputChannel.ChannelId.ToChannelPeer();
+        if (newUserName.Length > 0)
+        {
+            if (oldUserName.Length == 0)
+            {
+                // Making a private channel public
+                await usernameHelper.EnsurePublicChannelLimitNotReachedAsync(input.UserId);
+            }
+
+            await usernameHelper.EnsureUsernameCanBeAssignedAsync(newUserName, channelPeer);
+        }
+
+        // Removing the username targets the aggregate of the old username, it checks that the name belongs to this channel
+        var userNameId = UserNameId.Create(newUserName.Length > 0 ? newUserName : oldUserName);
+        var command = new UpdateUserNameCommand(userNameId, input.ToRequestInfo(), channelPeer, newUserName, oldUserName);
+        await commandBus.PublishAsync(command);
+        // The rpc result is sent by the QueryServer after the channel aggregate is updated
+        return null!;
     }
 }

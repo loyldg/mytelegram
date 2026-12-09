@@ -1,11 +1,17 @@
-﻿namespace MyTelegram.Messenger.QueryServer.DomainEventHandlers;
+﻿using MyTelegram.Messenger.Services.Interfaces;
+namespace MyTelegram.Messenger.QueryServer.DomainEventHandlers;
 
-public class ChatAndChannelMemberStateChangedEventHandler(IEventBus eventBus) :
+public class ChatAndChannelMemberStateChangedEventHandler(IEventBus eventBus,
+    IObjectMessageSender objectMessageSender,
+    ICommandBus commandBus,
+    IIdGenerator idGenerator,
+    IUpdateLogWriter updateLogWriter
+    ) : DomainEventHandlerBase(objectMessageSender, commandBus, idGenerator, updateLogWriter),
     ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelCreatedEvent>,
     ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberCreatedEvent>,
-    //ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberJoinedEvent>,
     ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberBannedRightsChangedEvent>,
-    ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent>
+    ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent>,
+    ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent2>
 {
     public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelCreatedEvent> domainEvent,
         CancellationToken cancellationToken)
@@ -19,46 +25,33 @@ public class ChatAndChannelMemberStateChangedEventHandler(IEventBus eventBus) :
         IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberBannedRightsChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        //var memberStateChangeType = MemberStateChangeType.None;
-        //if (domainEvent.AggregateEvent.BannedRights.ViewMessages)
-        //{
-        //    memberStateChangeType = MemberStateChangeType.Remove;
-        //}
-        //else if (domainEvent.AggregateEvent.RemovedFromKicked)
-        //{
-        //    memberStateChangeType = MemberStateChangeType.Add;
-        //}
-
         return eventBus.PublishAsync(new ChannelMemberBannedEvent(domainEvent.AggregateEvent.ChannelId,
             domainEvent.AggregateEvent.MemberUserId, domainEvent.AggregateEvent.BannedRights.ToIntValue(),
             domainEvent.AggregateEvent.BannedRights.UntilDate));
-        //return eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
-        //    memberStateChangeType,
-        //    [domainEvent.AggregateEvent.MemberUserId]));
     }
 
-    public Task HandleAsync(
+    public async Task HandleAsync(
         IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberCreatedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        return eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
+        await eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
             MemberStateChangeType.Add,
-            new[] { domainEvent.AggregateEvent.UserId }));
+            [domainEvent.AggregateEvent.UserId]));
     }
-
-    //public Task HandleAsync(IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberJoinedEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    return eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
-    //        MemberStateChangeType.Add,
-    //        new[] { domainEvent.AggregateEvent.MemberUserId }));
-    //}
 
     public Task HandleAsync(IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent> domainEvent,
         CancellationToken cancellationToken)
     {
         return eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
             MemberStateChangeType.Remove,
-            new[] { domainEvent.AggregateEvent.MemberUserId }));
+            [domainEvent.AggregateEvent.MemberUserId]));
+    }
+
+    public Task HandleAsync(IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent2> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        return eventBus.PublishAsync(new ChannelMemberChangedEvent(domainEvent.AggregateEvent.ChannelId,
+            MemberStateChangeType.Remove,
+            [domainEvent.AggregateEvent.MemberUserId]));
     }
 }

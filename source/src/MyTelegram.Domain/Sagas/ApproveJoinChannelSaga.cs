@@ -34,7 +34,6 @@ public class ApproveJoinChannelSaga : MyInMemoryAggregateSaga<ApproveJoinChannel
                 domainEvent.AggregateEvent.UserId,
                 inviterId,
                 DateTime.UtcNow.ToTimestamp(),
-                false,
                 domainEvent.AggregateEvent.InviteId,
                 domainEvent.AggregateEvent.Broadcast,
                 ChatJoinType.ByRequest,

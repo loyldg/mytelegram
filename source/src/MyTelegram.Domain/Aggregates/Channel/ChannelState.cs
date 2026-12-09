@@ -2,8 +2,6 @@
 
 public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelState>,
     IApply<ChannelCreatedEvent>,
-    //IApply<StartSendChannelMessageEvent>,
-    //IApply<StartInviteToChannelEvent>,
     IApply<IncrementParticipantCountEvent>,
     IApply<DiscussionGroupUpdatedEvent>,
     IApply<ReadChannelLatestNoneBotOutboxMessageEvent>,
@@ -19,21 +17,21 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
     IApply<ChannelUserNameChangedEvent>,
     IApply<CheckChannelStateCompletedEvent>,
     IApply<ChannelNoForwardsChangedEvent>,
-    //IApply<ChatJoinRequestHiddenEvent>,
     IApply<ChannelSignatureChangedEvent>,
     IApply<ChannelColorUpdatedEvent>,
-    //IApply<ChatInviteRequestPendingUpdatedEvent>,
     IApply<LinkedChannelChangedEvent>,
     IApply<ChannelDeletedEvent>,
     IApply<ChannelParticipantCountChangedEvent>,
     IApply<ChannelTopMessageIdUpdatedEvent>,
     IApply<ChannelParticipantsHiddenUpdatedEvent>,
     IApply<ChannelJoinRequestUpdatedEvent>,
-    IApply<ChannelAdminRemovedEvent>
+    IApply<ChannelJoinToSendUpdatedEvent>,
+    IApply<ChannelCreatorChangedEvent>,
+    IApply<ChannelAdminRemovedEvent>,
+    IApply<ChannelCreatorTransferedEvent>
 {
     public Dictionary<long, ChatAdmin> ChatAdmins { get; private set; } = [];
     public static ChatBannedRights InitRights => ChatBannedRights.CreateDefaultBannedRights();
-    public List<long> BotUserIdList { get; private set; } = [];
     public bool Broadcast { get; private set; }
     public long ChannelId { get; private set; }
     public long AccessHash { get; private set; }
@@ -50,12 +48,7 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
     public bool PreHistoryHidden { get; private set; }
     public int SlowModeSeconds { get; private set; }
     public string? UserName { get; private set; }
-    public bool Forum { get; private set; }
-    public int MaxTopicId { get; private set; }
-    public int? TtlPeriod { get; private set; }
     public long? PhotoId { get; private set; }
-    public long? MigratedFromChatId { get; private set; }
-    public int? MigratedMaxId { get; private set; }
     public bool NoForwards { get; private set; }
     public bool IsFirstChatInviteCreated { get; private set; }
     public int? RequestsPending { get; private set; }
@@ -64,24 +57,25 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
     public bool SignatureEnabled { get; private set; }
     public int ParticipantCount { get; private set; }
     public PeerColor? Color { get; private set; }
+    public PeerColor? ProfileColor { get; private set; }
     public bool HasLink { get; private set; }
     public bool IsDeleted { get; private set; }
-    public long? WallPaperId { get; private set; }
-    public string? ThemeEmoticon { get; private set; }
-    public WallPaperSettings? WallPaperSettings { get; private set; }
-    public bool IsGeoGroup { get; private set; }
     public int TopMessageId { get; private set; }
-    public long? StickerSetId { get; private set; }
-    public long? EmojiStickerSetId { get; private set; }
-    public EmojiStatus? EmojiStatus { get; private set; }
-    public bool Verified { get; private set; }
     public bool ParticipantsHidden { get; private set; }
+    public bool JoinToSend { get; private set; }
     public bool JoinRequest { get; private set; }
     public int Date { get; private set; }
+    public string? About { get; private set; }
+    public bool SignatureProfilesEnabled { get; private set; }
+    public void Apply(ChannelCreatorTransferedEvent aggregateEvent)
+    {
+        CreatorId = aggregateEvent.NewCreatorId;
+        ChatAdmins = aggregateEvent.AdminList.ToDictionary(k => k.UserId);
+    }
 
     public void Apply(ChannelAboutEditedEvent aggregateEvent)
     {
-
+        About = aggregateEvent.About;
     }
 
     public void Apply(ChannelAdminRightsEditedEvent aggregateEvent)
@@ -95,7 +89,12 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
             }
             else
             {
-                admin.SetAdminRights(aggregateEvent.AdminRights);
+                // Replace the admin item to update rank/promoted-by as well
+                ChatAdmins[admin.UserId] = new ChatAdmin(admin.PromotedBy,
+                    admin.CanEdit,
+                    admin.UserId,
+                    aggregateEvent.AdminRights,
+                    aggregateEvent.Rank ?? admin.Rank);
             }
         }
         else
@@ -106,17 +105,19 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
                 aggregateEvent.AdminRights,
                 aggregateEvent.Rank);
             ChatAdmins.TryAdd(admin.UserId, admin);
-
-            if (aggregateEvent.IsBot)
-            {
-                BotUserIdList.Add(aggregateEvent.UserId);
-            }
         }
     }
 
     public void Apply(ChannelColorUpdatedEvent aggregateEvent)
     {
-        Color = aggregateEvent.Color;
+        if (aggregateEvent.ForProfile)
+        {
+            ProfileColor = aggregateEvent.Color;
+        }
+        else
+        {
+            Color = aggregateEvent.Color;
+        }
     }
 
     public void Apply(ChannelCreatedEvent aggregateEvent)
@@ -126,17 +127,14 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
         Title = aggregateEvent.Title;
         CreatorId = aggregateEvent.CreatorId;
         Broadcast = aggregateEvent.Broadcast;
-        TtlPeriod = aggregateEvent.TtlPeriod;
         PhotoId = aggregateEvent.PhotoId;
-        MigratedFromChatId = aggregateEvent.MigratedFromChatId;
-        MigratedMaxId = aggregateEvent.MigratedMaxId;
         ParticipantCount = 1;
-        IsGeoGroup = aggregateEvent.GeoPoint != null;
         ChatAdmins = new Dictionary<long, ChatAdmin>
         {
             { CreatorId, new ChatAdmin(CreatorId, true, CreatorId, ChatAdminRights.GetCreatorRights(), string.Empty) }
         };
         Date = aggregateEvent.Date;
+        About = aggregateEvent.About;
     }
 
     public void Apply(ChannelDefaultBannedRightsEditedEvent aggregateEvent)
@@ -167,6 +165,7 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
     public void Apply(ChannelSignatureChangedEvent aggregateEvent)
     {
         SignatureEnabled = aggregateEvent.SignatureEnabled;
+        SignatureProfilesEnabled = aggregateEvent.ProfilesEnabled;
     }
 
     public void Apply(ChannelTitleEditedEvent aggregateEvent)
@@ -238,32 +237,6 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
         SlowModeSeconds = aggregateEvent.Seconds;
     }
 
-    //public void Apply(StartInviteToChannelEvent aggregateEvent)
-    //{
-    //    foreach (var memberUid in aggregateEvent.MemberUidList)
-    //    {
-    //        if (memberUid > MyTelegramConsts.BotUserInitId)
-    //        {
-    //            if (!BotUserIdList.Contains(memberUid))
-    //            {
-    //                BotUserIdList.Add(memberUid);
-    //            }
-    //        }
-    //    }
-    //}
-
-    //public void Apply(StartSendChannelMessageEvent aggregateEvent)
-    //{
-    //    MaxMessageId = aggregateEvent.MessageId;
-    //    if (!aggregateEvent.SenderIsBot)
-    //    {
-    //        LatestNonBotSenderPeerId = aggregateEvent.SenderPeerId;
-    //        LatestNonBotSenderMessageId = aggregateEvent.MessageId;
-    //    }
-
-    //    LastSendDate = aggregateEvent.Date;
-    //}
-
     public ChatAdmin? GetAdmin(long adminId)
     {
         ChatAdmins.TryGetValue(adminId, out var admin);
@@ -285,7 +258,6 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
         CreatorId = snapshot.CreatorUid;
         MaxMessageId = snapshot.MaxMessageId;
         PreHistoryHidden = snapshot.PreHistoryHidden;
-        BotUserIdList = new List<long>(snapshot.BotUidList);
         LatestNonBotSenderPeerId = snapshot.LatestNoneBotSenderPeerId;
         LatestNonBotSenderMessageId = snapshot.LatestNoneBotSenderMessageId;
         DefaultBannedRights = snapshot.DefaultBannedRights;
@@ -295,11 +267,6 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
         Photo = snapshot.Photo;
         LinkedChannelId = snapshot.LinkedChannelId;
         UserName = snapshot.UserName;
-        Forum = snapshot.Forum;
-        MaxTopicId = snapshot.MaxTopicId;
-        TtlPeriod = snapshot.TtlPeriod;
-        MigratedFromChatId = snapshot.MigratedFromChatId;
-        MigratedMaxId = snapshot.MigratedMaxId;
         NoForwards = snapshot.NoForwards;
         IsFirstChatInviteCreated = snapshot.IsFirstChatInviteCreated;
 
@@ -314,16 +281,10 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
         HasLink = snapshot.HasLink;
         IsDeleted = snapshot.IsDeleted;
 
-        WallPaperId = snapshot.WallPaperId;
-        ThemeEmoticon = snapshot.ThemeEmoticon;
-        WallPaperSettings = snapshot.WallPaperSettings;
-        IsGeoGroup = snapshot.IsGeoGroup;
         TopMessageId = snapshot.TopMessageId;
-        StickerSetId = snapshot.StickerSetId;
-        EmojiStickerSetId = snapshot.EmojiStickerSetId;
-        EmojiStatus = snapshot.EmojiStatus;
         ParticipantsHidden = snapshot.ParticipantsHidden;
         JoinRequest = snapshot.JoinRequest;
+        About = snapshot.About;
     }
     public void Apply(ChannelTopMessageIdUpdatedEvent aggregateEvent)
     {
@@ -337,6 +298,17 @@ public class ChannelState : AggregateState<ChannelAggregate, ChannelId, ChannelS
     {
         JoinRequest = aggregateEvent.Enabled;
     }
+    public void Apply(ChannelJoinToSendUpdatedEvent aggregateEvent)
+    {
+        JoinToSend = aggregateEvent.Enabled;
+    }
+
+    public void Apply(ChannelCreatorChangedEvent aggregateEvent)
+    {
+        CreatorId = aggregateEvent.NewCreatorId;
+        ChatAdmins = aggregateEvent.AdminList.ToDictionary(k => k.UserId);
+    }
+
     public void Apply(ChannelAdminRemovedEvent aggregateEvent)
     {
         ChatAdmins = aggregateEvent.AdminList.ToDictionary(k => k.UserId);

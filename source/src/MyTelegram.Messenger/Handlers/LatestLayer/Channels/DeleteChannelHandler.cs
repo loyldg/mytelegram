@@ -1,5 +1,3 @@
-using MyTelegram.Messenger.Services.Impl;
-
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <summary>
 /// Delete a <a href="https://corefork.telegram.org/api/channel">channel/supergroup</a>
@@ -16,14 +14,25 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class DeleteChannelHandler(ICommandBus commandBus, IChannelAdminRightsChecker channelAdminRightsChecker, IPeerHelper peerHelper) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestDeleteChannel, MyTelegram.Schema.IUpdates>
+public sealed class DeleteChannelHandler(ICommandBus commandBus,
+    IChannelAppService channelAppService,
+    IChannelAdminRightsChecker channelAdminRightsChecker, IPeerHelper peerHelper) : RpcResultObjectHandler<MyTelegram.Schema.Channels.RequestDeleteChannel, MyTelegram.Schema.IUpdates>
 {
     protected override async Task<MyTelegram.Schema.IUpdates> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Channels.RequestDeleteChannel obj)
     {
         await channelAdminRightsChecker.ThrowIfNotChannelOwnerAsync(obj.Channel, input.UserId);
         var peer = peerHelper.GetChannel(obj.Channel);
+        var channelReadModel = await channelAppService.GetAsync(peer.PeerId);
         var command = new DeleteChannelCommand(ChannelId.Create(peer.PeerId), input.ToRequestInfo());
         await commandBus.PublishAsync(command);
+
+        if (!string.IsNullOrEmpty(channelReadModel.UserName))
+        {
+            // Only released when the name is still registered for this channel
+            var deleteUserNameCommand = new DeleteUserNameCommand(UserNameId.Create(channelReadModel.UserName), peer);
+            await commandBus.PublishAsync(deleteUserNameCommand);
+        }
+
         return null!;
     }
 }

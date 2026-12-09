@@ -23,7 +23,7 @@ public class CreateChannelSaga :
         var ownerPeerId = domainEvent.AggregateEvent.ChannelId;
         var creatorId = domainEvent.AggregateEvent.RequestInfo.UserId;
         var outMessageId = await _idGenerator.NextIdAsync(IdType.MessageId, ownerPeerId, cancellationToken: cancellationToken);
-        var subType = _state.MigratedFromChat ? MessageSubType.MigrateChat : MessageSubType.CreateChannel;
+        var subType = MessageSubType.CreateChannel;
         if (_state.AutoCreateFromChat)
         {
             subType = MessageSubType.AutoCreateChannelFromChat;
@@ -71,15 +71,10 @@ public class CreateChannelSaga :
             domainEvent.AggregateEvent.Title,
             domainEvent.AggregateEvent.Broadcast,
             domainEvent.AggregateEvent.RandomId,
-            domainEvent.AggregateEvent.MigratedFromChat,
             domainEvent.AggregateEvent.AutoCreateFromChat,
-            domainEvent.AggregateEvent.TtlPeriod,
-            domainEvent.AggregateEvent.TtlFromDefaultSetting,
-            domainEvent.AggregateEvent.MemberUserIds ?? [],
-            domainEvent.AggregateEvent.BotUserIds ?? []
+            domainEvent.AggregateEvent.MemberUserIds ?? []
             ));
         var ownerPeerId = domainEvent.AggregateEvent.ChannelId;
-        await _idGenerator.NextIdAsync(IdType.Pts, ownerPeerId, cancellationToken: cancellationToken);
 
         //// Create dialog for creator
         //var createDialogCommand = new CreateDialogCommand(
@@ -137,7 +132,6 @@ public class CreateChannelSaga :
                 0,
                 1,
                 domainEvent.AggregateEvent.MemberUserIds,
-                domainEvent.AggregateEvent.BotUserIds ?? [],
                 ChatJoinType.InvitedByAdmin
             );
             Publish(command);

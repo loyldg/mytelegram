@@ -9,17 +9,18 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetGroupsForDiscussionHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<RequestGetGroupsForDiscussion, IChats>
+public sealed class GetGroupsForDiscussionHandler(IQueryProcessor queryProcessor, IChatConverterService chatConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<RequestGetGroupsForDiscussion, IChats>
 {
     protected override async Task<IChats> HandleCoreAsync(IRequestInput input, RequestGetGroupsForDiscussion obj)
     {
-        var channelReadModels = await queryProcessor.ProcessAsync(new GetMegaGroupByUserIdQuery(input.UserId));
+        // Supergroups the user owns or can change the info of, that can become a discussion group
+        var channelReadModels = await queryProcessor.ProcessAsync(new GetGroupsForDiscussionQuery(input.UserId));
         var photoReadModels = await photoAppService.GetPhotosAsync(channelReadModels);
-        var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberListByChannelIdListQuery(input.UserId, [..channelReadModels.Select(p => p.ChannelId)]));
+        var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberListByChannelIdListQuery(input.UserId, [.. channelReadModels.Select(p => p.ChannelId)]));
         var channelList = chatConverterService.ToChannelList(input, channelReadModels, photoReadModels, channelMemberReadModel);
         return new TChats
         {
-            Chats = [..channelList]
+            Chats = [.. channelList]
         };
     }
 }

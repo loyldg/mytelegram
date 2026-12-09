@@ -8,7 +8,6 @@ public interface IChannelMemberReadModel : IReadModel
     string Id { get; }
     // ReSharper disable once IdentifierTypo
     long InviterId { get; }
-    bool IsBot { get; }
     bool Kicked { get; }
     long KickedBy { get; }
     bool Left { get; }
@@ -16,7 +15,6 @@ public interface IChannelMemberReadModel : IReadModel
     long UserId { get; }
     long? ChatInviteId { get; }
     ChatJoinType ChatJoinType { get; }
-    int? SubscriptionUntilDate { get; }
     bool? IsBroadcast { get; }
     bool IsAdmin { get; }
     //bool IsCreator { get; }

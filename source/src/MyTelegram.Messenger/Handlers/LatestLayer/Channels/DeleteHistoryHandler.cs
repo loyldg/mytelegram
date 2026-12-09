@@ -15,39 +15,84 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Channels;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class DeleteHistoryHandler(IQueryProcessor queryProcessor, ICommandBus commandBus,  IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<RequestDeleteHistory, IUpdates> //, IShouldCacheRequest
+public sealed class DeleteHistoryHandler(IQueryProcessor queryProcessor, ICommandBus commandBus,
+    IPeerHelper peerHelper,
+    IChannelAppService channelAppService,
+    IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<RequestDeleteHistory, IUpdates> //, IShouldCacheRequest
 {
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestDeleteHistory obj)
     {
-        if (obj.Channel is TInputChannel inputChannel)
+        var channelId = peerHelper.GetChannel(obj.Channel).PeerId;
+        var channelReadModel = await channelAppService.GetAsync(channelId, false);
+        // Only the history of supergroups can be deleted
+        if (channelReadModel == null! || channelReadModel.IsDeleted || channelReadModel.Broadcast)
         {
-            if (obj.ForEveryone)
-            {
-                await channelAdminRightsChecker.CheckAdminRightAsync(inputChannel.ChannelId, input.UserId, adminRights => adminRights.DeleteMessages, RpcErrors.RpcErrors403.ChatAdminRequired);
-                await DeleteChannelHistoryForEveryoneAsync(inputChannel.ChannelId, input);
-            }
-            else
-            {
-                var command = new ClearChannelHistoryCommand(DialogId.Create(input.UserId, PeerType.Channel, inputChannel.ChannelId), input.ToRequestInfo(), obj.MaxId);
-                await commandBus.PublishAsync(command);
-            }
-
-            return null !;
+            RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
         }
 
-        throw new NotImplementedException();
-    }
-
-    private async Task DeleteChannelHistoryForEveryoneAsync(long channelId, IRequestInput input)
-    {
-        var messageIds = (await queryProcessor.ProcessAsync(new GetMessageIdListByChannelIdQuery(channelId, MyTelegramConsts.ClearHistoryDefaultPageSize), default)).ToList();
-        // keep first message(create channel message)
-        messageIds.Remove(1);
-        if (messageIds.Count > 0)
+        var channelMemberReadModel = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(channelId, input.UserId));
+        if (channelMemberReadModel == null || channelMemberReadModel.Kicked || channelMemberReadModel.Left)
         {
+            RpcErrors.RpcErrors400.ChannelPrivate.ThrowRpcError();
+        }
+
+        // Clients send int.MaxValue (or 0) to delete the whole history
+        var maxId = obj.MaxId <= 0 || obj.MaxId > channelReadModel!.TopMessageId ? channelReadModel!.TopMessageId : obj.MaxId;
+        if (obj.ForEveryone)
+        {
+            await channelAdminRightsChecker.CheckAdminRightAsync(channelId, input.UserId, adminRights => adminRights.DeleteMessages);
+            var messageIds = await GetMessageIdsToDeleteAsync(channelId, maxId);
+
+            if (messageIds.Count == 0)
+            {
+                return new TUpdates
+                {
+                    Updates = [],
+                    Users = [],
+                    Chats = [],
+                    Date = DateTime.UtcNow.ToTimestamp()
+                };
+            }
+
             var newTopMessageId = await queryProcessor.ProcessAsync(new GetTopMessageIdQuery(channelId, channelId, messageIds));
-            var command = new StartDeleteParticipantHistoryCommand(TempId.New, input.ToRequestInfo(), channelId, messageIds, newTopMessageId);
+            // Clients do not call channels.deleteHistory again, all messages are deleted at once
+            var command = new StartDeleteParticipantHistoryCommand(TempId.New, input.ToRequestInfo(), channelId,
+                messageIds, newTopMessageId, isLastPage: true, isDeleteHistoryForEveryone: true);
             await commandBus.PublishAsync(command);
         }
+        else
+        {
+            var command = new ClearChannelHistoryCommand(DialogId.Create(input.UserId, PeerType.Channel, channelId), input.ToRequestInfo(), maxId);
+            await commandBus.PublishAsync(command);
+        }
+
+        return null!;
+    }
+
+    private async Task<List<int>> GetMessageIdsToDeleteAsync(long channelId, int maxId)
+    {
+        var pageSize = MyTelegramConsts.ClearHistoryDefaultPageSize;
+        var messageIds = new List<int>();
+        while (true)
+        {
+            var pageMessageIds = await queryProcessor.ProcessAsync(new GetMessageIdListByChannelIdQuery(channelId, pageSize, maxId));
+            messageIds.AddRange(pageMessageIds);
+            // The ids are returned newest first
+            if (pageMessageIds.Count < pageSize)
+            {
+                break;
+            }
+
+            maxId = pageMessageIds.Min() - 1;
+            if (maxId <= 1)
+            {
+                break;
+            }
+        }
+
+        // Keep the first message (channel created)
+        messageIds.Remove(1);
+
+        return messageIds;
     }
 }

@@ -63,9 +63,7 @@ internal sealed class InviteToChannelHandler(ICommandBus commandBus, IChannelApp
             {
                 RpcErrors.RpcErrors400.ChatMemberAddFailed.ThrowRpcError();
             }
-            var userReadModel = await userAppService.GetAsync(input.UserId);
             var userIds = new List<long>();
-            var botUserIds = new List<long>();
             foreach (var item in obj.Users)
             {
                 if (item is TInputUser inputUser)
@@ -80,7 +78,7 @@ internal sealed class InviteToChannelHandler(ICommandBus commandBus, IChannelApp
                 inviterUserId = MyTelegramConsts.GroupAnonymousBotUserId;
             }
 
-            var command = new StartInviteToChannelCommand(TempId.New, input.ToRequestInfo(), channelId, channelReadModel.Broadcast, channelReadModel.HasLink, inviterUserId, channelReadModel.TopMessageId, channelReadModel.TopMessageId, userIds, botUserIds, ChatJoinType.InvitedByAdmin);
+            var command = new StartInviteToChannelCommand(TempId.New, input.ToRequestInfo(), channelId, channelReadModel.Broadcast, channelReadModel.HasLink, inviterUserId, channelReadModel.TopMessageId, channelReadModel.TopMessageId, userIds, ChatJoinType.InvitedByAdmin);
             await commandBus.PublishAsync(command);
             return null!;
         }

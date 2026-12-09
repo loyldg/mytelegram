@@ -32,9 +32,6 @@ public class ChannelFullReadModel : ReadModelBase, IChannelFullReadModel,
     public virtual string Id { get; private set; } = null!;
     public virtual int KickedCount { get; private set; }
     public virtual long? LinkedChatId { get; private set; }
-    public virtual long? MigratedFromChatId { get; private set; }
-    public virtual int? MigratedFromMaxId { get; private set; }
-    public virtual int OnlineCount { get; private set; }
     public virtual int? PinnedMsgId { get; private set; }
     public virtual List<int> PinnedMsgIdList { get; protected set; } = new();
     public virtual int ReadInboxMaxId { get; set; }
@@ -43,11 +40,6 @@ public class ChannelFullReadModel : ReadModelBase, IChannelFullReadModel,
     public virtual int? SlowModeSeconds { get; private set; }
     public virtual int UnreadCount { get; set; }
     public virtual string? UserName { get; private set; }
-    public ReactionType ReactionType { get; private set; }
-    public bool AllowCustomReaction { get; private set; }
-    public List<string>? AvailableReactions { get; private set; }
-    public bool AntiSpam { get; private set; }
-    public int? TtlPeriod { get; private set; }
     public virtual long? Version { get; set; }
     public int? RequestsPending { get; private set; }
     public List<long>? RecentRequesters { get; private set; }
@@ -69,9 +61,6 @@ public class ChannelFullReadModel : ReadModelBase, IChannelFullReadModel,
         ChannelId = domainEvent.AggregateEvent.ChannelId;
         About = domainEvent.AggregateEvent.About;
         CanViewParticipants = true;
-        TtlPeriod = domainEvent.AggregateEvent.TtlPeriod;
-        MigratedFromChatId = domainEvent.AggregateEvent.MigratedFromChatId;
-        MigratedFromMaxId = domainEvent.AggregateEvent.MigratedMaxId;
         AdminsCount = 1;
 
         return Task.CompletedTask;

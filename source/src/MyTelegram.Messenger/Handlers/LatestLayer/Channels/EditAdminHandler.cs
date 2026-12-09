@@ -132,10 +132,9 @@ internal sealed class EditAdminHandler(ICommandBus commandBus, IChannelAppServic
             }
 
             var chatInviteReadModel = await queryProcessor.ProcessAsync(new GetPermanentChatInviteQuery(channelReadModel.ChannelId, peer.PeerId));
-            var isBot = peerHelper.IsBotUser(peer.PeerId);
             var shouldCreatePermanentChatInvite = chatInviteReadModel == null;
             var channelMember = await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(inputChannel.ChannelId, peer.PeerId));
-            var command = new EditChannelAdminCommand(ChannelId.Create(inputChannel.ChannelId), input.ToRequestInfo(), input.UserId, false, peer.PeerId, isBot, channelMember != null, new ChatAdminRights(obj.AdminRights.Flags), obj.Rank ?? string.Empty, CurrentDate, shouldCreatePermanentChatInvite);
+            var command = new EditChannelAdminCommand(ChannelId.Create(inputChannel.ChannelId), input.ToRequestInfo(), input.UserId, false, peer.PeerId, channelMember != null, new ChatAdminRights(obj.AdminRights.Flags), obj.Rank, CurrentDate, shouldCreatePermanentChatInvite);
             await commandBus.PublishAsync(command);
             return null!;
         }

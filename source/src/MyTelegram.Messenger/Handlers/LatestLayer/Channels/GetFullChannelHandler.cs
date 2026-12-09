@@ -69,9 +69,8 @@ internal sealed class GetFullChannelHandler(IQueryProcessor queryProcessor, //IL
             var fullChat = chatFull.FullChat;
             IChat? linkedChannel = null;
 
-            if (fullChat is ILayeredChannelFull layeredChannelFull)
+            if (fullChat is TChannelFull layeredChannelFull)
             {
-                layeredChannelFull.ViewForumAsMessages = dialogReadModel?.ViewForumAsMessages ?? false;
                 layeredChannelFull.ParticipantsHidden = channelReadModel.ParticipantsHidden;
                 if (channelMemberReadModel == null || channelMemberReadModel.Left || channelMemberReadModel.Kicked)
                 {
@@ -109,7 +108,7 @@ internal sealed class GetFullChannelHandler(IQueryProcessor queryProcessor, //IL
         throw new NotImplementedException();
     }
 
-    private async Task SetRecentRequestersAsync(IRequestInput input, ILayeredChannelFull layeredChannelFull, MyTelegram.Schema.Messages.IChatFull chatFull)
+    private async Task SetRecentRequestersAsync(IRequestInput input, TChannelFull layeredChannelFull, MyTelegram.Schema.Messages.IChatFull chatFull)
     {
         var channelId = layeredChannelFull.Id;
         if (await channelAdminRightsChecker.HasChatAdminRightAsync(channelId, input.UserId, p => p.InviteUsers))

@@ -24,7 +24,6 @@ public class EditAdminSaga : MyInMemoryAggregateSaga<EditAdminSaga, EditAdminSag
             domainEvent.AggregateEvent.ChannelId,
             domainEvent.AggregateEvent.IsBroadcast,
             domainEvent.AggregateEvent.UserId,
-            domainEvent.AggregateEvent.IsBot,
             domainEvent.AggregateEvent.IsNewAdmin,
             domainEvent.AggregateEvent.PromotedBy,
             domainEvent.AggregateEvent.AdminRights,
@@ -39,7 +38,6 @@ public class EditAdminSaga : MyInMemoryAggregateSaga<EditAdminSaga, EditAdminSag
                 domainEvent.AggregateEvent.UserId,
                 domainEvent.AggregateEvent.PromotedBy,
                 DateTime.UtcNow.ToTimestamp(),
-                domainEvent.AggregateEvent.IsBot,
                 null,
                 domainEvent.AggregateEvent.IsBroadcast
                 );
@@ -69,7 +67,7 @@ public class EditAdminSaga : MyInMemoryAggregateSaga<EditAdminSaga, EditAdminSag
             var chatInviteId = await _idGenerator.NextLongIdAsync(IdType.InviteId, domainEvent.AggregateEvent.ChannelId, cancellationToken: cancellationToken);
             var createChatInviteCommand = new CreateChatInviteCommand(
                 ChatInviteId.Create(domainEvent.AggregateEvent.ChannelId, chatInviteId),
-                RequestInfo.Empty with { UserId = domainEvent.AggregateEvent.RequestInfo.UserId },
+                RequestInfo.Empty with { UserId = domainEvent.AggregateEvent.RequestInfo.UserId, RequestId = Guid.NewGuid() },
                 domainEvent.AggregateEvent.ChannelId,
                 chatInviteId,
                 _chatInviteLinkHelper.GenerateInviteLink(),
@@ -89,7 +87,7 @@ public class EditAdminSaga : MyInMemoryAggregateSaga<EditAdminSaga, EditAdminSag
 
     private void HandleEditAdminCompleted()
     {
-        Emit(new EditAdminCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.IsBroadcast, _state.UserId, _state.IsBot, _state.IsNewAdmin, _state.PromotedBy, _state.AdminRights));
+        Emit(new EditAdminCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.IsBroadcast, _state.UserId, _state.IsNewAdmin, _state.PromotedBy, _state.AdminRights));
         CompleteAsync();
     }
 
@@ -117,7 +115,6 @@ public class EditAdminSagaState : AggregateState<EditAdminSaga, EditAdminSagaId,
     public long ChannelId { get; private set; }
     public bool IsBroadcast { get; private set; }
     public long UserId { get; private set; }
-    public bool IsBot { get; private set; }
     public bool IsNewAdmin { get; private set; }
     public long PromotedBy { get; private set; }
     public ChatAdminRights AdminRights { get; private set; } = default!;
@@ -128,7 +125,6 @@ public class EditAdminSagaState : AggregateState<EditAdminSaga, EditAdminSagaId,
         ChannelId = aggregateEvent.ChannelId;
         IsBroadcast = aggregateEvent.IsBroadcast;
         UserId = aggregateEvent.UserId;
-        IsBot = aggregateEvent.IsBot;
         IsNewAdmin = aggregateEvent.IsNewAdmin;
         PromotedBy = aggregateEvent.PromotedBy;
         AdminRights = aggregateEvent.AdminRights;
@@ -145,7 +141,6 @@ public class EditAdminStartedSagaEvent(RequestInfo requestInfo,
     long channelId,
     bool isBroadcast,
     long userId,
-    bool isBot,
     bool isNewAdmin,
     long promotedBy,
     ChatAdminRights adminRights,
@@ -155,7 +150,6 @@ public class EditAdminStartedSagaEvent(RequestInfo requestInfo,
     public long ChannelId { get; } = channelId;
     public bool IsBroadcast { get; } = isBroadcast;
     public long UserId { get; } = userId;
-    public bool IsBot { get; } = isBot;
     public bool IsNewAdmin { get; } = isNewAdmin;
     public long PromotedBy { get; } = promotedBy;
     public ChatAdminRights AdminRights { get; } = adminRights;
@@ -166,7 +160,6 @@ public class EditAdminCompletedSagaEvent(RequestInfo requestInfo,
     long channelId,
     bool isBroadcast,
     long userId,
-    bool isBot,
     bool isNewAdmin,
     long promotedBy,
     ChatAdminRights adminRights
@@ -175,7 +168,6 @@ public class EditAdminCompletedSagaEvent(RequestInfo requestInfo,
     public long ChannelId { get; } = channelId;
     public bool IsBroadcast { get; } = isBroadcast;
     public long UserId { get; } = userId;
-    public bool IsBot { get; } = isBot;
     public bool IsNewAdmin { get; } = isNewAdmin;
     public long PromotedBy { get; } = promotedBy;
     public ChatAdminRights AdminRights { get; } = adminRights;

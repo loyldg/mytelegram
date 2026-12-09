@@ -39,13 +39,6 @@ internal sealed class CreateChannelHandler(ICommandBus commandBus, IIdGenerator 
             RpcErrors.RpcErrors400.ChatAboutTooLong.ThrowRpcError();
         }
 
-        var ttl = obj.TtlPeriod;
-        var ttlFromDefaultSetting = false;
-        if (ttl == null || ttl == 0)
-        {
-            ttlFromDefaultSetting = ttl.HasValue;
-        }
-
         var createdChannelCount = await queryProcessor.ProcessAsync(new GetChannelCountByUserIdQuery(input.UserId));
         if (optionsMonitor.CurrentValue.MaxChannelCount > 0 && createdChannelCount >= optionsMonitor.CurrentValue.MaxChannelCount)
         {
@@ -61,15 +54,7 @@ internal sealed class CreateChannelHandler(ICommandBus commandBus, IIdGenerator 
             megagroup = true;
         }
 
-        GeoPoint? geoPoint = null;
-        switch (obj.GeoPoint)
-        {
-            case TInputGeoPoint inputGeoPoint:
-                geoPoint = new GeoPoint(inputGeoPoint.Lat, inputGeoPoint.Long, inputGeoPoint.AccuracyRadius);
-                break;
-        }
-
-        var command = new CreateChannelCommand(ChannelId.Create(channelId), input.ToRequestInfo(), channelId, input.UserId, obj.Broadcast, megagroup, obj.Title, obj.About ?? string.Empty, geoPoint, obj.Address, accessHash, date, randomHelper.NextInt64(), new TMessageActionChannelCreate { Title = obj.Title }, ttl, false, null, null, null, ttlFromDefaultSetting: ttlFromDefaultSetting);
+        var command = new CreateChannelCommand(ChannelId.Create(channelId), input.ToRequestInfo(), channelId, input.UserId, obj.Broadcast, megagroup, obj.Title, obj.About ?? string.Empty, accessHash, date, randomHelper.NextInt64(), new TMessageActionChannelCreate { Title = obj.Title }, null, true);
         await commandBus.PublishAsync(command);
         return null!;
     }

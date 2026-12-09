@@ -18,10 +18,14 @@ public class SetDiscussionGroupSagaState : AggregateState<SetDiscussionGroupSaga
     IApply<DiscussionGroupUpdatedSagaEvent>
 {
     public RequestInfo RequestInfo { get; private set; } = default!;
+    public long BroadcastChannelId { get; private set; }
+    public long? GroupChannelId { get; private set; }
 
     public void Apply(SetDiscussionGroupSagaStartedSagaEvent aggregateEvent)
     {
         RequestInfo = aggregateEvent.RequestInfo;
+        BroadcastChannelId = aggregateEvent.BroadcastChannelId;
+        GroupChannelId = aggregateEvent.GroupChannelId;
     }
 
     public void Apply(DiscussionGroupUpdatedSagaEvent aggregateEvent)
@@ -29,9 +33,12 @@ public class SetDiscussionGroupSagaState : AggregateState<SetDiscussionGroupSaga
     }
 }
 
-public class SetDiscussionGroupSagaStartedSagaEvent(RequestInfo requestInfo) : AggregateEvent<SetDiscussionGroupSaga, SetDiscussionGroupSagaId>
+public class SetDiscussionGroupSagaStartedSagaEvent(RequestInfo requestInfo, long broadcastChannelId = 0, long? groupChannelId = null)
+    : AggregateEvent<SetDiscussionGroupSaga, SetDiscussionGroupSagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
+    public long BroadcastChannelId { get; } = broadcastChannelId;
+    public long? GroupChannelId { get; } = groupChannelId;
 }
 
 public class DiscussionGroupUpdatedSagaEvent : AggregateEvent<SetDiscussionGroupSaga, SetDiscussionGroupSagaId>
@@ -39,6 +46,10 @@ public class DiscussionGroupUpdatedSagaEvent : AggregateEvent<SetDiscussionGroup
 
 }
 
+/// <summary>
+/// Links a discussion group to a channel: the group is validated and linked first, then the channel,
+/// and finally the previous discussion group of the channel is unlinked.
+/// </summary>
 public class SetDiscussionGroupSaga :
     MyInMemoryAggregateSaga<SetDiscussionGroupSaga,
         SetDiscussionGroupSagaId, SetDiscussionGroupSagaLocator>,
@@ -48,7 +59,7 @@ public class SetDiscussionGroupSaga :
 {
     private readonly SetDiscussionGroupSagaState _state = new();
 
-    public SetDiscussionGroupSaga(SetDiscussionGroupSagaId id, IEventStore eventStore, IIdGenerator idGenerator) : base(id, eventStore)
+    public SetDiscussionGroupSaga(SetDiscussionGroupSagaId id, IEventStore eventStore) : base(id, eventStore)
     {
         Register(_state);
     }
@@ -56,12 +67,34 @@ public class SetDiscussionGroupSaga :
     public Task HandleAsync(IDomainEvent<TempAggregate, TempId, SetChannelDiscussionGroupStartedEvent> domainEvent,
         ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        Emit(new SetDiscussionGroupSagaStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo));
-        var command = new SetDiscussionGroupCommand(ChannelId.Create(domainEvent.AggregateEvent.BroadcastChannelId),
-            domainEvent.AggregateEvent.RequestInfo,
-            domainEvent.AggregateEvent.BroadcastChannelId,
-            domainEvent.AggregateEvent.DiscussionGroupChannelId);
-        Publish(command);
+        var aggregateEvent = domainEvent.AggregateEvent;
+        Emit(new SetDiscussionGroupSagaStartedSagaEvent(aggregateEvent.RequestInfo, aggregateEvent.BroadcastChannelId,
+            aggregateEvent.DiscussionGroupChannelId));
+
+        if (aggregateEvent.DiscussionGroupChannelId.HasValue)
+        {
+            // The group checks that it can become a discussion group before the channel is changed
+            Publish(new SetLinkedChannelIdCommand(ChannelId.Create(aggregateEvent.DiscussionGroupChannelId.Value),
+                aggregateEvent.RequestInfo,
+                aggregateEvent.BroadcastChannelId));
+        }
+        else
+        {
+            PublishSetDiscussionGroupCommand();
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, LinkedChannelChangedEvent> domainEvent,
+        ISagaContext sagaContext, CancellationToken cancellationToken)
+    {
+        // Only the new discussion group continues the workflow, unlinking the previous group ends it
+        if (domainEvent.AggregateEvent.ChannelId == _state.GroupChannelId &&
+            domainEvent.AggregateEvent.LinkedChannelId == _state.BroadcastChannelId)
+        {
+            PublishSetDiscussionGroupCommand();
+        }
 
         return Task.CompletedTask;
     }
@@ -70,44 +103,22 @@ public class SetDiscussionGroupSaga :
         ISagaContext sagaContext, CancellationToken cancellationToken)
     {
         Emit(new DiscussionGroupUpdatedSagaEvent());
-        var needUpdateBroadcastChannelOfOldLinkedGroup = false;
-        if (domainEvent.AggregateEvent.GroupChannelId.HasValue)
+        var oldGroupChannelId = domainEvent.AggregateEvent.OldGroupChannelId;
+        if (oldGroupChannelId.HasValue && oldGroupChannelId != domainEvent.AggregateEvent.GroupChannelId)
         {
-            var command =
-                new SetLinkedChannelIdCommand(ChannelId.Create(domainEvent.AggregateEvent.GroupChannelId.Value),
-                    _state.RequestInfo,
-                    domainEvent.AggregateEvent.BroadcastChannelId);
-            Publish(command);
-            needUpdateBroadcastChannelOfOldLinkedGroup = true;
-        }
-
-        if (domainEvent.AggregateEvent.OldGroupChannelId.HasValue)
-        {
-            var command =
-                new SetLinkedChannelIdCommand(ChannelId.Create(domainEvent.AggregateEvent.OldGroupChannelId.Value),
-                    _state.RequestInfo,
-                    null);
-            Publish(command);
-        }
-
-        if (!needUpdateBroadcastChannelOfOldLinkedGroup)
-        {
-            return CompleteAsync(cancellationToken);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, LinkedChannelChangedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
-    {
-        if (domainEvent.AggregateEvent.OldLinkedChannelId.HasValue)
-        {
-            var command = new SetLinkedChannelIdCommand(
-                ChannelId.Create(domainEvent.AggregateEvent.OldLinkedChannelId.Value),
-                _state.RequestInfo, null);
-            Publish(command);
+            Publish(new SetLinkedChannelIdCommand(ChannelId.Create(oldGroupChannelId.Value),
+                _state.RequestInfo with { RequestId = Guid.NewGuid() },
+                null));
         }
 
         return CompleteAsync(cancellationToken);
+    }
+
+    private void PublishSetDiscussionGroupCommand()
+    {
+        Publish(new SetDiscussionGroupCommand(ChannelId.Create(_state.BroadcastChannelId),
+            _state.RequestInfo,
+            _state.BroadcastChannelId,
+            _state.GroupChannelId));
     }
 }

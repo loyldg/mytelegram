@@ -18,7 +18,6 @@ public class ChannelMemberState : AggregateState<ChannelMemberAggregate, Channel
     public bool Kicked { get; private set; }
     public long KickedBy { get; private set; }
     public bool Left { get; private set; }
-    public bool IsBot { get; private set; }
     public bool Broadcast { get; private set; }
     public bool IsAdmin { get; private set; }
     public int Version { get; private set; }
@@ -50,7 +49,6 @@ public class ChannelMemberState : AggregateState<ChannelMemberAggregate, Channel
         KickedBy = 0;
         Left = false;
         Banned = false;
-        IsBot = aggregateEvent.IsBot;
         Broadcast = aggregateEvent.IsBroadcast;
         UntilDate = aggregateEvent.UntilDate;
 
@@ -69,7 +67,6 @@ public class ChannelMemberState : AggregateState<ChannelMemberAggregate, Channel
         KickedBy = snapshot.KickedBy;
         Left = snapshot.Left;
         Banned = snapshot.Banned;
-        IsBot = snapshot.IsBot;
         Broadcast = snapshot.Broadcast;
         UntilDate = snapshot.UntilDate;
         Rank = snapshot.Rank;
