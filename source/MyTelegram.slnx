@@ -6,6 +6,7 @@
     <Project Path="src/MyTelegram.DataSeeder/MyTelegram.DataSeeder.csproj" />
     <Project Path="src/MyTelegram.GatewayServer/MyTelegram.GatewayServer.csproj" />
     <Project Path="src/MyTelegram.GrpcService/MyTelegram.GrpcService.csproj" />
+    <Project Path="src/MyTelegram.IdGenerator/MyTelegram.IdGenerator.csproj" />
     <Project Path="src/MyTelegram.Messenger.CommandServer/MyTelegram.Messenger.CommandServer.csproj" />
     <Project Path="src/MyTelegram.Messenger.QueryServer/MyTelegram.Messenger.QueryServer.csproj" />
     <Project Path="src/MyTelegram.Messenger/MyTelegram.Messenger.csproj" />
@@ -33,8 +34,7 @@
   </Folder>
   <Folder Name="/src/ReadModel/">
     <Project Path="src/MyTelegram.Queries/MyTelegram.Queries.csproj" />
-    <Project Path="src/MyTelegram.QueryHandlers.InMemory/MyTelegram.QueryHandlers.InMemory.csproj" />
-    <Project Path="src/MyTelegram.QueryHandlers.MongoDB/MyTelegram.QueryHandlers.MongoDB.csproj" />
+    <Project Path="src/MyTelegram.QueryHandlers/MyTelegram.QueryHandlers.csproj" />
     <Project Path="src/MyTelegram.ReadModel.InMemory/MyTelegram.ReadModel.InMemory.csproj" />
     <Project Path="src/MyTelegram.ReadModel.Interfaces/MyTelegram.ReadModel.Interfaces.csproj" />
     <Project Path="src/MyTelegram.ReadModel.MongoDB/MyTelegram.ReadModel.MongoDB.csproj" />
