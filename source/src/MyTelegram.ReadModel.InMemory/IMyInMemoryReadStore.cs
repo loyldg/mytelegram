@@ -8,5 +8,5 @@ public interface IMyInMemoryReadStore<TReadModel> : IInMemoryReadStore<TReadMode
 {
     Task<IQueryable<TReadModel>> AsQueryable(CancellationToken cancellationToken = default);
 
-    //void Add(string id, TReadModel readModel, long? version);
+    void Add(string id, TReadModel readModel, long? version);
 }

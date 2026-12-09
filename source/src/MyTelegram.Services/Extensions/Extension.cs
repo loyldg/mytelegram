@@ -57,7 +57,10 @@ public static class Extension
             ManageTopics = source.ManageTopics,
             PostStories = source.PostStories,
             EditStories = source.EditStories,
-            DeleteStories = source.DeleteStories
+            DeleteStories = source.DeleteStories,
+            ManageRanks = source.ManageRanks,
+            ManageDirectMessages = source.ManageDirectMessages,
+            ManageLinkedPeers = source.ManageLinkedPeers
         };
     }
 
@@ -90,6 +93,8 @@ public static class Extension
             SendVoices = source.SendVoices,
             SendDocs = source.SendDocs,
             SendPlain = source.SendPlain,
+            EditRank = source.EditRank,
+            ManageLinkedPeers = source.ManageLinkedPeers,
             UntilDate = source.UntilDate
         };
     }
@@ -136,6 +141,8 @@ public static class Extension
                 ReplyToMsgId = inputReplyToMessage.ReplyToMsgId,
                 ReplyToTopId = inputReplyToMessage.TopMsgId,
                 ReplyToPeerId = inputReplyToMessage.ReplyToPeerId?.ToPeer().ToPeer(),
+                TodoItemId = inputReplyToMessage.TodoItemId,
+                PollOption = inputReplyToMessage.PollOption
             },
             TInputReplyToStory inputReplyToStory => new TMessageReplyStoryHeader
             {
@@ -144,110 +151,6 @@ public static class Extension
             },
             _ => null
         };
-    }
-
-    public static Peer ToPeer(this IInputPeer peer,
-        long selfUserId = 0)
-    {
-        PeerType peerType;
-        long peerId;
-        //long accessHash = 0;
-
-        switch (peer)
-        {
-            case TInputPeerChannel inputPeerChannel:
-                peerType = PeerType.Channel;
-                peerId = inputPeerChannel.ChannelId;
-                //accessHash = inputPeerChannel.AccessHash;
-                //case TInputPeerChannelFromMessage inputPeerChannelFromMessage:
-                //    peerType = PeerType.Channel;
-                //    peerId = inputPeerChannelFromMessage.ChannelId;
-
-                break;
-            case TInputPeerChat inputPeerChat:
-                peerType = PeerType.Chat;
-                peerId = inputPeerChat.ChatId;
-                break;
-            case TInputPeerEmpty:
-                peerType = PeerType.Empty;
-                peerId = selfUserId;
-                break;
-            case TInputPeerSelf:
-                peerType = PeerType.Self;
-                peerId = selfUserId;
-                break;
-            case TInputPeerUser inputPeerUser:
-                peerType = PeerType.User;
-                peerId = inputPeerUser.UserId;
-                //accessHash = inputPeerUser.AccessHash;
-                break;
-            //case TInputPeerUserFromMessage inputPeerUserFromMessage:
-            //break;
-            default:
-                throw new NotSupportedException(peer.GetType().Name);
-        }
-
-        if (peerType == PeerType.User && peerId == selfUserId)
-        {
-            peerType = PeerType.Self;
-        }
-
-        return new Peer(peerType, peerId/*, accessHash*/);
-    }
-
-    public static Peer ToPeer(this IInputUser userPeer,
-        long selfUserId)
-    {
-        var peerId = 0L;
-        var peerType = PeerType.User;
-        //var accessHash = 0L;
-        switch (userPeer)
-        {
-            case TInputUser inputUser:
-                peerId = inputUser.UserId;
-                //accessHash = inputUser.AccessHash;
-                break;
-            case TInputUserEmpty:
-                break;
-            case TInputUserFromMessage inputUserFromMessage:
-                peerId = inputUserFromMessage.UserId;
-
-                break;
-            case TInputUserSelf:
-                peerType = PeerType.Self;
-                peerId = selfUserId;
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(userPeer));
-        }
-
-        return new Peer(peerType, peerId/*, accessHash*/);
-    }
-
-    [return: NotNullIfNotNull("peer")]
-    public static IPeer? ToPeer(this Peer? peer)
-    {
-        if (peer == null)
-        {
-            return null;
-        }
-
-        switch (peer.PeerType)
-        {
-            case PeerType.User:
-            case PeerType.Self:
-            case PeerType.Empty:
-                return new TPeerUser { UserId = peer.PeerId };
-
-            case PeerType.Chat:
-                return new TPeerChat { ChatId = peer.PeerId };
-
-            case PeerType.Channel:
-                return new TPeerChannel { ChannelId = peer.PeerId };
-
-            default:
-                throw new ArgumentOutOfRangeException($"Peer type is invalid:peerType={peer.PeerType} peerId={peer.PeerId}");
-        }
     }
 
     public static IPeerColor? ToPeerColor(this PeerColor? peerColor)
@@ -276,7 +179,10 @@ public static class Extension
             requestInput.RequestId,
             requestInput.Layer,
             requestInput.Date,
-            requestInput.DeviceType);
+            requestInput.DeviceType,
+            InvokeAfterMsgId: requestInput.InvokeAfterMsgId,
+            RegisterIp: requestInput.ClientIp
+            );
     }
 
     public static TRpcError ToRpcError(this string rpcErrorMessage, int rpcCode = 400)

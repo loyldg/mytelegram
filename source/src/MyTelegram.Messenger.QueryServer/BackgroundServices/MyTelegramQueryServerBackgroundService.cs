@@ -13,12 +13,12 @@ public class MyTelegramQueryServerBackgroundService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Query server starting...");
+        logger.QueryServerStarting();
         await mongoDbIndexesCreator.CreateAllIndexesAsync();
         await inMemoryCacheLoader.LoadAsync();
         await languageCacheService.LoadAllLanguagesAsync();
         await languageCacheService.LoadAllLanguageTextAsync();
 
-        logger.LogInformation("Query server started");
+        logger.QueryServerStarted();
     }
 }

@@ -55,7 +55,19 @@ public sealed class SlowModeAppService(
         catch (Exception ex)
         {
             // Slow mode is best effort, never fail the sending because of the cache
-            logger.LogWarning(ex, "Save slow mode last send date failed, channelId={ChannelId}, userId={UserId}", channelId, senderUserId);
+            logger.SaveSlowModeLastSendDateFailed(ex, channelId, senderUserId);
+        }
+    }
+
+    public async Task RemoveLastSendDateAsync(long channelId, long senderUserId)
+    {
+        try
+        {
+            await distributedCache.RemoveAsync(GetCacheKey(channelId, senderUserId));
+        }
+        catch (Exception ex)
+        {
+            logger.RemoveSlowModeLastSendDateFailed(ex, channelId, senderUserId);
         }
     }
 
@@ -114,7 +126,7 @@ public sealed class SlowModeAppService(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Get slow mode last send date failed, channelId={ChannelId}, userId={UserId}", channelId, userId);
+            logger.GetSlowModeLastSendDateFailed(ex, channelId, userId);
             return null;
         }
     }

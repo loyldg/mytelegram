@@ -2,6 +2,8 @@
 
 public class PhotoAppService(IQueryProcessor queryProcessor, IReadModelCacheHelper<IPhotoReadModel> photoReadModelCacheHelper) : ReadModelWithCacheAppService<IPhotoReadModel>(photoReadModelCacheHelper), IPhotoAppService, ITransientDependency
 {
+    private const int MaxProfilePhotoCount = 100;
+
     public Task<IReadOnlyCollection<IPhotoReadModel>> GetPhotosAsync(IUserReadModel? userReadModel, IContactReadModel? contactReadModel = null)
     {
         IReadOnlyCollection<IPhotoReadModel> photos = [];
@@ -92,6 +94,19 @@ public class PhotoAppService(IQueryProcessor queryProcessor, IReadModelCacheHelp
         }
 
         return GetListAsync(photoIds);
+    }
+
+    public async Task<long?> GetLatestProfilePhotoIdAsync(long userId, IReadOnlyCollection<long> excludedPhotoIds)
+    {
+        var photoReadModels =
+            await queryProcessor.ProcessAsync(new GetUserProfilePhotosQuery(userId, 0, MaxProfilePhotoCount));
+
+        return photoReadModels
+            .Where(p => !excludedPhotoIds.Contains(p.PhotoId))
+            .OrderByDescending(p => p.Date)
+            .ThenByDescending(p => p.PhotoId)
+            .Select(p => (long?)p.PhotoId)
+            .FirstOrDefault();
     }
 
     protected override Task<IPhotoReadModel?> GetReadModelAsync(long id)

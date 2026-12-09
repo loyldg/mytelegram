@@ -1,16 +1,13 @@
 ﻿using EventFlow.MongoDB.Extensions;
-using MongoDB.Bson.Serialization;
-using MongoDB.Bson.Serialization.Serializers;
 using MyTelegram.Domain.Aggregates.AppCode;
 using MyTelegram.Domain.Aggregates.Updates;
 using MyTelegram.EventBus.Extensions;
 using MyTelegram.EventFlow.MongoDB.Extensions;
-using MyTelegram.EventFlow.MongoDB.ReadStores;
-using MyTelegram.EventFlow.ReadStores;
 using MyTelegram.Messenger.Extensions;
+using MyTelegram.Messenger.QueryServer.BackgroundServices;
 using MyTelegram.Messenger.QueryServer.EventHandlers;
 using MyTelegram.Messenger.QueryServer.Services;
-using MyTelegram.QueryHandlers.MongoDB;
+using MyTelegram.QueryHandlers;
 using MyTelegram.ReadModel.MongoDB;
 
 namespace MyTelegram.Messenger.QueryServer.Extensions;
@@ -31,6 +28,7 @@ public static class MyTelegramMessengerQueryServerExtensions
 
     public static void AddMyTelegramMessengerQueryServer(this IServiceCollection services, Action<IEventFlowOptions>? configure = null)
     {
+        services.RegisterMongoDbSerializer();
         services.RegisterServices();
         services.AddEventFlow(options =>
         {
@@ -38,7 +36,7 @@ public static class MyTelegramMessengerQueryServerExtensions
             options.AddQueryHandlers();
             options.AddEvents(typeof(AppCodeAggregate).Assembly);
             options.AddEventUpgraders();
-            options.AddMongoDbQueryHandlers();
+            options.AddMyTelegramQueryHandlers();
             options.AddSubscribers(Assembly.GetEntryAssembly());
             options.Configure(c => { c.IsAsynchronousSubscribersEnabled = true; });
 
@@ -62,14 +60,10 @@ public static class MyTelegramMessengerQueryServerExtensions
             options.UseMongoDbSnapshotStore();
             options.UseMongoDbReadModel<UpdatesAggregate, UpdatesId, UpdatesReadModel>();
             options.UseMongoDbReadModel<RpcResultAggregate, RpcResultId, RpcResultReadModel>();
-            options.UseMongoDbReadModel<PtsAggregate, PtsId, PtsReadModel>();
-            options.UseMongoDbReadModel<PtsAggregate, PtsId, PtsForAuthKeyIdReadModel>();
             configure?.Invoke(options);
         });
 
         services.AddMyTelegramMessengerServices();
-        services.AddTransient<IQueryOnlyReadModelStore<IAccessHashReadModel>, MongoDbQueryOnlyReadModelStore<IAccessHashReadModel>>();
-        BsonSerializer.RegisterSerializer(typeof(IAccessHashReadModel), new ImpliedImplementationInterfaceSerializer<IAccessHashReadModel, AccessHashReadModel>());
 
         services.AddReadModelMongoDbContext();
         services.AddEventStoreMongoDbContext<DefaultReadModelMongoDbContext>();
@@ -77,5 +71,7 @@ public static class MyTelegramMessengerQueryServerExtensions
 
         //services.AddTransient<IDataProcessor<DomainEventMessage>, DomainEventMessageDataProcessor>();
         services.AddTransient<IDataProcessor<IDomainEvent>, DomainEventDataProcessor>();
+        services.AddTransient<global::EventFlow.Subscribers.IDispatchToSubscriberResilienceStrategy, MyTelegram.Messenger.Services.Impl.UpdateLogDispatchToSubscriberResilienceStrategy>();
+        services.AddTransient<IMongoDbIndexesCreator, QueryServerMongoDbIndexesCreator>();
     }
 }

@@ -1,24 +1,37 @@
 ﻿namespace MyTelegram.Messenger.Services.Caching;
 
-public class UserStatusCacheAppService(ICacheManager<UserStatusCacheItem> cacheManager) : IUserStatusCacheAppService, ISingletonDependency
+public class UserStatusCacheAppService(
+    ICacheManager<UserStatusCacheItem> cacheManager,
+    ILogger<UserStatusCacheAppService>? logger = null) : IUserStatusCacheAppService, ISingletonDependency
 {
     private readonly ConcurrentDictionary<long, UserStatus> _userStatusList = [];
+    private const int MaxLocalCacheSize = 100_000;
     private const int OnlineTimeoutSeconds = 120;
-    private bool _isTimerStarted = false;
-
+    private const int DistributedCacheTtlSeconds = 3600;
+    private static readonly TimeSpan CacheTimeout = TimeSpan.FromSeconds(1);
 
     public async Task<IUserStatus> GetUserStatusAsync(long userId)
     {
         if (!_userStatusList.TryGetValue(userId, out var status))
         {
-            var cachedItem = await cacheManager.GetAsync(UserStatusCacheItem.GetCacheKey(userId));
-            if (cachedItem != null)
+            try
             {
-                return GetUserStatus(cachedItem.LastUpdateDate, cachedItem.IsOnline);
+                var cachedItem = await cacheManager
+                    .GetAsync(UserStatusCacheItem.GetCacheKey(userId))
+                    .WaitAsync(CacheTimeout)
+                    .ConfigureAwait(false);
+                if (cachedItem != null)
+                {
+                    return GetUserStatus(cachedItem.LastUpdateDate, cachedItem.IsOnline);
+                }
             }
+            catch (Exception ex)
             {
-                return new TUserStatusEmpty();
+                // Degrade gracefully when Redis is slow or unavailable so user/dialog queries keep serving
+                logger?.UserStatusCacheReadFailed(ex, userId);
             }
+
+            return new TUserStatusEmpty();
         }
 
         return GetUserStatus(status.LastUpdateDate, status.Online);
@@ -28,6 +41,10 @@ public class UserStatusCacheAppService(ICacheManager<UserStatusCacheItem> cacheM
     {
         if (!_userStatusList.TryGetValue(userId, out var status))
         {
+            if (_userStatusList.Count >= MaxLocalCacheSize)
+            {
+                EvictStaleEntries();
+            }
             status = new UserStatus(userId, online);
             _userStatusList.TryAdd(userId, status);
         }
@@ -36,27 +53,39 @@ public class UserStatusCacheAppService(ICacheManager<UserStatusCacheItem> cacheM
             status.UpdateStatus(online);
         }
 
-        await cacheManager.SetAsync(UserStatusCacheItem.GetCacheKey(userId), new UserStatusCacheItem(userId, online, DateTime.UtcNow.ToTimestamp()));
+        try
+        {
+            await cacheManager
+                .SetAsync(
+                    UserStatusCacheItem.GetCacheKey(userId),
+                    new UserStatusCacheItem(userId, online, DateTime.UtcNow.ToTimestamp()),
+                    DistributedCacheTtlSeconds)
+                .WaitAsync(CacheTimeout)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            logger?.UserStatusCacheWriteFailed(ex, userId);
+        }
 
 #if DEBUG
         UpdateOnlineCount();
-        if (!_isTimerStarted)
-        {
-            _isTimerStarted = true;
-            _ = Task.Run(async () =>
-            {
-                UpdateOnlineCount();
-                await Task.Delay(15);
-            });
-        }
 #endif
     }
+
     private void UpdateOnlineCount()
     {
-        var (onlineCount1, onlineCount2) = GetOnlineCount();
-        var title =
-            $"MyTelegram query server, layer: {MyTelegramConsts.Layer}  Online count: {onlineCount1}({onlineCount2}), Offline Count: {_userStatusList.Count - onlineCount1} ,Total Count: {_userStatusList.Count}";
-        Console.Title = title;
+        try
+        {
+            var (onlineCount1, onlineCount2) = GetOnlineCount();
+            var title =
+                $"MyTelegram query server, layer: {MyTelegramConsts.Layer}  Online count: {onlineCount1}({onlineCount2}), Offline Count: {_userStatusList.Count - onlineCount1} ,Total Count: {_userStatusList.Count}";
+            Console.Title = title;
+        }
+        catch
+        {
+            // Ignore console title errors in non-interactive or redirected test hosts
+        }
     }
 
     public (int onlineCount1, int onlineCount2) GetOnlineCount()
@@ -100,8 +129,7 @@ public class UserStatusCacheAppService(ICacheManager<UserStatusCacheItem> cacheM
 
         IUserStatus status = timespan switch
         {
-            < 60 => new TUserStatusOffline { WasOnline = expire },
-            > 60 and < 60 * 7 => new TUserStatusOffline { WasOnline = wasOnline },
+            < 60 * 7 => new TUserStatusOffline { WasOnline = wasOnline },
             < day * 1 => new TUserStatusRecently(),
             < day * 14 => new TUserStatusLastWeek(),
             < day * 30 => new TUserStatusLastMonth(),
@@ -109,5 +137,25 @@ public class UserStatusCacheAppService(ICacheManager<UserStatusCacheItem> cacheM
         };
 
         return status;
+    }
+
+    private void EvictStaleEntries()
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var removed = 0;
+        foreach (var kv in _userStatusList)
+        {
+            if (!kv.Value.Online || now - kv.Value.LastUpdateDate > DistributedCacheTtlSeconds)
+            {
+                if (_userStatusList.TryRemove(kv.Key, out _))
+                {
+                    removed++;
+                    if (removed >= MaxLocalCacheSize / 5)
+                    {
+                        break;
+                    }
+                }
+            }
+        }
     }
 }

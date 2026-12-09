@@ -20,4 +20,9 @@ public class SearchGlobalInput : GetPagedListInput
     /// The next_rate returned by the previous page
     /// </summary>
     public int OffsetRate { get; set; }
+    public long OffsetPeerId { get; set; }
+    public MessageSearchFilterType SearchFilter { get; set; }
+    public bool HasFolderFilter { get; set; }
+    public List<long>? FolderUserPeerIds { get; set; }
+    public List<long>? ExcludedFolderUserPeerIds { get; set; }
 }

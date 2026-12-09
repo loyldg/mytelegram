@@ -12,9 +12,19 @@ public class DistributedDomainEventHandler(
 
         var queueKey = 0L;
         var aggregateEvent = domainEvent.GetAggregateEvent();
+        if (aggregateEvent is IHasUpdateRoutingKey { RoutingKey: not 0 } routingKeyOwner)
+        {
+            queueKey = routingKeyOwner.RoutingKey;
+        }
+
         if (aggregateEvent is IHasRequestInfo hasRequestInfo)
         {
-            queueKey = hasRequestInfo.RequestInfo.PermAuthKeyId;
+            if (queueKey == 0)
+            {
+                queueKey = hasRequestInfo.RequestInfo.PermAuthKeyId != 0
+                    ? hasRequestInfo.RequestInfo.PermAuthKeyId
+                    : hasRequestInfo.RequestInfo.UserId;
+            }
 
             var totalMilliseconds =
                 DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - hasRequestInfo.RequestInfo.Date;
@@ -22,14 +32,16 @@ public class DistributedDomainEventHandler(
 
             if (totalMilliseconds > maxMillSeconds)
             {
-                logger.LogInformation(
-                    "Process domain event '{DomainEvent}' is too slow, time: {Timespan}ms, reqMsgId: {ReqMsgId}",
-                    domainEvent.GetAggregateEvent().GetType().Name,
-                    totalMilliseconds,
-                    hasRequestInfo.RequestInfo.ReqMsgId
-                );
+                logger.SlowDistributedDomainEvent(domainEvent.GetAggregateEvent().GetType().Name, totalMilliseconds, hasRequestInfo.RequestInfo.ReqMsgId);
             }
         }
+
+        if (queueKey == 0)
+        {
+            // Spread remaining background/system events across fixed shards instead of funneling all into queue 0.
+            queueKey = ((uint)StringComparer.Ordinal.GetHashCode(domainEvent.GetIdentity().Value) % 128) + 1;
+        }
+
         messageQueueProcessor.Enqueue(domainEvent, queueKey);
 
         return Task.CompletedTask;

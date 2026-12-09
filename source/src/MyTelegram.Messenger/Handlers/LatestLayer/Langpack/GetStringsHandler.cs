@@ -31,6 +31,6 @@ internal sealed class GetStringsHandler(ILanguageCacheService languageCacheServi
             }
         }
 
-        return langPackStrings;
+        return langPackStrings.ToVector();
     }
 }

@@ -204,7 +204,6 @@ public static class NativeAotExtensions
         Fix<EnumSerializer<PrivacyValueType>>();
         Fix<EnumSerializer<PtsChangeReason>>();
         Fix<EnumSerializer<UpdatesType>>();
-        Fix<EnumSerializer<ReactionType>>();
         Fix<EnumSerializer<SendMessageType>>();
         Fix<EnumSerializer<UpdateType>>();
     }

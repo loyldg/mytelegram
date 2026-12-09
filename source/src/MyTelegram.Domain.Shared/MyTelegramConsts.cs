@@ -16,6 +16,11 @@ public class MyTelegramConsts
 
     public const int PtsIdBase = 1;
 
+    /// <summary>
+    /// The seq of a user without updates sequence entries (the value reported before the sequence existed).
+    /// </summary>
+    public const int InitialSeq = 1;
+
     public const long NotificationServiceUserId = 777000;
     public const long GroupAnonymousBotUserId = 568888;
     public const long AnonymousUserId = 2666000;
@@ -33,6 +38,7 @@ public class MyTelegramConsts
     public const int UsernameMaxLength = 32;
     public const int MaxRecentRepliersCount = 3;
     public const int MaxVoteOptions = 10;
+    public const int PollAnswerDeletePeriod = 300;
     public const int ChatMemberMaxCount = 50;
     public const int ChannelBotMaxCount = 20;
 
@@ -63,16 +69,28 @@ public class MyTelegramConsts
 
     public const int QuickRepliesLimit = 100;
     public const int QuickReplyMessagesLimit = 20;
+    public const int MessageLengthMax = 8192;
+    public const int CaptionLengthMaxDefault = 1024;
+    public const int CaptionLengthMaxPremium = 4096;
+    public const int MessageEntitiesMax = 1024;
     public const int ScheduleMessagesLimit = 30;
     public const int ActiveStoriesLimit = 10;
     public const int StoriesWeeklyLimit = 10;
     public const int StoriesMonthlyLimit = 30;
     public const int StoryCaptionLengthLimit = 200;
 
+    public const int ChannelsPublicLimitDefault = 10;
+    public const int ChannelsPublicLimitPremium = 20;
     public const int ChatlistInvitesLimitDefault = 3;
     public const int ChatlistInvitesLimitPremium = 50;
     public const int ChatlistsJoinedLimitDefault = 2;
     public const int ChatlistsJoinedLimitPremium = 20;
+    public const int DialogFiltersLimitDefault = 10;
+    public const int DialogFiltersChatsLimitDefault = 100;
+    public const int DialogsFolderPinnedLimitDefault = 100;
+    public const int DialogFilterMinId = 2;
+    public const int DialogFilterColorMin = -1;
+    public const int DialogFilterColorMax = 6;
 
     public class GeoKeys
     {

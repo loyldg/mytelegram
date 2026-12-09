@@ -1,14 +1,17 @@
 ﻿using EventFlow.Core.Caching;
 using EventFlow.MongoDB.Extensions;
+using EventFlow.ReadStores;
 using MyTelegram.EventBus.Extensions;
 using MyTelegram.EventFlow.MongoDB.Extensions;
 using MyTelegram.Messenger.CommandServer.EventHandlers;
+using MyTelegram.Messenger.CommandServer.Services;
 using MyTelegram.Messenger.NativeAot;
-using MyTelegram.QueryHandlers.MongoDB;
+using MyTelegram.Messenger.Services.Impl;
+using MyTelegram.QueryHandlers;
 using MyTelegram.ReadModel.MongoDB;
-using MyTelegram.Services.Extensions;
 
 namespace MyTelegram.Messenger.CommandServer.Extensions;
+
 public static class MyTelegramMessengerCommandServerExtensions
 {
     public static void AddEventHandlers(this IServiceCollection services)
@@ -17,16 +20,12 @@ public static class MyTelegramMessengerCommandServerExtensions
         services.AddSubscription<NewDeviceCreatedEvent, MessengerEventHandler>();
         services.AddSubscription<BindUserIdToAuthKeyIntegrationEvent, MessengerEventHandler>();
         services.AddSubscription<AuthKeyUnRegisteredIntegrationEvent, MessengerEventHandler>();
-
-        services.AddSubscription<NewPtsMessageHasSentEvent, PtsEventHandler>();
-        services.AddSubscription<RpcMessageHasSentEvent, PtsEventHandler>();
-        services.AddSubscription<AcksDataReceivedEvent, PtsEventHandler>();
-
     }
 
     public static void AddMyTelegramMessengerCommandServer(this IServiceCollection services,
         Action<IEventFlowOptions>? configure = null)
     {
+        services.RegisterMongoDbSerializer();
         services.RegisterServices();
         services.AddMyTelegramMessengerServices();
 
@@ -40,7 +39,7 @@ public static class MyTelegramMessengerCommandServerExtensions
             options.UseMongoDbSnapshotStore();
 
             options.AddMyTelegramMongoDbReadModel();
-            options.AddMongoDbQueryHandlers();
+            options.AddMyTelegramQueryHandlers();
 
             options.AddSystemTextJson(jsonSerializerOptions =>
             {
@@ -50,8 +49,15 @@ public static class MyTelegramMessengerCommandServerExtensions
             });
             configure?.Invoke(options);
         });
-		services.AddEventStoreMongoDbContext();
+        services.AddEventStoreMongoDbContext();
         services.AddReadModelMongoDbContext();
+
+
+        services.AddSingleton<IDispatchToReadStores, MyDispatchToReadStores>();
+        services.AddSingleton<IDurableSagaStore, MongoDbDurableSagaStore>();
+        services.AddTransient<global::EventFlow.EventStores.IAggregateStoreResilienceStrategy, MyAggregateStoreResilienceStrategy>();
+        services.AddTransient<IDataProcessor<ImportContactsRequest>, ImportContactsDataProcessor>();
         services.AddEventHandlers();
+
     }
 }

@@ -35,24 +35,41 @@ public static class MyTelegramAbstractionsExtensions
                 continue;
             }
 
-            foreach (var serviceType in type.GetInterfaces())
-            {
-                if (serviceType == singletonMarker ||
-                    serviceType == transientMarker)
-                {
-                    continue;
-                }
-
-                services.Add(new ServiceDescriptor(
-                    serviceType,
-                    type,
-                    lifetime.Value));
-            }
-
             services.Add(new ServiceDescriptor(
                 type,
                 type,
                 lifetime.Value));
+
+            foreach (var serviceType in type.GetInterfaces())
+            {
+                if (serviceType == singletonMarker ||
+                    serviceType == transientMarker ||
+                    serviceType == typeof(IDisposable) ||
+                    serviceType == typeof(IAsyncDisposable) ||
+                    serviceType == typeof(IComparable) ||
+                    (serviceType.IsGenericType && (
+                        serviceType.GetGenericTypeDefinition() == typeof(IEquatable<>) ||
+                        serviceType.GetGenericTypeDefinition() == typeof(IComparable<>))))
+                {
+                    continue;
+                }
+
+                if (lifetime.Value == ServiceLifetime.Singleton)
+                {
+                    var concreteType = type;
+                    services.Add(new ServiceDescriptor(
+                        serviceType,
+                        sp => sp.GetRequiredService(concreteType),
+                        ServiceLifetime.Singleton));
+                }
+                else
+                {
+                    services.Add(new ServiceDescriptor(
+                        serviceType,
+                        type,
+                        lifetime.Value));
+                }
+            }
         }
     }
 }

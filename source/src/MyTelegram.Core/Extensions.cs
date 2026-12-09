@@ -50,12 +50,12 @@ public static class Extensions
 
     public static int ToInt32(this uint value)
     {
-        return BitConverter.ToInt32(BitConverter.GetBytes(value));
+        return unchecked((int)value);
     }
 
     public static long ToInt64(this ulong value)
     {
-        return BitConverter.ToInt64(BitConverter.GetBytes(value));
+        return unchecked((long)value);
     }
 
     public static byte[] ToBytes256(this byte[] data)
@@ -137,6 +137,11 @@ public static class Extensions
         return string.IsNullOrEmpty(value);
     }
 
+    private static readonly Regex MaskEmailRegex = new(
+        @"(?<=[\w]{1})[\w-\._\+%]*(?=[\w]{1}@)",
+        RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
     public static string? MaskEmail(this string? email)
     {
         if (string.IsNullOrEmpty(email))
@@ -144,10 +149,21 @@ public static class Extensions
             return null;
         }
 
-        var pattern = @"(?<=[\w]{1})[\w-\._\+%]*(?=[\w]{1}@)";
-        var result = Regex.Replace(email, pattern, m => new string('*', m.Length));
+        return MaskEmailRegex.Replace(email, static m => new string('*', m.Length));
+    }
 
-        return result;
+    /// <summary>
+    /// Keeps the country code part and the last two digits of a phone number, for logging.
+    /// </summary>
+    public static string? MaskPhoneNumber(this string? phoneNumber)
+    {
+        if (string.IsNullOrEmpty(phoneNumber) || phoneNumber.Length <= 5)
+        {
+            return phoneNumber;
+        }
+
+        return string.Concat(phoneNumber.AsSpan(0, 3), new string('*', phoneNumber.Length - 5),
+            phoneNumber.AsSpan(phoneNumber.Length - 2));
     }
 
     public static string RemoveRsaKeyFormat(this string key)
@@ -157,7 +173,7 @@ public static class Extensions
             .Replace("-----BEGIN RSA PUBLIC KEY-----", "").Replace("-----END RSA PUBLIC KEY-----", "")
             .Replace("-----BEGIN PRIVATE KEY-----", "").Replace("-----END PRIVATE KEY-----", "")
             .Replace("-----BEGIN PUBLIC KEY-----", "").Replace("-----END PUBLIC KEY-----", "")
-            .Replace(Environment.NewLine, "");
+            .Replace("\r", "").Replace("\n", "").Trim();
     }
 
     public static byte[] StringToByteArray(string hex)

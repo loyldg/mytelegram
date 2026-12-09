@@ -1,55 +1,41 @@
-namespace MyTelegram.Messenger.Converters.TLObjects.LatestLayer;
+﻿namespace MyTelegram.Messenger.Converters.TLObjects.LatestLayer;
 
-internal sealed class LangPackStringConverter
-    : ILangPackStringConverter, ITransientDependency
+public class LangPackStringConverter : ILangPackStringConverter, ITransientDependency
 {
     public int Layer => Layers.LayerLatest;
-
-    public int RequestLayer { get; set; }
-
-    public ILangPackString ToLangPackString(LanguageTextItem item)
+    public ILangPackString ToLanguage(LanguageTextItem languageTextItem)
     {
-        if (!string.IsNullOrEmpty(item.Value))
+        if (!string.IsNullOrEmpty(languageTextItem.Value))
         {
-            // Single value -> TLangPackString
             return new TLangPackString
             {
-                Key = item.Key,
-                Value = item.Value
+                Key = languageTextItem.Key,
+                Value = languageTextItem.Value
             };
         }
 
-        if (!string.IsNullOrEmpty(item.OtherValue))
+        if (string.IsNullOrEmpty(languageTextItem.OtherValue))
         {
-            // Pluralized values -> TLangPackStringPluralized
-            return new TLangPackStringPluralized
+            return new TLangPackStringDeleted
             {
-                Key = item.Key,
-                ZeroValue = item.ZeroValue,
-                OneValue = item.OneValue,
-                TwoValue = item.TwoValue,
-                FewValue = item.FewValue,
-                ManyValue = item.ManyValue,
-                OtherValue = item.OtherValue ?? string.Empty
+                Key = languageTextItem.Key
             };
         }
 
-        // Deleted string -> TLangPackStringDeleted
-        return new TLangPackStringDeleted
+        return new TLangPackStringPluralized
         {
-            Key = item.Key
+            Key = languageTextItem.Key,
+            ZeroValue = languageTextItem.ZeroValue,
+            OneValue = languageTextItem.OneValue,
+            TwoValue = languageTextItem.TwoValue,
+            FewValue = languageTextItem.FewValue,
+            ManyValue = languageTextItem.ManyValue,
+            OtherValue = languageTextItem.OtherValue ?? string.Empty
         };
     }
 
-    public TVector<ILangPackString> ToLangPackStrings(IReadOnlyCollection<LanguageTextItem> items)
+    public List<ILangPackString> ToLanguageList(IEnumerable<LanguageTextItem> languageTextItems)
     {
-        var vector = new TVector<ILangPackString>();
-
-        foreach (var item in items)
-        {
-            vector.Add(ToLangPackString(item));
-        }
-
-        return vector;
+        return languageTextItems.Select(ToLanguage).ToList();
     }
 }

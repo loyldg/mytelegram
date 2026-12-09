@@ -1,27 +1,12 @@
-﻿using MyTelegram.Schema;
-
-namespace MyTelegram.Queries;
+﻿namespace MyTelegram.Queries;
 
 public record GetPagedListQuery(int Skip, int Limit);
-
-public record GetAllBlockedQuery(int Skip, int Limit) : IQuery<IReadOnlyCollection<IBlockedReadModel>>;
 
 public record GetAllDraftQuery(long OwnerPeerId) : IQuery<IReadOnlyCollection<IDraftReadModel>>;
 
 public record GetAllUserNameQuery(
     int Skip,
     int Limit) : IQuery<IReadOnlyCollection<IUserNameReadModel>>;
-
-//public record GetAuthKeyByAuthKeyIdQuery(long AuthKeyId) : IQuery<IAuthKeyReadModel?>;
-
-public record GetBlockedListQuery(
-    long UserId,
-    int Skip,
-    int Limit) : IQuery<IReadOnlyCollection<IBlockedReadModel>>;
-
-public record GetBlockedQuery(
-    long UserId,
-    long TargetPeerId) : IQuery<IBlockedReadModel?>;
 
 //public record GetBotByBotUserIdQuery(long BotUserId) : IQuery<IBotReadModel?>;
 
@@ -64,11 +49,6 @@ public record GetChannelPushUpdatesBySeqNoQuery(
     List<long> ChannelIdList,
     long SeqNo,
     int Limit) : IQuery<IReadOnlyCollection<IPushUpdatesReadModel>>;
-
-public record GetChatByChatIdListQuery(IList<long> ChatIdList) : IQuery<IReadOnlyCollection<IChatReadModel>>;
-
-public record GetChatByChatIdQuery(long ChatId) : IQuery<IChatReadModel?>;
-
 public record GetChatInvitesQuery(
     bool Revoked,
     long PeerId,
@@ -130,17 +110,6 @@ public record GetDiscussionMessageQuery(
     long SavedFromPeerId,
     int SavedFromMessageId) : IQuery<IMessageReadModel?>;
 
-public record GetEncryptedChatByIdQuery(long ChatId) : IQuery<IEncryptedChatReadModel?>;
-
-public record GetEncryptedPushUpdatesByQtsQuery(
-    long PeerId,
-    long PermAuthKeyId,
-    int Qts,
-    int Limit)
-    : IQuery<IReadOnlyCollection<IEncryptedPushUpdatesReadModel>>;
-
-public record GetFileQuery(long FileId) : IQuery<IFileReadModel?>;
-
 public record GetJoinedChannelIdListQuery(
     long MemberUserId,
     List<long> ChannelIdList) : IQuery<IReadOnlyCollection<long>>;
@@ -161,8 +130,6 @@ public record GetLinkedChannelIdQuery(long ChannelId) : IQuery<long?>;
 public record GetSendAsQuery(long SelfUserId) : IQuery<IReadOnlyCollection<IChannelReadModel>>;
 
 public record GetSendAsPeerIdQuery(long CreatorUserId, long LinkedChannelId) : IQuery<long?>;
-
-public record GetLoginLogQuery(long UserId) : IQuery<ILoginLogReadModel?>;
 
 public record GetMegaGroupByUserIdQuery(long UserId) : IQuery<IReadOnlyCollection<IChannelReadModel>>;
 
@@ -194,6 +161,7 @@ public record GetMessagesByUserIdQuery(
     long OwnerPeerId,
     long ToPeerId) : IQuery<IReadOnlyCollection<IMessageReadModel>>;
 
+
 public record GetMessagesQuery(
     long OwnerPeerId,
     MessageType MessageType,
@@ -211,9 +179,15 @@ public record GetMessagesQuery(
     bool BroadcastsOnly = false,
     bool GroupsOnly = false,
     bool UsersOnly = false,
+    int? TopMsgId = null,
     List<long>? Tokens = null,
-	bool SortByPtsAscending = false
-)
+    bool SortByPtsAscending = false,
+    MessageSearchFilterType SearchFilter = MessageSearchFilterType.None,
+    long FromPeerId = 0,
+    bool HasFolderFilter = false,
+    List<long>? FolderUserPeerIds = null,
+    List<long>? ExcludedFolderUserPeerIds = null,
+    bool MediaOnly = false)
     : IQuery<IReadOnlyCollection<IMessageReadModel>>
 {
     public bool IsSearchGlobal { get; set; }
@@ -228,6 +202,11 @@ public record GetMessagesQuery(
     /// messages.searchGlobal cursor: the id of the last returned message, used to break ties of <see cref="OffsetRate"/>
     /// </summary>
     public int OffsetRateId { get; set; }
+
+    /// <summary>
+    /// messages.searchGlobal cursor: the peer id of the last returned message, used to break ties of <see cref="OffsetRate"/>
+    /// </summary>
+    public long OffsetPeerId { get; set; }
 }
 
 /// <summary>
@@ -235,20 +214,11 @@ public record GetMessagesQuery(
 /// When <paramref name="GreaterThanMessageId"/> is greater than 0, only messages with a greater id are counted.
 /// </summary>
 public record GetMessagesCountQuery(GetMessagesQuery Query, int GreaterThanMessageId = 0) : IQuery<int>;
-
-public record GetMessagesReactionsQuery(long OwnerPeerId, List<int> MessageIds)
-    : IQuery<IReadOnlyCollection<IReactionItem>>;
-
 public record GetMessageViewsQuery(
     long ChannelId,
     List<int> MessageIdList) : IQuery<IReadOnlyCollection<MessageView>>;
 
 public record GetPeerNotifySettingsByIdQuery(string Id) : IQuery<IPeerNotifySettingsReadModel>;
-
-//public record GetPeerNotifySettingsListQuery(IReadOnlyList<PeerNotifySettingsId> PeerNotifySettingsIdList)
-//    : IQuery<IReadOnlyCollection<IPeerNotifySettingsReadModel>>;
-
-public record GetPhoneCallConfigQuery(long UserId) : IQuery<IPhoneCallConfigReadModel?>;
 
 public record GetPollAnswerVotersQuery(long PollId, long VoterPeerId)
     : IQuery<IReadOnlyCollection<IPollAnswerVoterReadModel>>;
@@ -256,27 +226,11 @@ public record GetPollAnswerVotersQuery(long PollId, long VoterPeerId)
 public record GetPollVotesQuery(long PollId, string? Option, int Skip, int Limit)
     : IQuery<IReadOnlyCollection<IPollAnswerVoterReadModel>>;
 
-public record GetPollIdByMessageIdQuery(long PeerId, int MessageId) : IQuery<long?>;
+public record GetPollIdByMessageIdQuery(long PeerId, int MessageId, long? OwnerPeerId = null) : IQuery<long?>;
 
 public record GetPollQuery(/*long ToPeerId,*/ long PollId) : IQuery<IPollReadModel?>;
 
 public record GetPollsQuery(List<long> PollIds) : IQuery<IReadOnlyCollection<IPollReadModel>>;
-
-public record GetPrivacyListQuery(
-    IReadOnlyList<long> UserIdList,
-    IReadOnlyList<PrivacyType> PrivacyTypes)
-    : IQuery<IReadOnlyCollection<IPrivacyReadModel>>;
-
-public record GetPrivacyQuery(
-    long UserId,
-    PrivacyType PrivacyType) : IQuery<IPrivacyReadModel?>;
-
-public record GetPtsByPeerIdQuery(long PeerId) : IQuery<IPtsReadModel?>;
-
-public record GetPtsByPermAuthKeyIdQuery(
-    long PeerId,
-    long PermAuthKeyId) : IQuery<IPtsForAuthKeyIdReadModel?>;
-
 public record GetReadHistoryMessageQuery(
     long OwnerPeerId,
     int MessageId,
@@ -307,8 +261,6 @@ public record GetUserNameByIdQuery(string UserName) : IQuery<IUserNameReadModel?
 
 public record GetUserNameByNameQuery(string Name) : IQuery<IUserNameReadModel?>;
 
-public record GetUserPasswordQuery(long UserId) : IQuery<IUserPasswordReadModel?>;
-
 public record GetUsersByUserIdListQuery(List<long> UserIdList) : IQuery<IReadOnlyCollection<IUserReadModel>>;
 
 public record MessageView
@@ -330,26 +282,10 @@ public record SearchUserNameQuery(string Keyword) : IQuery<IReadOnlyCollection<I
 public record GetMessageIdListByUserIdQuery(long ChannelId, long SenderUserId, int Limit)
     : IQuery<IReadOnlyCollection<int>>;
 
-public record GetMessageIdListByChannelIdQuery(long ChannelId, int Limit) : IQuery<IReadOnlyCollection<int>>;
-
-public record GetForumTopicsQuery(
-    long ChannelId,
-    int OffsetDate,
-    int OffsetId,
-    int OffsetTopic,
-    string? Q,
-    int Limit) : IQuery<IReadOnlyCollection<IForumTopicReadModel>>;
+public record GetMessageIdListByChannelIdQuery(long ChannelId, int Limit, int MaxId = 0) : IQuery<IReadOnlyCollection<int>>;
 
 public record GetForumMessagesQuery(long ChannelId, List<int> MessageIds)
     : IQuery<IReadOnlyCollection<IMessageReadModel>>;
-
-public record GetForumTopicsByIdsQuery(
-    long ChannelId,
-    List<int> TopicIds) : IQuery<IReadOnlyCollection<IForumTopicReadModel>>;
-
-public record GetForumTopicByIdQuery(long ChannelId, int TopicId) : IQuery<IForumTopicReadModel?>;
-
-//public record GetAccessHashQueryByIdQuery(long Id) : IQuery<IAccessHashReadModel?>;
 
 public record GetMessageReadParticipantsQuery(long SelfUserId, long TargetPeerId, long MessageId)
     : IQuery<IReadOnlyCollection<IReadingHistoryReadModel>>;
@@ -359,10 +295,6 @@ public record GetPeerSettingsQuery(long SelfUserId, long PeerId) : IQuery<IPeerS
 public record GetPhotosByUserIdQuery(long UserId, IList<long> PhotoIds) : IQuery<IReadOnlyCollection<IPhotoReadModel>>;
 
 public record GetUserProfilePhotosQuery(long UserId, int Offset, int Limit) : IQuery<IReadOnlyCollection<IPhotoReadModel>>;
-
-//public record GetPhotosByPhotoIdLisQuery(IList<long> PhotoIds) : IQuery<IReadOnlyCollection<IPhotoReadModel>>;
-
-//public record GetPhotoByIdQuery(long PhotoId) : IQuery<IPhotoReadModel?>;
 
 public record GetUsersByPhoneNumberListQuery(List<string> PhoneNumbers) : IQuery<IReadOnlyCollection<IUserReadModel>>;
 
@@ -427,24 +359,21 @@ public record GetReplyToMsgIdListQuery(Peer ToPeer, long SelfUserId, int? ReplyT
 
 public record GetPermanentChatInviteQuery(long ChannelId, long AdminUserId) : IQuery<IChatInviteReadModel?>;
 
-public record GetEncryptedMessagesQuery(long UserId, long PermAuthKeyId, int Qts)
-    : IQuery<IReadOnlyCollection<IEncryptedMessageReadModel>>;
-
 public record GetChannelMaxMessageIdQuery(long ChannelId) : IQuery<int>;
 
 public record GetMaxUserIdQuery : IQuery<long>;
 
 public record GetUnreadCountQuery(long OwnerUserId, long ToPeerId, int MaxMessageId) : IQuery<int>;
 
-//public record GetDocumentByIdQuery(long Id) : IQuery<IDocumentReadModel?>;
+/// <summary>
+/// The latest incoming message of the owner's private dialog in (MinMessageId, MaxMessageId].
+/// </summary>
+public record GetLatestIncomingMessageQuery(long OwnerUserId, long ToPeerId, int MinMessageId, int MaxMessageId) : IQuery<IMessageReadModel?>;
 
-public record GetWallPapersQuery(long UserId) : IQuery<IReadOnlyCollection<IWallPaperReadModel>>;
-
-public record GetWallPaperQuery(long WallPaperId) : IQuery<IWallPaperReadModel?>;
-
-public record GetWallPaperBySlugQuery(string Slug) : IQuery<IWallPaperReadModel?>;
-
-//public record GetDocumentsByIdsQuery(IList<long> Ids) : IQuery<IReadOnlyCollection<IDocumentReadModel>>;
+/// <summary>
+/// The sender user ids of the latest channel messages in (MinMessageId, MaxMessageId], at most Limit messages.
+/// </summary>
+public record GetChannelMessageSenderUserIdsQuery(long ChannelId, int MinMessageId, int MaxMessageId, int Limit) : IQuery<IReadOnlyCollection<long>>;
 
 public record GetGlobalPrivacySettingsQuery(long UserId) : IQuery<GlobalPrivacySettings?>;
 
@@ -476,7 +405,8 @@ public record GetTopMessageQuery(long OwnerPeerId, List<int> MessageIds) : IQuer
 public record GetMessageItemListToBeDeletedQuery(long OwnerPeerId, List<int> MessageIds, bool Revoke)
     : IQuery<IReadOnlyCollection<MessageItemToBeDeleted>>;
 
-public record GetMessageItemListToBeDeletedQuery2(long OwnerPeerId, long ToPeerId, int MaxId, int Limit, bool Revoke)
+public record GetMessageItemListToBeDeletedQuery2(long OwnerPeerId, long ToPeerId, int MaxId, int Limit, bool Revoke,
+    int? MinDate = null, int? MaxDate = null)
     : IQuery<IReadOnlyCollection<MessageItemToBeDeleted>>;
 
 public record GetPhoneCallHistoryToBeDeletedQuery(long UserId, int Limit, bool Revoke)
@@ -494,169 +424,33 @@ public record GetSimpleMessageListQuery(
     List<int>? MessageIds,
     bool? Pinned,
     bool IncludeOtherParticipantMessages,
-    int Limit) : IQuery<IReadOnlyCollection<SimpleMessageItem>>;
-
-//public record GetBotCallbackAnswerQuery(long PeerId, long QueryId) : IQuery<IBotCallbackAnswerReadModel?>;
-public record GetBotByIdQuery(long BotUserId) : IQuery<IBotReadModel?>;
-
-public record GetBotCallbackAnswerQuery(long PeerId, long QueryId) : IQuery<IBotCallbackAnswerReadModel?>;
-
-public record GetBotByUserNameQuery(long OwnerUserId, string UserName) : IQuery<IBotReadModel?>;
-
-public record GetBotsCountQuery(long OwnerUserId) : IQuery<int>;
-
-public record GetMaxBotUserIdQuery : IQuery<long>;
-
-public record GetMyBotQuery(long OwnerUserId, long BotUserId) : IQuery<IBotReadModel?>;
-
-public record GetMyBotsQuery(long OwnerUserId) : IQuery<IReadOnlyCollection<IBotReadModel>>;
-
-public record GetBotListQuery(List<long> BotUserIds) : IQuery<IReadOnlyCollection<IBotReadModel>>;
+    int Limit,
+    int? TopMsgId = null,
+    long? SavedPeerId = null,
+    bool? OtherParticipantPinned = null) : IQuery<IReadOnlyCollection<SimpleMessageItem>>;
 
 public record GetPushDevicesQuery(long UserId) : IQuery<IReadOnlyCollection<IPushDeviceReadModel>>;
 
-public record GetThemeByIdQuery(long Id) : IQuery<IThemeReadModel?>;
-
-public record GetThemeBySlugQuery(string Slug) : IQuery<IThemeReadModel?>;
-
-public record GetThemeByEmoticonQuery(string Emoticon) : IQuery<IThemeReadModel?>;
-
-public record GetDefaultThemesQuery : IQuery<IReadOnlyCollection<IThemeReadModel>>;
-
-public record GetWallPaperListQuery(List<long>? Ids, List<string>? Slugs)
-    : IQuery<IReadOnlyCollection<IWallPaperReadModel>>;
-
 public record GetChannelMemberListQuery(long ChannelId) : IQuery<IReadOnlyCollection<long>>;
 
-public record GetChatMemberListQuery(long ChatId) : IQuery<IReadOnlyCollection<long>>;
-
-public record GetChatWallPaperQuery(long UserId, long ToPeerId) : IQuery<IChatWallPaperReadModel?>;
-
-public record GetWallPaperListByUserIdQuery(long UserId) : IQuery<IReadOnlyCollection<IUserWallPaperReadModel>>;
-
-public record GetChatThemeQuery(long UserId, long ToPeerId) : IQuery<IChatThemeReadModel?>;
-
-public record GetThemesByFormatQuery(long UserId, string Format, List<long> ThemeIds)
-    : IQuery<IReadOnlyCollection<IThemeReadModel>>;
-
-public record GetInstalledThemeIdsQuery(long UserId, string Format) : IQuery<IReadOnlyCollection<long>>;
-
-public record GetGroupCallQuery(long ChatId) : IQuery<IGroupCallReadModel?>;
-
-public record GetGroupCallByIdQuery(long GroupCallId) : IQuery<IGroupCallReadModel?>;
-
-public record GetGroupCallParticipantQuery(long GroupCallId, long UserId) : IQuery<IGroupCallParticipantReadModel?>;
-
-public record GetGroupCallParticipantsQuery(long GroupCallId, List<long> UserIds)
-    : IQuery<IReadOnlyCollection<IGroupCallParticipantReadModel>>;
-
 public record GetChannelTopMessageIdQuery(long ChannelId) : IQuery<int?>;
-
-public record GetUserFullQuery(long UserId) : IQuery<IUserFullReadModel?>;
-
-public record GetAllAnimatedStickerIdListQuery : IQuery<IReadOnlyCollection<long>>;
-
-public record GetAllStickerIdListQuery : IQuery<IReadOnlyCollection<long>>;
-
-public record GetQuickReplyByIdQuery(long UserId, int ShortcutId) : IQuery<IQuickReplyReadModel?>;
-
-public record GetQuickReplyByTitleQuery(long UserId, string Title) : IQuery<IQuickReplyReadModel?>;
-
-public record GetQuickReplyCountQuery(long UserId) : IQuery<long>;
-
-public record GetQuickRepliesByUserIdQuery(long UserId) : IQuery<IReadOnlyCollection<IQuickReplyReadModel>>;
-
-public record GetQuickReplyMessagesQuery(long UserId, int? ShortcutId, List<int> MessageIds)
-    : IQuery<IReadOnlyCollection<IMessageReadModel>>;
-
-//public record GetQuickReplyMessagesByShortcutIdQuery(long UserId, int ShortcutId, List<int> MessageIds)
-//    : IQuery<IReadOnlyCollection<IMentionsReadModel>>;
-//public record GetDocumentIdByMd5Query(string Md5) : IQuery<long?>;
 
 public record GetLastReceivedMessageDateQuery(long OwnerUserId, long SenderUserId, int LatestReceiveMessageDate)
     : IQuery<int?>;
 
-public record GetAllEffectsQuery : IQuery<IReadOnlyCollection<IEffectReadModel>>;
-
-public record GetAllReactionsQuery : IQuery<IReadOnlyCollection<IReactionReadModel>>;
-public record GetAllCustomEmojiStickerSetQuery : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
-
-public record GetAllStickerSetsQuery : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
-//public record GetAllStickersQuery : IQuery<IReadOnlyCollection<IStickerReadModel>>;
-public record GetFeaturedStickerSetsQuery(StickerSetType StickerSetType) : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
-public record GetInstalledStickerSetQuery(long UserId, long StickerSetId) : IQuery<IInstalledStickerSetReadModel?>;
-public record GetInstalledStickerSetsQuery(long UserId, StickerSetType StickerSetType, List<long>? StickerSetIds = null) : IQuery<IReadOnlyCollection<IInstalledStickerSetReadModel>>;
-//public record GetStickersByStickerIdListQuery(List<long> stickerIds) : IQuery<IReadOnlyCollection<IStickerReadModel>>;
-
-//public class GetStickersByStickerSetIdListQuery(List<long> stickerSetIdList)
-//    : IQuery<IReadOnlyCollection<IStickerReadModel>>;
-
-//public class GetStickersByStickerSetIdQuery(long stickerSetId, int limit)
-//    : IQuery<IReadOnlyCollection<IStickerReadModel>>
-//{
-//    public long StickerSetId { get; } = stickerSetId;
-//    public int Limit { get; } = limit;
-//}
-
-public record GetStickerSetByIdQuery(long StickerSetId) : IQuery<IStickerSetReadModel?>;
-public record GetStickerSetByNameQuery(string ShortName) : IQuery<IStickerSetReadModel?>;
-public record GetStickerSetsByIdListQuery(List<long> StickerSetIds) : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
-public record GetStickerSetsByNamesQuery(List<string> StickerSetShortNames) : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
-public record GetStickerSetTotalCountQuery : IQuery<int>;
-public record GetUserStickerConfigQuery(long UserId) : IQuery<IUserStickerConfigReadModel?>;
-public record SearchStickerSetQuery(string Q, int Limit) : IQuery<IReadOnlyCollection<IStickerSetReadModel>>;
 public record GetChannelUserNameByChannelIdQuery(long ChannelId) : IQuery<string?>;
-public record GetScheduledMessagesQuery(long UserId, long ToPeerId, List<int> MessageIds) : IQuery<IReadOnlyCollection<IScheduleMessageReadModel>>;
-public record GetScheduleMessagesByDateQuery(int MaxScheduleDate) : IQuery<IReadOnlyCollection<ScheduleItem>>;
-public record GetScheduleMessageCountQuery(long UserId) : IQuery<int>;
-public record GetTtlQuery(long UserId, Peer? ToPeer = null) : IQuery<ITtlReadModel?>;
 
 public record GetAutoDeleteMessagesQuery(int MinDate, int Skip, int Limit) : IQuery<IReadOnlyCollection<AutoDeleteMessageItem>>;
 public record GetCommonChatCountQuery(long SelfUserId, long TargetUserId) : IQuery<int>;
 public record GetCommonChatChannelIdsQuery(long SelfUserId, long TargetUserId, long MaxId, int Limit) : IQuery<IReadOnlyCollection<long>>;
 
-public record GetActiveStoryCountQuery(long UserId) : IQuery<int>;
-public record GetStoriesDatesQuery(long OwnerPeerId, int MinDate) : IQuery<IReadOnlyCollection<int>>;
-public record GetBotMenuButtonQuery(long BotUserId, long UserId = 0) : IQuery<IBotMenuReadModel?>;
 public record GetUserProfilePhotoIdQuery(long UserId) : IQuery<long?>;
 public record GetTotalContactCountQuery : IQuery<int>;
-public record GetTotalBlockedCountQuery : IQuery<int>;
 public record GetAllContactsQuery(int Skip, int Limit) : IQuery<IReadOnlyCollection<IContactReadModel>>;
-public record GetCollectibleUsernamesQuery(long OwnerPeerId) : IQuery<IReadOnlyCollection<ICollectibleUsernameReadModel>>;
-public record GetCollectibleUsernameByUsernameQuery(string UserName) : IQuery<ICollectibleUsernameReadModel?>;
 public record GetAllLanguagesQuery : IQuery<IReadOnlyCollection<ILanguageReadModel>>;
 public record GetAllLanguageTextsQuery : IQuery<IReadOnlyCollection<ILanguageTextReadModel>>;
-public record GetStoriesByPeerQuery(long PeerId) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
-public record GetActiveStoriesQuery(long PeerId) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
-public record GetStoriesByIdListQuery(long PeerId, List<int> StoryIds) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
-public record GetStoryByIdQuery(long PeerId, int StoryId) : IQuery<IStoryReadModel?>;
-public record GetPinnedStoriesQuery(long PeerId, int OffsetId, int Limit) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
-public record GetExpiredStoriesQuery(int ExpireDate, int Limit) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
-public record GetArchivedStoriesQuery(long PeerId, int OffsetId, int Limit) : IQuery<IReadOnlyCollection<IStoryReadModel>>;
 public record GetChatsToSendQuery(long UserId) : IQuery<IReadOnlyCollection<long>>;
-public record GetActiveStoryIdListQuery(long PeerId, int MaxId) : IQuery<IReadOnlyCollection<int>>;
-public record GetUnreadStoryIdListQuery(long UserId, long PeerId, int MaxId, List<int> StoryIds) : IQuery<IReadOnlyCollection<int>>;
-public record GetStoryPeerMaxIdsQuery(long UserId, List<long> OwnerPeerIds) : IQuery<IReadOnlyCollection<IStoryMaxIdReadModel>>;
-public record GetAllStoryPeerMaxIdsQuery(long UserId) : IQuery<IReadOnlyCollection<IStoryMaxIdReadModel>>;
-public record GetStoriesViewsQuery(long OwnerPeerId, List<int> StoryIds) : IQuery<IReadOnlyCollection<IStoryViewReadModel>>;
-
-public record GetStoryViewQuery(long OwnerPeerId, int StoryId) : IQuery<IStoryViewReadModel?>;
-public record GetStoryViewsListQuery(long OwnerPeerId, int StoryId, int Offset, int Limit, string? Q) : IQuery<IReadOnlyCollection<IStoryViewDetailsReadModel>>;
-public record GetStoryReactionsListQuery(long OwnerPeerId, int StoryId, long? ReactionId, int Offset, int Limit) : IQuery<IReadOnlyCollection<IStoryViewDetailsReadModel>>;
-public record GetStoryReactionDetailsListQuery(long OwnerPeerId, List<int> StoryIds, long UserId) : IQuery<IReadOnlyCollection<IStoryViewDetailsReadModel>>;
-public record GetStoryReactionUniqueCountQuery(long OwnerPeerId, int StoryId) : IQuery<int>;
-public record GetWebPageQuery(string Url) : IQuery<IWebPageReadModel?>;
 public record GetMessageSenderUserIdListQuery(long ChannelId, List<int> MessageIds) : IQuery<IReadOnlyCollection<long>>;
-public record GetEffectByIdQuery(long Id) : IQuery<IEffectReadModel?>;
-//public record GetMessageReactionsQuery(long UserId, long ToPeerId, int MessageId) : IQuery<List<IReaction>?>;
-public record GetAllMessageReactionListQuery(List<string> Ids) : IQuery<IReadOnlyCollection<IUserReactionReadModel>>;
-public record GetMessageReactionsQuery(long UserId, long ToPeerId, List<int> MessageIds) : IQuery<IReadOnlyCollection<IUserReactionReadModel>>;
-
-public record GetMyMessageReactionsQuery(long UserId, long ToPeerId, int MessageId)
-    : IQuery<IReadOnlyCollection<IReaction>>;
-
-public record GetMessageReactionsListQuery(long UserId, Peer ToPeer, int MessageId, long? ReactionId, int Skip, int Limit) : IQuery<IReadOnlyCollection<IUserReactionReadModel>>;
-public record GetChannelIdsByKeywordQuery(long UserId, string Keyword, int Limit) : IQuery<IReadOnlyCollection<long>>;
 public record GetPendingRequestsCountQuery(long ChannelId) : IQuery<int>;
 public record GetRecentRequestUserIdListQuery(long ChannelId, int Limit) : IQuery<IReadOnlyCollection<long>>;
 public record GetChatInviteImportersQuery(long ChannelId,
@@ -668,7 +462,7 @@ public record GetChatInviteImportersQuery(long ChannelId,
     int Limit) : IQuery<IReadOnlyCollection<IJoinChannelRequestReadModel>>;
 
 public record GetLeftChannelCountQuery(long UserId) : IQuery<int>;
-public record GetLeftChannelIdsQuery(long UserId, List<long>? ChannelIds = null, int OffsetChannelId = 0, int Limit = 500) : IQuery<IReadOnlyCollection<long>>;
+public record GetLeftChannelIdsQuery(long UserId, List<long>? ChannelIds = null, int OffsetChannelId = 0, int Skip = 0, int Limit = 500) : IQuery<IReadOnlyCollection<long>>;
 public record GetBotMembersByChannelIdQuery(long ChannelId) : IQuery<IReadOnlyCollection<IChannelMemberReadModel>>;
 public record GetJoinRequestQuery(long ChannelId, long UserId) : IQuery<IJoinChannelRequestReadModel?>;
 public record GetPhotoListQuery(long UserId, List<long> PhotoIds) : IQuery<IReadOnlyCollection<IPhotoReadModel>>;
@@ -678,15 +472,11 @@ public record GetMaxFolderIdQuery(long UserId) : IQuery<int>;
 public record GetAllDialogFiltersQuery(int Skip, int Limit) : IQuery<IReadOnlyCollection<IDialogFilterReadModel>>;
 public record GetImportedDialogFolderQuery(long UserId, string Slug) : IQuery<IDialogFilterReadModel?>;
 public record SearchPostsQuery(string Hashtag, string? Query, List<long>? Tokens, int OffsetRate, long OffsetPeerId, int OffsetId, int Limit) : IQuery<IReadOnlyCollection<IMessageReadModel>>;
-public record GetPostsCountQuery(string Hashtag, int OffsetRate, int OffsetId) : IQuery<int>;
+public record GetPostsCountQuery(string? Hashtag, string? Query = null, List<long>? Tokens = null) : IQuery<int>;
 
-public record GetFilesQuery(List<long> FileIds) : IQuery<IReadOnlyCollection<IFileReadModel>>;
-public record GetAuthKeyByAuthKeyIdQuery(long AuthKeyId) : IQuery<IAuthKeyReadModel?>;
 public record GetDeviceByUserIdQuery(long UserId) : IQuery<IReadOnlyCollection<IDeviceReadModel>>;
 public record GetDeviceByAuthKeyIdQuery(long AuthKeyId) : IQuery<IDeviceReadModel?>;
 public record GetDeviceByHashQuery(long UserId, long Hash) : IQuery<IDeviceReadModel?>;
-public record GetAccessHashQueryByIdQuery(long Id) : IQuery<IAccessHashReadModel?>;
-
 public record GetDocumentByIdQuery(long Id) : IQuery<IDocumentReadModel?>;
 
 public record GetDocumentIdByMd5Query(string Md5) : IQuery<long?>;
@@ -705,3 +495,12 @@ public record GetMessageByBatchIdQuery(Guid BatchId, long ExcludePeerId) : IQuer
 public record GetFutureCreatorAfterLeaveQuery(long ChannelId, long CurrentCreatorUserId) : IQuery<long?>;
 public record GetMaxChannelIdQuery : IQuery<long>;
 public record GetChannelCountByUserIdQuery(long UserId) : IQuery<int>;
+
+public record GetPeerNotifySettingsListQuery(IReadOnlyList<string> PeerNotifySettingsIdList)
+    : IQuery<IReadOnlyCollection<IPeerNotifySettingsReadModel>>;
+public record GetTotalDialogsCountQuery(long UserId) : IQuery<int>;
+public record GetDialogPeerIdsByIdListQuery(List<string> Ids) : IQuery<IReadOnlyCollection<long>>;
+public record GetPostMessageIdByMessageIdQuery(long ChannelId, int MessageId) : IQuery<int?>;
+public record GetChannelIdsByKeywordQuery(long UserId, string Keyword, int Limit) : IQuery<IReadOnlyCollection<long>>;
+public record GetPtsByPeerIdQuery(long PeerId) : IQuery<IPtsReadModel?>;
+public record GetGroupsForDiscussionQuery(long UserId) : IQuery<IReadOnlyCollection<IChannelReadModel>>;

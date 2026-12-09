@@ -10,7 +10,7 @@ public class RpcResultCacheAppService(ILogger<RpcResultCacheAppService> logger, 
         TimeSpan.FromSeconds(MyTelegramConsts.MaxTimeDiffSeconds);
 
     private readonly int _maxRpcResultCacheCount = 200000;
-    private readonly ConcurrentDictionary<long, IObject> _rpcResults = new();
+    private readonly ConcurrentDictionary<(long UserId, long ReqMsgId), IObject> _rpcResults = new();
     private long _removedCount;
     private long _totalCount;
 
@@ -18,38 +18,38 @@ public class RpcResultCacheAppService(ILogger<RpcResultCacheAppService> logger, 
         long reqMsgId,
         [NotNullWhen(true)] out IObject? rpcResult)
     {
-        return _rpcResults.TryGetValue(reqMsgId, out rpcResult);
+        return _rpcResults.TryGetValue((userId, reqMsgId), out rpcResult);
     }
 
     public bool TryAdd(long userId,
         long reqMsgId,
         IObject rpcResult)
     {
-        if (_rpcResults.Count > _maxRpcResultCacheCount)
+        if (_rpcResults.Count >= _maxRpcResultCacheCount)
         {
             return false;
         }
 
+        var key = (userId, reqMsgId);
+        if (!_rpcResults.TryAdd(key, rpcResult))
+        {
+            return false;
+        }
+
+        Interlocked.Increment(ref _totalCount);
         scheduleAppService.Execute(() =>
         {
-            _rpcResults.TryRemove(reqMsgId, out _);
-            Interlocked.Increment(ref _removedCount);
-#if DEBUG
-            logger.LogDebug(
-                "Remove rpc result cache, current cache count is {CacheCount}, total cached count {TotalCachedCount}",
-                _rpcResults.Count,
-                _totalCount);
-#endif
-            if (_removedCount % 1000 == 0)
+            if (_rpcResults.TryRemove(new KeyValuePair<(long UserId, long ReqMsgId), IObject>(key, rpcResult)))
             {
-                logger.LogInformation(
-                    "Remove rpc result cache, current cache count is {CacheCount}, total cached count {TotalCachedCount}",
-                    _rpcResults.Count,
-                    _totalCount);
+                var removed = Interlocked.Increment(ref _removedCount);
+                logger.RpcResultCacheEntryRemoved(_rpcResults.Count, _totalCount);
+                if (removed % 1000 == 0)
+                {
+                    logger.RpcResultCacheStatistics(_rpcResults.Count, _totalCount);
+                }
             }
         }, _cacheExpireTimeSpan);
 
-        Interlocked.Increment(ref _totalCount);
-        return _rpcResults.TryAdd(reqMsgId, rpcResult);
+        return true;
     }
 }

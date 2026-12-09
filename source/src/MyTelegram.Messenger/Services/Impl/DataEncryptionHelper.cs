@@ -12,6 +12,7 @@ public class DataEncryptionHelper(IAesHelper aesHelper) : IDataEncryptionHelper,
         var keyBytes = cipherTextWithNonceAndTag.Slice(0, 4);
         BinaryPrimitives.WriteInt32LittleEndian(keyBytes, keyId);
         var nonce = cipherTextWithNonceAndTag.Slice(4, 12);
+        RandomNumberGenerator.Fill(nonce);
         var count = Encoding.UTF8.GetBytes(plainText, cipherTextWithNonceAndTag.Slice(16));
         var plainSpan = cipherTextWithNonceAndTag.Slice(16, count);
         var tag = cipherTextWithNonceAndTag.Slice(16 + count, 16);
@@ -77,7 +78,7 @@ public class DataEncryptionHelper(IAesHelper aesHelper) : IDataEncryptionHelper,
         }
         finally
         {
-            ArrayPool<byte>.Shared.Return(tempBytes);
+            ArrayPool<byte>.Shared.Return(tempBytes, clearArray: true);
         }
     }
 
@@ -98,7 +99,7 @@ public class DataEncryptionHelper(IAesHelper aesHelper) : IDataEncryptionHelper,
         }
         finally
         {
-            ArrayPool<byte>.Shared.Return(tempBytes);
+            ArrayPool<byte>.Shared.Return(tempBytes, clearArray: true);
         }
     }
 }

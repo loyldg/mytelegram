@@ -148,10 +148,10 @@ public sealed class AccessHashHelper2(
 
         var accessHashForCurrentSession = GenerateAccessHash(currentUserId, accessHashKeyId, targetId, accessHashType.Value);
 
-        // if (accessHashForCurrentSession != accessHash)
-        // {
-        //     Console.WriteLine($"currentUserId:{currentUserId} accessHashKeyId:{accessHashKeyId} targetId:{targetId} {accessHashType},accessHashForCurrentSession:{accessHashForCurrentSession},accessHash:{accessHash}");
-        // }
+        //if (accessHashForCurrentSession != accessHash)
+        //{
+        //    Console.WriteLine($"currentUserId:{currentUserId} accessHashKeyId:{accessHashKeyId} targetId:{targetId} {accessHashType},accessHashForCurrentSession:{accessHashForCurrentSession},accessHash:{accessHash}");
+        //}
 
         return ValueTask.FromResult(accessHashForCurrentSession == accessHash);
     }

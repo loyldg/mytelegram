@@ -13,4 +13,7 @@ public record PhotoItem(
     List<VideoSize>? VideoSizes = null,
     bool IsProfilePhoto = false,
     List<IPhotoSize>? Sizes2 = null,
-    List<IVideoSize>? VideoSizes2 = null);
+    List<IVideoSize>? VideoSizes2 = null,
+    bool LivePhoto = false,
+    long? VideoDocumentId = null
+    );

@@ -14,14 +14,50 @@ public interface IDifferenceConverterService
         int timeoutSeconds = 30
     );
 
-    Task<IDifference> ToDifferenceAsync(
+    /// <summary>
+    /// Builds updates.difference/updates.differenceSlice with a state computed by the caller
+    /// </summary>
+    Task<IDifference> ToDifferenceWithStateAsync(
         IRequestWithAccessHashKeyId request,
         GetMessageOutput output,
-        IPtsReadModel? pts,
-        int cachedPts,
-        int limit,
         IList<IUpdate> updateList,
-        IList<IChat> chatListFromUpdates,
-        IReadOnlyCollection<IEncryptedMessageReadModel>? encryptedMessageReadModels
-        );
+        TState state,
+        bool isSlice);
+
+    /// <summary>
+    /// Builds updates.difference/updates.differenceSlice from messages taken from the update log,
+    /// <paramref name="peers"/> provides the users and chats.
+    /// </summary>
+    Task<IDifference> ToDifferenceAsync(
+        IRequestWithAccessHashKeyId request,
+        GetMessageOutput peers,
+        IReadOnlyList<IMessage> newMessages,
+        IReadOnlyList<IUpdate> otherUpdates,
+        TState state,
+        bool isSlice);
+
+    /// <summary>
+    /// Builds updates.channelDifference from messages taken from the update log,
+    /// <paramref name="peers"/> provides the users and chats.
+    /// </summary>
+    Task<IChannelDifference> ToChannelDifferenceAsync(
+        IRequestWithAccessHashKeyId request,
+        GetMessageOutput peers,
+        IReadOnlyList<IMessage> newMessages,
+        IReadOnlyList<IUpdate> otherUpdates,
+        int pts,
+        bool isFinal,
+        int timeoutSeconds = 30);
+
+    /// <summary>
+    /// Builds updates.channelDifference/updates.channelDifferenceEmpty with the pts and final flag computed by the caller
+    /// </summary>
+    Task<IChannelDifference> ToChannelDifferenceWithStateAsync(
+        IRequestWithAccessHashKeyId request,
+        GetMessageOutput output,
+        bool isChannelMember,
+        IList<IUpdate> updatesList,
+        int pts,
+        bool isFinal,
+        int timeoutSeconds = 30);
 }

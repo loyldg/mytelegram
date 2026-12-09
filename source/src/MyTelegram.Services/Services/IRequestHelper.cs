@@ -8,4 +8,10 @@ public interface IRequestHelper
     /// <param name="requestInfo"></param>
     /// <returns></returns>
     Task<bool> CheckRequestAsync(IRequestInput requestInfo);
+
+    /// <summary>
+    /// Removes a request entry when processing failed before committing persistent side effects,
+    /// allowing legitimate client retries without waiting for the duplicate window to expire.
+    /// </summary>
+    void ReleaseRequest(IRequestInput requestInfo) { }
 }

@@ -1,6 +1,6 @@
 ﻿namespace MyTelegram.Messenger.Services.Impl;
 
-public class ChannelAdminRightsChecker(IChannelAppService channelAppService) : IChannelAdminRightsChecker, ITransientDependency
+public class ChannelAdminRightsChecker(IQueryProcessor queryProcessor, IChannelAppService channelAppService) : IChannelAdminRightsChecker, ITransientDependency
 {
     public async Task<bool> HasChatAdminRightAsync(long channelId, long userId, Func<ChatAdminRights, bool> checkAdminRightsFunc)
     {
@@ -39,6 +39,15 @@ public class ChannelAdminRightsChecker(IChannelAppService channelAppService) : I
         }
     }
 
+    public async Task ThrowIfNotChannelOwnerAsync(long channelId, long userId)
+    {
+        var channelReadModel = await channelAppService.GetAsync(channelId);
+        if (channelReadModel.CreatorId != userId)
+        {
+            RpcErrors.RpcErrors400.ChatAdminRequired.ThrowRpcError();
+        }
+    }
+
     public async Task ThrowIfNotChannelOwnerAsync(IInputChannel channel, long userId)
     {
         switch (channel)
@@ -48,15 +57,6 @@ public class ChannelAdminRightsChecker(IChannelAppService channelAppService) : I
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(channel));
-        }
-    }
-
-    public async Task ThrowIfNotChannelOwnerAsync(long channelId, long userId)
-    {
-        var channelReadModel = await channelAppService.GetAsync(channelId);
-        if (channelReadModel.CreatorId != userId)
-        {
-            RpcErrors.RpcErrors400.ChatAdminRequired.ThrowRpcError();
         }
     }
 }

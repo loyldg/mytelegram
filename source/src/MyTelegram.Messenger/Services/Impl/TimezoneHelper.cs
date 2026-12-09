@@ -2103,42 +2103,45 @@ public class TimezoneHelper : ITimezoneHelper, ISingletonDependency
           ""utc_offset"": 0 ,
         }]";
 
-    private static List<TimeZoneItem> _allZoneItems = [];
-    private static FrozenDictionary<string, TimeZoneItem>? _timeZoneItems;
+    private static readonly Lazy<(List<TimeZoneItem> Items, FrozenDictionary<string, TimeZoneItem> ById)> LoadedTimezones =
+        new(LoadAllTimezones);
 
     public IReadOnlyCollection<TimeZoneItem> GetTimeZoneList()
     {
-        LoadAllTimezonesIfNeed();
-
-        return _allZoneItems;
+        return LoadedTimezones.Value.Items;
     }
 
     public TimeZoneItem? GetTimeZoneItem(string timezoneName)
     {
-        LoadAllTimezonesIfNeed();
-
-        return _timeZoneItems!.GetValueOrDefault(timezoneName);
+        return LoadedTimezones.Value.ById.GetValueOrDefault(timezoneName);
     }
 
     public bool TryGeTimeZoneItem(string timezoneName, [NotNullWhen(true)] out TimeZoneItem? item)
     {
-        LoadAllTimezonesIfNeed();
-
-        return _timeZoneItems!.TryGetValue(timezoneName, out item);
+        return LoadedTimezones.Value.ById.TryGetValue(timezoneName, out item);
     }
 
-    private void LoadAllTimezonesIfNeed()
+    public int GetCurrentUtcOffsetSeconds(TimeZoneItem item, DateTime? utcNow = null)
     {
-        if (_timeZoneItems == null || _allZoneItems.Count == 0)
+        var now = utcNow ?? DateTime.UtcNow;
+        if (TimeZoneInfo.TryFindSystemTimeZoneById(item.Id, out var timeZoneInfo))
         {
-            _allZoneItems = JsonSerializer.Deserialize<List<TimeZoneItem>>(AllTimezonesJsonText,
-                new JsonSerializerOptions
-                {
-                    AllowTrailingCommas = true,
-                    PropertyNameCaseInsensitive = true
-                }) ?? [];
-
-            _timeZoneItems = _allZoneItems.ToDictionary(k => k.Name, v => v).ToFrozenDictionary();
+            return (int)timeZoneInfo.GetUtcOffset(now).TotalSeconds;
         }
+
+        return item.UtcOffset;
+    }
+
+    private static (List<TimeZoneItem> Items, FrozenDictionary<string, TimeZoneItem> ById) LoadAllTimezones()
+    {
+        var items = JsonSerializer.Deserialize<List<TimeZoneItem>>(AllTimezonesJsonText,
+            new JsonSerializerOptions
+            {
+                AllowTrailingCommas = true,
+                PropertyNameCaseInsensitive = true
+            }) ?? [];
+
+        var byId = items.ToDictionary(k => k.Id, v => v).ToFrozenDictionary();
+        return (items, byId);
     }
 }

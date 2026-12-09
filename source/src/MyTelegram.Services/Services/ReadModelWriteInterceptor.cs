@@ -2,7 +2,7 @@
 using MyTelegram.EventFlow;
 using MyTelegram.EventFlow.ReadStores;
 
-namespace MyTelegram.Messenger.Services.Impl;
+namespace MyTelegram.Services.Services;
 
 public class ReadModelWriteInterceptor : IReadModelWriteInterceptor, ITransientDependency
 {
@@ -10,20 +10,23 @@ public class ReadModelWriteInterceptor : IReadModelWriteInterceptor, ITransientD
     {
         if (readModel is IMyReadModel myReadModel)
         {
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            
             if (readModelContext.IsNew)
             {
-                myReadModel.CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                myReadModel.CreatedAt = now;
+                myReadModel.LastUpdatedAt = now;
             }
             else
             {
                 if (readModelContext.IsMarkedForDeletion)
                 {
                     myReadModel.IsDeleted = true;
-                    myReadModel.DeletedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    myReadModel.DeletedAt = now;
                 }
                 else
                 {
-                    myReadModel.LastUpdatedAt= DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                    myReadModel.LastUpdatedAt = now;
                 }
             }
 
@@ -35,6 +38,7 @@ public class ReadModelWriteInterceptor : IReadModelWriteInterceptor, ITransientD
                     if (readModelContext.IsNew)
                     {
                         myReadModel.CreatedBy = hasRequestInfo.RequestInfo.UserId;
+                        myReadModel.LastUpdatedAt = hasRequestInfo.RequestInfo.UserId;
                     }
                     else
                     {

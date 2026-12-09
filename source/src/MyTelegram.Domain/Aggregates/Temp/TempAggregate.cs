@@ -118,11 +118,11 @@ public class TempAggregate : AggregateRoot<TempAggregate, TempId>, ISkipAggregat
         int channelHistoryMinId,
         int maxMessageId,
         List<long> memberUserIds,
-        List<long> botUserIds,
         ChatJoinType chatJoinType
     )
     {
-        Emit(new InviteToChannelStartedEvent(requestInfo, channelId, isBroadcast, hasLink, inviterId, channelHistoryMinId, maxMessageId, memberUserIds, botUserIds, chatJoinType));
+        Emit(new InviteToChannelStartedEvent(requestInfo, channelId, isBroadcast, hasLink, inviterId,
+            channelHistoryMinId, maxMessageId, memberUserIds, chatJoinType));
     }
 
     public void StartJoinChannel(RequestInfo requestInfo, long channelId, bool broadcast, int topMessageId, int channelHistoryMinId)
@@ -149,24 +149,33 @@ public class TempAggregate : AggregateRoot<TempAggregate, TempId>, ISkipAggregat
     }
 
     public void StartUpdatePinnedMessages(RequestInfo requestInfo, IReadOnlyCollection<SimpleMessageItem> messageItems,
-        Peer toPeer, bool pinned, bool pmOneSide)
+        Peer toPeer, bool pinned, bool pmOneSide, long? ownerUserId = null, bool silent = false)
     {
-        Emit(new UpdateMessagePinnedStartedEvent(requestInfo, messageItems, toPeer, pinned, pmOneSide));
+        Emit(new UpdateMessagePinnedStartedEvent(requestInfo, messageItems, toPeer, pinned, pmOneSide, ownerUserId, silent));
     }
 
-    public void StartUnpinAllMessages(RequestInfo requestInfo, IReadOnlyCollection<SimpleMessageItem> messageItems, Peer toPeer)
+    public void StartUnpinAllMessages(RequestInfo requestInfo, IReadOnlyCollection<SimpleMessageItem> messageItems,
+        Peer toPeer, bool hasMore = false, long? ownerUserId = null)
     {
-        Emit(new UnpinAllMessagesStartedEvent(requestInfo, messageItems, toPeer));
+        Emit(new UnpinAllMessagesStartedEvent(requestInfo, messageItems, toPeer, hasMore, ownerUserId));
     }
 
-    public void StartForwardMessages(RequestInfo requestInfo, bool silent, bool background, bool withMyScore, bool dropAuthor,
-        bool dropMediaCaptions, bool noForwards, Peer fromPeer, Peer toPeer,
-        List<int> messageIds, List<long> randomIds, int? scheduleDate, Peer? sendAs, bool forwardFromLinkedChannel, bool post)
+    public void StartForwardMessages(RequestInfo requestInfo, bool silent, bool background, bool withMyScore,
+       bool dropAuthor,
+       bool dropMediaCaptions, bool noForwards, Peer fromPeer, Peer toPeer,
+       List<int> messageIds, List<long> randomIds, Peer? sendAs, bool forwardFromLinkedChannel,
+       bool post, Dictionary<long, string>? fromNames, IInputReplyTo? replyTo,
+       ForwardTarget? forwardTarget = null,
+       int? videoTimestamp = null,
+       List<MessageItem>? sourceMessageItems = null,
+       string? postAuthor = null
+       )
     {
-        int? ttlPeriod = null;
-        Dictionary<long, string>? fromNames = null;
-        Emit(new ForwardMessagesStartedEvent(requestInfo, silent, background, withMyScore, dropAuthor, dropMediaCaptions,
-            noForwards, fromPeer, toPeer, messageIds, randomIds, scheduleDate, sendAs, forwardFromLinkedChannel, post, ttlPeriod, fromNames));
+        Emit(new ForwardMessagesStartedEvent(requestInfo, silent, background, withMyScore, dropAuthor,
+            dropMediaCaptions,
+            noForwards, fromPeer, toPeer, messageIds, randomIds, sendAs, forwardFromLinkedChannel, post,
+             fromNames, replyTo, forwardTarget,
+              videoTimestamp, sourceMessageItems, postAuthor));
     }
 
     public void StartDeleteReplyMessages(RequestInfo requestInfo, long channelId, List<int> messageIds, int newTopMessageId)
@@ -184,14 +193,30 @@ public class TempAggregate : AggregateRoot<TempAggregate, TempId>, ISkipAggregat
         Emit(new PinForwardedChannelMessageStartedEvent(requestInfo, channelId, messageId));
     }
 
-    public void StartDeleteMessages(RequestInfo requestInfo, IReadOnlyCollection<MessageItemToBeDeleted> messageItems, bool revoke, bool deleteGroupMessagesForEveryone, int? newTopMessageId, int? newTopMessageIdForOtherParticipant)
+    public void StartDeleteMessages(RequestInfo requestInfo, IReadOnlyCollection<MessageItemToBeDeleted> messageItems,
+        bool revoke, bool deleteGroupMessagesForEveryone, int? newTopMessageId, int? newTopMessageIdForOtherParticipant,
+        long? ownerUserId = null, IReadOnlyCollection<DialogTopMessageItem>? dialogTopMessageItems = null)
     {
-        Emit(new DeleteMessagesStartedEvent(requestInfo, messageItems, revoke, deleteGroupMessagesForEveryone, newTopMessageId, newTopMessageIdForOtherParticipant));
+        Emit(new DeleteMessagesStartedEvent(requestInfo, messageItems, revoke, deleteGroupMessagesForEveryone,
+            newTopMessageId, newTopMessageIdForOtherParticipant, ownerUserId, dialogTopMessageItems));
     }
 
-    public void StartDeleteHistory(RequestInfo requestInfo, IReadOnlyCollection<MessageItemToBeDeleted> messageItems, bool revoke, bool deleteGroupMessagesForEveryone, bool isDeletePhoneCallHistory)
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="requestInfo"></param>
+    /// <param name="messageItems"></param>
+    /// <param name="revoke"></param>
+    /// <param name="deleteGroupMessagesForEveryone"></param>
+    /// <param name="isDeletePhoneCallHistory"></param>
+    /// <param name="dialogTopMessageItems"></param>
+    /// <param name="isLastPage">No message is left to delete after this page, the reply offset is 0.</param>
+    public void StartDeleteHistory(RequestInfo requestInfo, IReadOnlyCollection<MessageItemToBeDeleted> messageItems,
+        bool revoke, bool deleteGroupMessagesForEveryone, bool isDeletePhoneCallHistory = false,
+        IReadOnlyCollection<DialogTopMessageItem>? dialogTopMessageItems = null, bool isLastPage = false)
     {
-        Emit(new DeleteHistoryStartedEvent(requestInfo, messageItems, revoke, deleteGroupMessagesForEveryone, isDeletePhoneCallHistory));
+        Emit(new DeleteHistoryStartedEvent(requestInfo, messageItems, revoke, deleteGroupMessagesForEveryone,
+            isDeletePhoneCallHistory, dialogTopMessageItems, isLastPage));
     }
 
     public void StartDeleteChannelMessages(RequestInfo requestInfo,
@@ -205,8 +230,9 @@ public class TempAggregate : AggregateRoot<TempAggregate, TempId>, ISkipAggregat
         Emit(new DeleteChannelMessagesStartedEvent(requestInfo, channelId, messageIds, newTopMessageId, newTopMessageIdForDiscussionGroup, discussionGroupChannelId, repliesMessageIds));
     }
 
-    public void StartDeleteParticipantHistory(RequestInfo requestInfo, long channelId, List<int> messageIds, int newTopMessageId)
+    public void StartDeleteParticipantHistory(RequestInfo requestInfo, long channelId, List<int> messageIds,
+        int newTopMessageId, bool isLastPage = false, bool isDeleteHistoryForEveryone = false)
     {
-        Emit(new DeleteParticipantHistoryStartedEvent(requestInfo, channelId, messageIds, newTopMessageId));
+        Emit(new DeleteParticipantHistoryStartedEvent(requestInfo, channelId, messageIds, newTopMessageId, isLastPage, isDeleteHistoryForEveryone));
     }
 }

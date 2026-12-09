@@ -103,18 +103,29 @@ builder.ConfigureServices((context,
     services.AddHostedService<MessageQueueDataProcessorBackgroundService<NewDeviceCreatedEvent>>();
     services.AddHostedService<MessageQueueDataProcessorBackgroundService<ISessionMessage>>();
     services.AddHostedService<QueuedCommandExecutorBackgroundService<DeviceAggregate, DeviceId>>();
-    services.AddHostedService<QueuedCommandExecutorBackgroundService<PtsAggregate, PtsId>>();
     services.AddHostedService<QueuedCommandExecutorBackgroundService<ChannelAdminLogAggregate, ChannelAdminLogId>>();
     services.AddHostedService<ChannelViewsBackgroundService>();
 
     services.AddShardMessageQueueProcessor();
     services.Configure<HostOptions>(options =>
     {
-        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.StopHost;
     });
 });
 
 
 var app = builder.Build();
 
-await app.RunAsync();
+try
+{
+    await app.RunAsync();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

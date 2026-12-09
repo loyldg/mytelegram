@@ -7,5 +7,6 @@ public enum PeerNotifyType
     Chats,
     ForumTopic,
     Peer,
-    Users
+    Users,
+    Community
 }

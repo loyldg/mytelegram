@@ -22,7 +22,8 @@ public record DataReceivedEvent(
     long SessionId,
     long AccessHashKeyId,
     long InvokeAfterMsgId,
-    int DcId
+    int DcId,
+    long TakeoutId = 0
     ) : IMayHaveMemoryOwner
 {
     public string ConnectionId { get; set; } = ConnectionId;
@@ -45,4 +46,9 @@ public record DataReceivedEvent(
 
     [JsonIgnore] public IMemoryOwner<byte>? MemoryOwner { get; set; }
     public int DcId { get; set; } = DcId;
+
+    /// <summary>
+    /// Takeout session id when the request was wrapped in invokeWithTakeout, 0 otherwise
+    /// </summary>
+    public long TakeoutId { get; set; } = TakeoutId;
 }

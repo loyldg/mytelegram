@@ -1,5 +1,7 @@
 ﻿using EventFlow.Queries;
 using EventFlow.ReadStores.InMemory.Queries;
+using EventFlow.Subscribers;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MyTelegram.Domain.Aggregates.AppCode;
 using MyTelegram.Domain.Aggregates.Channel;
 using MyTelegram.Domain.Aggregates.ChatInvite;
@@ -13,11 +15,13 @@ using MyTelegram.Domain.Aggregates.PeerNotifySetting;
 using MyTelegram.Domain.Aggregates.PeerSetting;
 using MyTelegram.Domain.Aggregates.Photo;
 using MyTelegram.Domain.Aggregates.Poll;
-using MyTelegram.Domain.Aggregates.Pts;
 using MyTelegram.Domain.Aggregates.PushDevice;
 using MyTelegram.Domain.Aggregates.RpcResult;
 using MyTelegram.Domain.Aggregates.Updates;
+using MyTelegram.Domain.Aggregates.UserConfig;
 using MyTelegram.Domain.Aggregates.UserName;
+using MyTelegram.EventFlow;
+using MyTelegram.EventFlow.Extensions;
 using MyTelegram.EventFlow.ReadStores;
 using MyTelegram.ReadModel.Extensions;
 
@@ -30,17 +34,15 @@ public static class MyTelegramReadModelInMemoryExtensions
         where TReadModel : class, IReadModel
     {
         options.UseInMemoryReadStoreFor<TReadModel>();
+        options.UseMySingleAggregateReadStoreManagers();
 
         options.ServiceCollection.AddSingleton<IMyInMemoryReadStore<TReadModel>, MyInMemoryReadStore<TReadModel>>();
 
         options.ServiceCollection.AddSingleton<IInMemoryReadStore<TReadModel>>(r =>
             r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
-        options.ServiceCollection.AddSingleton<IQueryOnlyReadModelStore<TReadModel>>(r =>
-            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
-
-        options.ServiceCollection.AddSingleton<IInMemoryReadStore<TReadModel>>(r =>
-            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
         options.ServiceCollection.AddSingleton<IReadModelStore<TReadModel>>(r =>
+            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
+        options.ServiceCollection.AddSingleton<IQueryOnlyReadModelStore<TReadModel>>(r =>
             r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
 
         options.ServiceCollection
@@ -60,14 +62,10 @@ public static class MyTelegramReadModelInMemoryExtensions
 
         options.ServiceCollection.AddSingleton<IInMemoryReadStore<TReadModel>>(r =>
             r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
-        options.ServiceCollection.AddSingleton<IQueryOnlyReadModelStore<TReadModel>>(r =>
-            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
-
-        options.ServiceCollection.AddSingleton<IInMemoryReadStore<TReadModel>>(r =>
-            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
         options.ServiceCollection.AddSingleton<IReadModelStore<TReadModel>>(r =>
             r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
-        options.ServiceCollection.AddSingleton<IQueryOnlyReadModelStore<TReadModel>>(r => r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
+        options.ServiceCollection.AddSingleton<IQueryOnlyReadModelStore<TReadModel>>(r =>
+            r.GetRequiredService<IMyInMemoryReadStore<TReadModel>>());
 
         options.ServiceCollection
             .AddTransient<IQueryHandler<InMemoryQuery<TReadModel>, IReadOnlyCollection<TReadModel>>,
@@ -79,16 +77,14 @@ public static class MyTelegramReadModelInMemoryExtensions
     public static IEventFlowOptions AddMessengerInMemoryReadModel(this IEventFlowOptions options)
     {
         options.ServiceCollection.AddMyTelegramReadModel();
+        options.ServiceCollection.TryAddSingleton(typeof(IQueryOnlyReadModelStore<>), typeof(MyInMemoryReadStore<>));
+        options.ServiceCollection.AddSingleton<IDomainEventPublisher, MyDomainEventPublisher2>();
         options.UseMyInMemoryReadStoreFor<UpdatesAggregate, UpdatesId, UpdatesReadModel>();
         options.UseMyInMemoryReadStoreFor<RpcResultAggregate, RpcResultId, RpcResultReadModel>();
-        options.UseMyInMemoryReadStoreFor<PtsAggregate, PtsId, PtsReadModel>();
-        options.UseMyInMemoryReadStoreFor<PtsAggregate, PtsId, PtsForAuthKeyIdReadModel>();
-        //options.UseMyInMemoryReadStoreFor<GroupCallParticipantAggregate, GroupCallParticipantId, GroupCallParticipantReadModel>();
 
         options.AddDefaults(typeof(MyTelegramReadModelInMemoryExtensions).Assembly)
             .UseMyInMemoryReadStoreFor<AppCodeAggregate, AppCodeId, AppCodeReadModel>()
-            .UseMyInMemoryReadStoreFor<DialogReadModel, IDialogReadModelLocator>()
-            .UseMyInMemoryReadStoreFor<MessageReadModel, IMessageIdLocator>()
+            .UseMyInMemoryReadStoreFor<DialogAggregate, DialogId, DialogReadModel>()
             .UseMyInMemoryReadStoreFor<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsReadModel>()
             .UseMyInMemoryReadStoreFor<UserReadModel, IUserReadModelLocator>()
             .UseMyInMemoryReadStoreFor<ChannelReadModel, IChannelReadModelLocator>()
@@ -105,18 +101,20 @@ public static class MyTelegramReadModelInMemoryExtensions
             .UseMyInMemoryReadStoreFor<DialogFilterAggregate, DialogFilterId, DialogFilterReadModel>()
             .UseMyInMemoryReadStoreFor<PollAggregate, PollId, PollReadModel>()
             .UseMyInMemoryReadStoreFor<PollAnswerVoterReadModel, IPollAnswerVoterReadModelLocator>()
-            .UseMyInMemoryReadStoreFor<AccessHashReadModel, IAccessHashReadModelLocator>()
             .UseMyInMemoryReadStoreFor<PeerSettingsAggregate, PeerSettingsId, PeerSettingsReadModel>()
             .UseMyInMemoryReadStoreFor<ChatAdminReadModel, IChatAdminReadModelLocator>()
+            //.UseMyInMemoryReadStoreFor<ChannelAdminLogAggregate, ChannelAdminLogId, ChannelAdminLogEventReadModel>()
             .UseMyInMemoryReadStoreFor<ChatInviteImporterReadModel, IChatInviteImporterReadModelLocator>()
             .UseMyInMemoryReadStoreFor<ChatInviteAggregate, ChatInviteId, ChatInviteReadModel>()
             .UseMyInMemoryReadStoreFor<PhotoAggregate, PhotoId, PhotoReadModel>()
             .UseMyInMemoryReadStoreFor<DocumentAggregate, DocumentId, DocumentReadModel>()
-            .UseMyInMemoryReadStoreFor<PtsAggregate, PtsId, PtsReadModel>()
-            .UseMyInMemoryReadStoreFor<PtsAggregate, PtsId, PtsForAuthKeyIdReadModel>()
             .UseMyInMemoryReadStoreFor<LanguageAggregate, LanguageId, LanguageReadModel>()
             .UseMyInMemoryReadStoreFor<LanguageTextAggregate, LanguageTextId, LanguageTextReadModel>()
             .UseMyInMemoryReadStoreFor<JoinChannelAggregate, JoinChannelId, JoinChannelRequestReadModel>()
+            .UseMyInMemoryReadStoreFor<UserConfigAggregate, UserConfigId, UserConfigReadModel>()
+            .UseMyInMemoryReadStoreFor<MessageTokenAggregate, MessageTokenId, MessageTokenReadModel>()
+            .UseMyInMemoryReadStoreFor<MessageAggregate, MessageId, MessageReadModel>()
+
             ;
 
         return options;

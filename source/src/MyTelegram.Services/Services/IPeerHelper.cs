@@ -15,7 +15,6 @@ public interface IPeerHelper
 
     PeerType GetPeerType(long peerId);
 
-    bool IsBotUser(long userId);
     bool IsChannelPeer(long peerId);
     bool IsUserPeer(long peerId);
     IPeer ToPeer(Peer peer);
@@ -24,6 +23,4 @@ public interface IPeerHelper
         long peerId);
 
     Peer GetPeer(long peerId);
-
-    bool IsEncryptedDialogPeer(long peerId);
 }

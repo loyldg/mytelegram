@@ -13,23 +13,22 @@ public class InvokeAfterMsgEventHandler(
         foreach (var domainEvent in domainEvents)
         {
             var aggregateEvent = domainEvent.GetAggregateEvent();
-    
+
             var reqMsgId = 0L;
+            var authKeyId = 0L;
             switch (aggregateEvent)
             {
                 case IHasRequestInfo requestInfo:
                     if (requestInfo.RequestInfo.AddRequestIdToCache)
                     {
                         reqMsgId = requestInfo.RequestInfo.ReqMsgId;
+                        authKeyId = requestInfo.RequestInfo.AuthKeyId;
                     }
 
                     var timespan = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - requestInfo.RequestInfo.Date;
                     if (timespan > 500)
                     {
-                        logger.LogDebug("Process domain event '{DomainEvent}' is too slow, timespan: {Timespan}ms, reqMsgId: {ReqMsgId}",
-                            domainEvent.GetAggregateEvent().GetType().Name,
-                            timespan,
-                            requestInfo.RequestInfo.ReqMsgId);
+                        logger.SlowDomainEventProcessing(domainEvent.GetAggregateEvent().GetType().Name, timespan, requestInfo.RequestInfo.ReqMsgId);
                     }
 
                     break;
@@ -40,8 +39,8 @@ public class InvokeAfterMsgEventHandler(
                 continue;
             }
 
-            invokeAfterMsgProcessor.AddToRecentMessageIdList(reqMsgId);
-            await invokeAfterMsgProcessor.HandleAsync(reqMsgId);
+            invokeAfterMsgProcessor.AddToRecentMessageIdList(authKeyId, reqMsgId);
+            _ = invokeAfterMsgProcessor.HandleAsync(authKeyId, reqMsgId);
         }
     }
 }

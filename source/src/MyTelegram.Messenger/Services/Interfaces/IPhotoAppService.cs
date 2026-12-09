@@ -9,4 +9,10 @@ public interface IPhotoAppService : IReadModelWithCacheAppService<IPhotoReadMode
         IReadOnlyCollection<IContactReadModel>? contactReadModels = null, IReadOnlyCollection<IChannelReadModel>? channelReadModels = null);
 
     Task<IReadOnlyCollection<IPhotoReadModel>> GetPhotosAsync(IReadOnlyCollection<IChannelReadModel> channelReadModels);
+
+    /// <summary>
+    /// Returns the most recent profile photo of the user that is not in the excluded list, used as the new main photo
+    /// after the current one is removed.
+    /// </summary>
+    Task<long?> GetLatestProfilePhotoIdAsync(long userId, IReadOnlyCollection<long> excludedPhotoIds);
 }

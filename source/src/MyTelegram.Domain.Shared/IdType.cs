@@ -22,8 +22,8 @@ public enum IdType
     GlobalMessageId = 15,
     Qts = 16,
     PushSeqNo = 17,
-    GlobalSeqNo = 18,
-    NextHiLoHighValue = 19,
+    //GlobalSeqNo = 18,
+    //NextHiLoHighValue = 19,
     InviteId = 20,
     SecretChatId = 21,
     QuickReplyShortcutId = 22,
@@ -34,4 +34,15 @@ public enum IdType
     TodoId = 27,
     StoryAlbumId = 28,
     CollectionId = 29,
+    ChannelAdminLogId = 30,
+    SavedStarGiftId = 31,
+    CommunityId = 32,
+    UserSequence = 33,
+    ChannelSequence = 34,
+    EphemeralMessageId = 35,
+
+    /// <summary>
+    /// The seq of the updates sequence of a user.
+    /// </summary>
+    Seq = 36,
 }

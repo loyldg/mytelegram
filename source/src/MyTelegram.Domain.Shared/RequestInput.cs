@@ -33,4 +33,5 @@ public record RequestInput(
     public long AccessHashKeyId { get; set; } = AccessHashKeyId;
     public ConnectedBotData? ConnectedBotData { get; set; } = ConnectedBotData;
     public long InvokeAfterMsgId { get; set; } = InvokeAfterMsgId;
+    public long TakeoutId { get; set; }
 }

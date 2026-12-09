@@ -18,7 +18,8 @@ public record StickerDataReceivedEvent(
     long SessionId,
     long AccessHashKeyId,
     long InvokeAfterMsgId,
-    int DcId
+    int DcId,
+    long TakeoutId = 0
 ) : DataReceivedEvent(
     ConnectionId,
     ConnectionType,
@@ -37,13 +38,14 @@ public record StickerDataReceivedEvent(
     SessionId,
     AccessHashKeyId,
     InvokeAfterMsgId,
-    DcId
+    DcId,
+    TakeoutId
 )
 {
     public static StickerDataReceivedEvent Create()
     {
         return new StickerDataReceivedEvent(string.Empty, ConnectionType.UnKnown, Guid.Empty, 0, 0, 0, 0, 0,
             0, default, 0,
-            0, DeviceType.Unknown, string.Empty, 0, 0, 0, 0);
+            0, DeviceType.Unknown, string.Empty, 0, 0, 0, 0, 0);
     }
 }

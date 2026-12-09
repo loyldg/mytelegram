@@ -27,8 +27,9 @@ public class HandlerHelper(IServiceProvider serviceProvider, ILogger<HandlerHelp
                 if (attr != null)
                 {
                     allHandlers.TryAdd(attr.ConstructorId, handler);
-                    var handlerName = !string.IsNullOrEmpty(handlerType.Namespace) ?
-                        $"{handlerType.Namespace[handlerType.Namespace.LastIndexOf(".", StringComparison.OrdinalIgnoreCase)..]}.{handlerType.Name}"
+                    var lastDot = handlerType.Namespace?.LastIndexOf('.', StringComparison.Ordinal) ?? -1;
+                    var handlerName = !string.IsNullOrEmpty(handlerType.Namespace)
+                        ? (lastDot >= 0 ? $"{handlerType.Namespace[lastDot..]}.{handlerType.Name}" : $"{handlerType.Namespace}.{handlerType.Name}")
                         : handlerType.Name;
                     allHandlerNames.TryAdd(attr.ConstructorId, handlerName);
                 }
@@ -39,7 +40,7 @@ public class HandlerHelper(IServiceProvider serviceProvider, ILogger<HandlerHelp
         _handlerNames = allHandlerNames.ToFrozenDictionary();
         sw.Stop();
 
-        logger.LogInformation("All handlers created, count: {Count}, time: {TimeSpan}", _handlers.Count, sw.Elapsed);
+        logger.AllHandlersCreated(_handlers.Count, sw.Elapsed);
     }
 
     public bool TryGetHandler(uint objectId, [NotNullWhen(true)] out IObjectHandler? handler)
@@ -49,7 +50,7 @@ public class HandlerHelper(IServiceProvider serviceProvider, ILogger<HandlerHelp
             return true;
         }
 
-        logger.LogWarning("****************** Unsupported request, objectId: {ObjectId:x2}", objectId);
+        logger.HandlerNotRegistered(objectId);
 
         return false;
         //throw new NotImplementedException();

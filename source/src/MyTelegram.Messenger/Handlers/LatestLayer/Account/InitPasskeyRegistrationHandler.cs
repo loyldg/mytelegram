@@ -9,6 +9,8 @@ internal sealed class InitPasskeyRegistrationHandler : RpcResultObjectHandler<My
 {
     protected override async Task<MyTelegram.Schema.Account.IPasskeyRegistrationOptions> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Account.RequestInitPasskeyRegistration obj)
     {
-        throw new NotImplementedException();
+        // Passkeys are not supported in the free edition. Return a 4xx error so the client does not retry a 500 error forever.
+        RpcErrors.RpcErrors400.MethodInvalid.ThrowRpcError();
+        return null!;
     }
 }

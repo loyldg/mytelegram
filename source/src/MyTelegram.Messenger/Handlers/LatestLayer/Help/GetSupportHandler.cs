@@ -6,21 +6,13 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Help;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetSupportHandler(IUserAppService userAppService, IUserConverterService userConverterService, IOptionsMonitor<MyTelegramMessengerServerOptions> options) : RpcResultObjectHandler<MyTelegram.Schema.Help.RequestGetSupport, MyTelegram.Schema.Help.ISupport>
+public sealed class GetSupportHandler(IUserAppService userAppService, IUserConverterService userConverterService, IOptionsMonitor<MyTelegramMessengerServerOptions> options) : RpcResultObjectHandler<MyTelegram.Schema.Help.RequestGetSupport, MyTelegram.Schema.Help.ISupport>
 {
     protected override async Task<MyTelegram.Schema.Help.ISupport> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Help.RequestGetSupport obj)
     {
-        var supportUserId = MyTelegramConsts.DefaultSupportUserId;
-        if (!string.IsNullOrEmpty(options.CurrentValue.SupportUserId))
-        {
-            if (!long.TryParse(options.CurrentValue.SupportUserId, out supportUserId))
-            {
-                supportUserId = MyTelegramConsts.DefaultSupportUserId;
-            }
-        }
-
-        var userReadModel = await userAppService.GetAsync((long? )supportUserId);
-        if (userReadModel == null)
+        var supportUserId = options.CurrentValue.SupportUserId ?? MyTelegramConsts.DefaultSupportUserId;
+        var userReadModel = await userAppService.GetAsync(supportUserId);
+        if (userReadModel == null!)
         {
             supportUserId = MyTelegramConsts.DefaultSupportUserId;
         }

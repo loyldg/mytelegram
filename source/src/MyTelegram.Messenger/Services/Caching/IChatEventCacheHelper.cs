@@ -6,6 +6,7 @@ public interface IChatEventCacheHelper
 
     bool TryRemoveMigrateChannelId(long chatId, out long migrateToChannelId);
     bool TryGetMigrateChannelId(long chatId, out long migrateToChannelId);
+
     bool TryRemoveChannelCreatedEvent(long channelId,
         [NotNullWhen(true)] out ChannelCreatedEvent? channelCreatedEvent);
 }

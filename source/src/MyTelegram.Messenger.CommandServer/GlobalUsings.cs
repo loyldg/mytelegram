@@ -11,7 +11,6 @@ global using MyTelegram.Core;
 global using MyTelegram.Domain;
 global using MyTelegram.Domain.Aggregates.AppCode;
 global using MyTelegram.Domain.Aggregates.Messaging;
-global using MyTelegram.Domain.Aggregates.Pts;
 global using MyTelegram.Domain.Aggregates.QrCode;
 global using MyTelegram.Domain.Aggregates.RpcResult;
 global using MyTelegram.Domain.Aggregates.Updates;

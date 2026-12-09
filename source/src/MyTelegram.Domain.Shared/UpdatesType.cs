@@ -13,6 +13,4 @@ public enum UpdatesType
     ///     Other IUpdates(TUpdateShort,TUpdateShortChatMessage,TUpdateShortMessage,TUpdateShortSentMessage)
     /// </summary>
     NewMessages,
-    NewEncryptedMessages,
-    EncryptedUpdates
 }

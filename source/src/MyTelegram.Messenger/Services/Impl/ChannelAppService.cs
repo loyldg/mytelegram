@@ -7,6 +7,26 @@ public class ChannelAppService(IQueryProcessor queryProcessor,
     ReadModelWithCacheAppService<IChannelReadModel>(channelReadModelCacheHelper),
     IChannelAppService, ITransientDependency
 {
+    public override async Task<IChannelReadModel> GetAsync(long id, bool throwIfNotExists = true)
+    {
+        var channelReadModel = await base.GetAsync(id, false);
+        if (channelReadModel == null!)
+        {
+            if (throwIfNotExists)
+            {
+                RpcErrors.RpcErrors400.ChannelInvalid.ThrowRpcError();
+            }
+        }
+
+        return channelReadModel!;
+    }
+
+    public async Task CheckPrivateChannelAccessAsync(long userId, long channelId)
+    {
+        var rpcError = await CheckPrivateChannelAccessCoreAsync(userId, channelId, false);
+        rpcError?.ThrowRpcError();
+    }
+
     public Task<IChannelFullReadModel?> GetChannelFullAsync(long channelId)
     {
         return channelFullReadModelCacheHelper.GetOrCreateAsync(channelId,
@@ -36,10 +56,8 @@ public class ChannelAppService(IQueryProcessor queryProcessor,
         var channelMemberReadModel = await queryProcessor
             .ProcessAsync(new GetChannelMemberByUserIdQuery(channelId, userId));
 
-        return channelMemberReadModel != null;
+        return channelMemberReadModel is { Kicked: false, Left: false };
     }
-
-
 
     public async Task<bool> SendRpcErrorIfNotChannelMemberAsync(IRequestInput input, long channelId)
     {
@@ -49,15 +67,11 @@ public class ChannelAppService(IQueryProcessor queryProcessor,
 
     public async Task<bool> SendRpcErrorIfNotChannelMemberAsync(IRequestInput input, IChannelReadModel channelReadModel)
     {
-        if (string.IsNullOrEmpty(channelReadModel.UserName) &&
-            channelReadModel is { Broadcast: false, LinkedChatId: null })
+        var rpcError = await CheckPrivateChannelAccessCoreAsync(input.UserId, channelReadModel.ChannelId, true);
+        if (rpcError != null)
         {
-            if (!await IsChannelMemberAsync(input.UserId, channelReadModel.ChannelId))
-            {
-                await rpcErrorHelper.ThrowRpcErrorAsync(input, RpcErrors.RpcErrors400.ChannelPrivate);
-
-                return true;
-            }
+            await rpcErrorHelper.ThrowRpcErrorAsync(input, rpcError.Value);
+            return true;
         }
 
         return false;
@@ -66,5 +80,52 @@ public class ChannelAppService(IQueryProcessor queryProcessor,
     protected override bool IsValidReadModel(IChannelReadModel readModel)
     {
         return !readModel.IsDeleted;
+    }
+
+    private async Task<RpcError?> CheckPrivateChannelAccessCoreAsync(long userId, long channelId, bool allowMonoForum)
+    {
+        var channelReadModel = await GetAsync(channelId, false);
+        if (channelReadModel == null!)
+        {
+            return RpcErrors.RpcErrors400.ChannelInvalid;
+        }
+
+        if (!string.IsNullOrEmpty(channelReadModel!.UserName))
+        {
+            return null;
+        }
+
+        if (channelReadModel.Broadcast)
+        {
+            if (!await IsChannelMemberAsync(userId, channelId))
+            {
+                return RpcErrors.RpcErrors400.ChannelPrivate;
+            }
+        }
+        else
+        {
+            // Megagroup
+            if (channelReadModel.LinkedChatId > 0)
+            {
+                var linkedBroadcastChannelReadModel = await GetAsync(channelReadModel.LinkedChatId.Value);
+                // If linked channel is private, throw errors for Non-members
+                if (string.IsNullOrEmpty(linkedBroadcastChannelReadModel.UserName))
+                {
+                    if (!await IsChannelMemberAsync(userId, channelId))
+                    {
+                        return RpcErrors.RpcErrors400.ChannelPrivate;
+                    }
+                }
+            }
+            else
+            {
+                if (!await IsChannelMemberAsync(userId, channelId))
+                {
+                    return RpcErrors.RpcErrors400.ChannelPrivate;
+                }
+            }
+        }
+
+        return null;
     }
 }

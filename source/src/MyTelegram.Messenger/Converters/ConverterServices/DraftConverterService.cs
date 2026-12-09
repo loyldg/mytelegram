@@ -1,11 +1,12 @@
-﻿namespace MyTelegram.Messenger.Converters.ConverterServices;
+namespace MyTelegram.Messenger.Converters.ConverterServices;
 
-public class DraftConverterService(IDraftMessageConverter draftMessageConverter) : ITransientDependency, IDraftConverterService
+public class DraftConverterService(
+    IDraftMessageConverter draftMessageConverter
+) : ITransientDependency, IDraftConverterService
 {
-    public IDraftMessage ToDraftMessage(IDraftReadModel draftReadModel)
+    public TDraftMessage ToDraftMessage(IDraftReadModel draftReadModel)
     {
         var draftMessage = draftMessageConverter.ToDraftMessage(draftReadModel);
-        draftMessage.Media = draftReadModel.Draft.Media2;
 
         return draftMessage;
     }

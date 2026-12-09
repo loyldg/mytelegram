@@ -1,4 +1,4 @@
-﻿using MyTelegram.Schema.Updates;
+using MyTelegram.Schema.Updates;
 
 namespace MyTelegram.Messenger.Converters.ConverterServices;
 
@@ -8,13 +8,35 @@ public class DialogConverterService(
     IMessageConverterService messageConverterService,
     IDraftMessageConverter draftMessageConverter,
     IPeerNotifySettingsConverter peerNotifySettingsConverter,
-    IDialogConverter dialogConverter
+    IDialogConverter dialogConverter,
+    IQueryProcessor queryProcessor,
+    IUpdateLogService updateLogService
     ) : IDialogConverterService, ITransientDependency
 {
     public async Task<IDialogs> ToDialogsAsync(IRequestWithAccessHashKeyId request, GetDialogOutput output)
     {
         var dialogs = new List<IDialog>();
         var channels = output.ChannelList.ToDictionary(k => k.ChannelId);
+        var channelBoxes = output.DialogList
+            .Where(p => p.ToPeerType == PeerType.Channel)
+            .Select(p => new UpdateBoxKey(UpdateBoxType.Channel, p.ToPeerId))
+            .Distinct()
+            .ToList();
+        var channelCommittedPts = channelBoxes.Count > 0
+            ? (await updateLogService.GetCommittedStatesAsync(channelBoxes))
+                .ToDictionary(k => k.Box.OwnerId, v => v.CommittedPts)
+            : new Dictionary<long, int>();
+        var collapsedInDialogs = new HashSet<long>();
+        var missingNotifyIds = output.DialogList
+            .Where(d => d.PeerNotifySettings == null)
+            .Select(d => PeerNotifySettingsId.Create2(d.OwnerId, PeerNotifyType.Peer, d.ToPeerId).Value)
+            .Distinct()
+            .ToList();
+        var notifySettingsMap = missingNotifyIds.Count > 0
+            ? (await queryProcessor.ProcessAsync(new GetPeerNotifySettingsListQuery(missingNotifyIds)))
+                .ToDictionary(k => k.Id)
+            : new Dictionary<string, IPeerNotifySettingsReadModel>();
+
         foreach (var dialogReadModel in output.DialogList)
         {
             IChannelReadModel? channelReadModel = null;
@@ -23,12 +45,25 @@ public class DialogConverterService(
                 channels.TryGetValue(dialogReadModel.ToPeerId, out channelReadModel);
             }
 
-            var dialog = ToDialog(dialogReadModel, channelReadModel);
+            notifySettingsMap.TryGetValue(
+                PeerNotifySettingsId.Create2(dialogReadModel.OwnerId, PeerNotifyType.Peer, dialogReadModel.ToPeerId).Value,
+                out var fallbackNotifySettings);
+            var dialog = ToDialog(dialogReadModel, channelReadModel, fallbackNotifySettings);
+            if (dialogReadModel.ToPeerType == PeerType.Channel &&
+                dialog is TDialog tDialog &&
+                channelCommittedPts.TryGetValue(dialogReadModel.ToPeerId, out var committedPts))
+            {
+                tDialog.Pts = committedPts;
+            }
             dialogs.Add(dialog);
+
+            if (dialogReadModel.Collapsed)
+            {
+                collapsedInDialogs.Add(dialogReadModel.ToPeerId);
+            }
         }
 
-        var users = await userConverterService.ToUserListAsync(request, output.UserList, output.PhotoList, output.ContactList,
-            output.PrivacyList);
+        var users = await userConverterService.ToUserListAsync(request, output.UserList, output.PhotoList, output.ContactList);
         var channelList = chatConverterService.ToChannelList(request,
             output.ChannelList,
             output.PhotoList,
@@ -41,10 +76,18 @@ public class DialogConverterService(
             {
                 allMessages.RemoveAll(p => p.ToPeerId == channelForbidden.Id);
             }
+
+            if (channel is TCommunity community)
+            {
+                if (collapsedInDialogs.Contains(channel.Id))
+                {
+                    community.CollapsedInDialogs = true;
+                }
+            }
         }
 
         var messages = messageConverterService
-            .ToMessageList(output.SelfUserId, allMessages, output.PollList, output.ChosenPollOptions, output.UserReactionList);
+            .ToMessageList(output.SelfUserId, allMessages, output.PollList, output.ChosenPollOptions);
 
         if (dialogs.Count == output.Limit)
         {
@@ -54,7 +97,7 @@ public class DialogConverterService(
                 Dialogs = [.. dialogs],
                 Messages = [.. messages],
                 Users = [.. users],
-                Count = dialogs.Count
+                Count = output.TotalCount
             };
         }
         return new TDialogs
@@ -69,11 +112,7 @@ public class DialogConverterService(
     public async Task<IPeerDialogs> ToPeerDialogsAsync(IRequestWithAccessHashKeyId request, GetDialogOutput output)
     {
         var dialogs = await ToDialogsAsync(request, output);
-        var pts = output.PtsReadModel?.Pts ?? 0;
-        if (output.CachedPts > pts)
-        {
-            pts = output.CachedPts;
-        }
+        var pts = output.CachedPts;
         return dialogs switch
         {
             TDialogs dialogs1 => new TPeerDialogs
@@ -86,8 +125,8 @@ public class DialogConverterService(
                 {
                     Pts = pts,
                     Date = DateTime.UtcNow.ToTimestamp(),
-                    Qts = output.PtsReadModel?.Qts ?? 0,
-                    UnreadCount = output.PtsReadModel?.UnreadCount ?? 0
+                    Qts = 0,
+                    UnreadCount = 0
                 }
             },
             TDialogsSlice dialogsSlice => new TPeerDialogs
@@ -100,8 +139,8 @@ public class DialogConverterService(
                 {
                     Pts = pts,
                     Date = DateTime.UtcNow.ToTimestamp(),
-                    Qts = output.PtsReadModel?.Qts ?? 0,
-                    UnreadCount = output.PtsReadModel?.UnreadCount ?? 0
+                    Qts = 0,
+                    UnreadCount = 0
                 }
             },
             _ => throw new ArgumentOutOfRangeException(nameof(output))
@@ -109,15 +148,17 @@ public class DialogConverterService(
     }
 
     private IDialog ToDialog(IDialogReadModel dialogReadModel,
-        IChannelReadModel? channelReadModel)
+        IChannelReadModel? channelReadModel,
+        IPeerNotifySettingsReadModel? fallbackNotifySettings)
     {
-        var peerNotifySettings = peerNotifySettingsConverter
-            .ToPeerNotifySettings(dialogReadModel.NotifySettings ?? PeerNotifySettings.DefaultSettings);
+        var peerNotifySettings = dialogReadModel.PeerNotifySettings ??
+                                 fallbackNotifySettings?.PeerNotifySettings ??
+                                 peerNotifySettingsConverter.ToPeerNotifySettings(dialogReadModel.NotifySettings ?? PeerNotifySettings.DefaultSettings);
         var dialog = dialogConverter.ToDialog(dialogReadModel, channelReadModel, peerNotifySettings);
 
         if (dialogReadModel.Draft != null)
         {
-            if (dialog is ILayeredDialog layeredDialog)
+            if (dialog is TDialog layeredDialog)
             {
                 var draftMessage = draftMessageConverter.ToDraftMessage(dialogReadModel.Draft);
                 layeredDialog.Draft = draftMessage;

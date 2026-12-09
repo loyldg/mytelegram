@@ -10,7 +10,7 @@ internal sealed class InvokeAfterMsgHandler(IInvokeAfterMsgProcessor invokeAfter
 {
     protected override async Task<IObject> HandleCoreAsync(IRequestInput input, RequestInvokeAfterMsg obj)
     {
-        if (invokeAfterMsgProcessor.ExistsInRecentMessageId(obj.MsgId))
+        if (invokeAfterMsgProcessor.ExistsInRecentMessageId(input.AuthKeyId, obj.MsgId))
         {
             return await invokeAfterMsgProcessor.HandleAsync(input, obj.Query);
         }

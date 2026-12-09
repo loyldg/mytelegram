@@ -11,4 +11,4 @@ public interface ICountryHelper
 
 
 public record CountryItem(bool Hidden, string Iso2, string DefaultName, string? Name, List<CountryCodeItem> CountryCodes);
-public record CountryCodeItem(string CountryCode, List<string>? Prefixes, List<string>? Patterns, List<int>? PhoneNumberLengths);
+public record CountryCodeItem(/*string DefaultName, */string CountryCode, List<string>? Prefixes, List<string>? Patterns, List<int>? PhoneNumberLengths);

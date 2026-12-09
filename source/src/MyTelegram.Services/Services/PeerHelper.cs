@@ -52,11 +52,6 @@ public class PeerHelper : IPeerHelper, ITransientDependency
         };
     }
 
-    public bool IsBotUser(long userId)
-    {
-        return userId.IsBotPeer();
-    }
-
     public PeerType GetPeerType(long peerId)
     {
         var peerType = peerId switch

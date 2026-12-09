@@ -5,7 +5,7 @@ public class UserStatus(
     bool online)
 {
     //public DateTime LastUpdateDate { get; private set; } = DateTime.UtcNow;
-    public int LastUpdateDate { get; private set; }
+    public int LastUpdateDate { get; private set; } = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     public bool Online { get; private set; } = online;
 
     public long UserId { get; private set; } = userId;

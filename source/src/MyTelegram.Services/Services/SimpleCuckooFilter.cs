@@ -1,7 +1,7 @@
 ﻿using System.IO.Hashing;
 using System.Runtime.CompilerServices;
 
-namespace MyTelegram.Messenger.Services.Filters;
+namespace MyTelegram.Services.Services;
 
 public sealed class SimpleCuckooFilter
 {

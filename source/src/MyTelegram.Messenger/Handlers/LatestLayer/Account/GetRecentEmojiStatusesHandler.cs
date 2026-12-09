@@ -18,18 +18,10 @@ internal sealed class GetRecentEmojiStatusesHandler(IUserAppService userAppServi
             };
         }
 
-        var user = await userAppService.GetAsync(input.UserId);
-        if (user == null)
+        var user = await userAppService.GetAsync(input.UserId, false);
+        if (user == null!)
         {
             RpcErrors.RpcErrors400.PeerIdInvalid.ThrowRpcError();
-        }
-
-        if (user!.RecentEmojiStatuses?.Count > 0)
-        {
-            return new TEmojiStatuses
-            {
-                Statuses = [..user!.RecentEmojiStatuses.Select(p => new TEmojiStatus() { DocumentId = p })]
-            };
         }
 
         return new TEmojiStatuses

@@ -4,11 +4,11 @@ public class LangPackStringConverterService(ILangPackStringConverter langPackStr
 {
     public ILangPackString ToLangPackString(LanguageTextItem item)
     {
-        return langPackStringConverter.ToLangPackString(item);
+        return langPackStringConverter.ToLanguage(item);
     }
 
-    public TVector<ILangPackString> ToLangPackStrings(IReadOnlyCollection<LanguageTextItem> items)
+    public List<ILangPackString> ToLangPackStrings(IReadOnlyCollection<LanguageTextItem> items)
     {
-        return langPackStringConverter.ToLangPackStrings(items);
+        return langPackStringConverter.ToLanguageList(items);
     }
 }

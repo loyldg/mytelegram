@@ -1,12 +1,19 @@
 ﻿namespace MyTelegram.Messenger.QueryServer.EventHandlers;
 
 public class MessengerEventHandler(
-    IMessageQueueProcessor<MessengerQueryDataReceivedEvent> processor)
-    :
-        IEventHandler<MessengerQueryDataReceivedEvent>,
+    IMessageQueueProcessor<MessengerQueryDataReceivedEvent> processor,
+    IObjectMessageSender objectMessageSender)
+    : IEventHandler<MessengerQueryDataReceivedEvent>,
         IEventHandler<StickerDataReceivedEvent>,
-        ITransientDependency
+        IEventHandler<UserLoggedOutEvent>
+        , ITransientDependency
 {
+    public Task HandleEventAsync(UserIsOnlineEvent eventData)
+    {
+        var updatesTooLong = new TUpdatesTooLong();
+        return objectMessageSender.PushSessionMessageToAuthKeyIdAsync(eventData.TempAuthKeyId, updatesTooLong);
+    }
+
     public Task HandleEventAsync(MessengerQueryDataReceivedEvent eventData)
     {
         processor.Enqueue(eventData, eventData.PermAuthKeyId);
@@ -20,6 +27,12 @@ public class MessengerEventHandler(
                 eventData.UserId, eventData.ReqMsgId, eventData.SeqNumber, eventData.AuthKeyId, eventData.PermAuthKeyId,
                 eventData.Data, eventData.Layer, eventData.Date, eventData.DeviceType, eventData.ClientIp, eventData.SessionId, eventData.AccessHashKeyId, eventData.InvokeAfterMsgId, eventData.DcId),
             eventData.AuthKeyId);
+
+        return Task.CompletedTask;
+    }
+
+    public Task HandleEventAsync(UserLoggedOutEvent eventData)
+    {
         return Task.CompletedTask;
     }
 }

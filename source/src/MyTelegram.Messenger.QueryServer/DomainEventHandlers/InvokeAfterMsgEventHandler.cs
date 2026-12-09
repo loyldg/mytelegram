@@ -10,18 +10,28 @@ public class InvokeAfterMsgEventHandler(IInvokeAfterMsgProcessor invokeAfterMsgP
         foreach (var domainEvent in domainEvents)
         {
             var aggregateEvent = domainEvent.GetAggregateEvent();
-            var reqMsgId = aggregateEvent switch
+
+            //var reqMsgId = aggregateEvent switch
+            //{
+            //    IHasRequestInfo hasRequestInfo => hasRequestInfo.RequestInfo.AddRequestIdToCache ? hasRequestInfo.RequestInfo.ReqMsgId : 0,
+            //    _ => 0L
+            //};
+            //if (reqMsgId == 0)
+            //{
+            //    continue;
+            //}
+
+            if (aggregateEvent is IHasRequestInfo hasRequestInfo)
             {
-                IHasRequestInfo hasRequestInfo => hasRequestInfo.RequestInfo.AddRequestIdToCache ? hasRequestInfo.RequestInfo.ReqMsgId : 0,
-                _ => 0L
-            };
-            if (reqMsgId == 0)
-            {
-                continue;
+                var reqMsgId = hasRequestInfo.RequestInfo.ReqMsgId;
+                if (reqMsgId != 0)
+                {
+                    var authKeyId = hasRequestInfo.RequestInfo.AuthKeyId;
+                    invokeAfterMsgProcessor.AddToRecentMessageIdList(authKeyId, reqMsgId);
+                    _ = invokeAfterMsgProcessor.HandleAsync(authKeyId, reqMsgId);
+                }
             }
 
-            invokeAfterMsgProcessor.AddToRecentMessageIdList(reqMsgId);
-            await invokeAfterMsgProcessor.HandleAsync(reqMsgId);
         }
     }
 }

@@ -3,31 +3,35 @@
 namespace MyTelegram.Messenger.CommandServer.BackgroundServices;
 
 public class ChannelViewsBackgroundService(IChannelMessageViewsAppService channelMessageViewsAppService,
-    //IScheduleAppService scheduleAppService,
     ILogger<ChannelViewsBackgroundService> logger) : BackgroundService
 {
-    protected override async  Task ExecuteAsync(CancellationToken stoppingToken)
+    // Rotation is checked and the filters are saved periodically, so that a crash only loses a few minutes of data
+    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         channelMessageViewsAppService.LoadViewsFilters();
 
-        while (!stoppingToken.IsCancellationRequested)
+        using var timer = new PeriodicTimer(Interval);
+        try
         {
-            var now = DateTime.UtcNow;
-            var nextRunTime = now.Date.AddDays(1);
-            //var nextRunTime = now.AddMinutes(1);
-
-            var delay = nextRunTime - now;
-            await Task.Delay(delay, stoppingToken);
-            channelMessageViewsAppService.RotateDaily();
+            while (await timer.WaitForNextTickAsync(stoppingToken))
+            {
+                channelMessageViewsAppService.RotateDaily();
+                channelMessageViewsAppService.SaveViewsFilters();
+            }
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
-        logger.LogInformation("Saving channel message views filter data.");
-        channelMessageViewsAppService.SaveViewsFilters();
-        logger.LogInformation("Channel message views filter data saved successfully.");
-
         await base.StopAsync(cancellationToken);
+
+        logger.SavingChannelMessageViewsFilterData();
+        channelMessageViewsAppService.SaveViewsFilters();
+        logger.ChannelMessageViewsFilterDataSaved();
     }
 }

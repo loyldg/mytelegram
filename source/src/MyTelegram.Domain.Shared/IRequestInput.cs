@@ -49,9 +49,20 @@ public interface IRequestInput : IRequestWithAccessHashKeyId
     //long AccessHashKeyId { get; }
     long InvokeAfterMsgId { get; set; }
     int DcId { get; }
+
+    /// <summary>
+    ///     Takeout session id when the request was wrapped in invokeWithTakeout, 0 otherwise
+    /// </summary>
+    long TakeoutId { get; set; }
 }
 
-public record ConnectedBotData(long UserId, long BotUserId, IBusinessBotRights Rights);
+public record ConnectedBotData(
+    long UserId,
+    long BotUserId,
+    string ConnectionId,
+    IBusinessBotRights Rights,
+    IBusinessBotRecipients Recipients,
+    IReadOnlyCollection<long>? PausedUserIds = null);
 
 public interface IRequestWithAccessHashKeyId
 {

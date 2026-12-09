@@ -1,7 +1,6 @@
-﻿using MyTelegram.Domain.Aggregates.ChatInvite;
+using MyTelegram.Domain.Aggregates.ChatInvite;
 using MyTelegram.Messenger.Services.Caching;
 using MyTelegram.Messenger.Services.Interfaces;
-using TChannelParticipant = MyTelegram.Schema.TChannelParticipant;
 
 namespace MyTelegram.Messenger.QueryServer.DomainEventHandlers;
 
@@ -10,20 +9,19 @@ public class ChannelDomainEventHandler(
     ICommandBus commandBus,
     IQueryProcessor queryProcessor,
     IIdGenerator idGenerator,
-    IAckCacheService ackCacheService,
-    IUserAppService userAppService,
     IPhotoAppService photoAppService,
     IChannelAppService channelAppService,
     IChatEventCacheHelper chatEventCacheHelper,
     IChatConverterService chatConverterService,
     IChatInviteExportedConverterService chatInviteExportedConverterService,
     IUserConverterService userConverterService,
-    IUpdatesConverterService updatesConverterService
-    )
+    IUpdatesConverterService updatesConverterService,
+    IUpdateLogWriter updateLogWriter
+)
     : DomainEventHandlerBase(objectMessageSender,
             commandBus,
             idGenerator,
-            ackCacheService),
+            updateLogWriter),
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, DiscussionGroupUpdatedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelTitleEditedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelAboutEditedEvent>,
@@ -32,7 +30,6 @@ public class ChannelDomainEventHandler(
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, PreHistoryHiddenChangedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelAdminRightsEditedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelUserNameChangedEvent>,
-        //ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberJoinedEvent>,
         ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberBannedRightsChangedEvent>,
         ISubscribeAsynchronousTo<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent>,
         ISubscribeAsynchronousTo<InviteToChannelSaga, InviteToChannelSagaId, InviteToChannelCompletedSagaEvent>,
@@ -40,18 +37,61 @@ public class ChannelDomainEventHandler(
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelSignatureChangedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelColorUpdatedEvent>,
         ISubscribeAsynchronousTo<ChatInviteAggregate, ChatInviteId, ChatInviteCreatedEvent>,
-        //ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChatInviteRequestPendingUpdatedEvent>,
-        //ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChatJoinRequestHiddenEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelDeletedEvent>,
-        //ISubscribeAsynchronousTo<UpdatePinnedMessageSaga, UpdatePinnedMessageSagaId, UpdatePinnedMessageCompletedSagaEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelParticipantsHiddenUpdatedEvent>,
         ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelJoinRequestUpdatedEvent>,
+        ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelJoinToSendUpdatedEvent>,
         ISubscribeAsynchronousTo<JoinChannelAggregate, JoinChannelId, JoinChannelRequestCreatedEvent>,
         ISubscribeAsynchronousTo<ApproveJoinChannelSaga, ApproveJoinChannelSagaId, ApproveJoinChannelCompletedSagaEvent>,
         ISubscribeAsynchronousTo<ImportChatInviteSaga, ImportChatInviteSagaId, ImportChatInviteCompletedSagaEvent>,
         ISubscribeAsynchronousTo<JoinChannelSaga, JoinChannelSagaId, JoinChannelCompletedSagaEvent>,
-        ISubscribeAsynchronousTo<EditExportedChatInviteSaga, EditExportedChatInviteSagaId, EditExportedChatInviteCompletedSagaEvent>
+        ISubscribeAsynchronousTo<EditExportedChatInviteSaga, EditExportedChatInviteSagaId,
+            EditExportedChatInviteCompletedSagaEvent>,
+        ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelCreatorChangedEvent>,
+        ISubscribeAsynchronousTo<ChannelAggregate, ChannelId, ChannelCreatorTransferedEvent>
 {
+    public async Task HandleAsync(
+        IDomainEvent<ApproveJoinChannelSaga, ApproveJoinChannelSagaId, ApproveJoinChannelCompletedSagaEvent>
+            domainEvent, CancellationToken cancellationToken)
+    {
+        var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
+            domainEvent.AggregateEvent.ChannelId, false, false);
+        var updates = new TUpdates
+        {
+            Updates = [],
+            Users = [],
+            Chats = [channel],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+
+        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
+
+        // After joining a supergroup, a service message will be sent, so there is no need to notify current joiner.
+        // After joining a channel, no service message will be sent, so it is necessary to notify the current joiner.
+        if (domainEvent.AggregateEvent.Approved && domainEvent.AggregateEvent.Broadcast)
+        {
+            var channelForJoinedMember = await chatConverterService.GetChannelAsync(
+                domainEvent.AggregateEvent.RequestInfo,
+                domainEvent.AggregateEvent.ChannelId, false, false);
+            var updatesForJoinedMember = new TUpdates
+            {
+                Updates =
+                [
+                    new TUpdateChannel
+                    {
+                        ChannelId = domainEvent.AggregateEvent.ChannelId
+                    }
+                ],
+                Users = [],
+                Chats = [channelForJoinedMember],
+                Date = DateTime.UtcNow.ToTimestamp()
+            };
+            await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.UserId.ToUserPeer(), updatesForJoinedMember);
+        }
+
+        await NotifyChannelAdminUpdatePendingJoinRequestsAsync(domainEvent.AggregateEvent.ChannelId);
+    }
+
     public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelAboutEditedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
@@ -64,25 +104,25 @@ public class ChannelDomainEventHandler(
         CancellationToken cancellationToken)
     {
         await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId);
+            domainEvent.AggregateEvent.ChannelId);
 
         var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
             domainEvent.AggregateEvent.ChannelId,
             false,
             false
         );
+
         var updates = new TUpdates
         {
-            Updates = new TVector<IUpdate>([
-                new TUpdateChannel
-                {
-                    ChannelId = domainEvent.AggregateEvent.ChannelId
-                }
-            ]),
-            Chats = new TVector<IChat>([channel]),
+            Updates = new TVector<IUpdate>(new TUpdateChannel
+            {
+                ChannelId = domainEvent.AggregateEvent.ChannelId
+            }),
+            Chats = new TVector<IChat>(channel),
             Users = [],
             Date = DateTime.UtcNow.ToTimestamp()
         };
+
         await PushMessageToPeerAsync(domainEvent.AggregateEvent.UserId.ToUserPeer(), updates);
     }
 
@@ -116,6 +156,7 @@ public class ChannelDomainEventHandler(
             AccessHash = domainEvent.AggregateEvent.AccessHash,
             Title = domainEvent.AggregateEvent.Title
         };
+
         var updates = new TUpdates
         {
             Updates = [],
@@ -123,18 +164,22 @@ public class ChannelDomainEventHandler(
             Chats = new TVector<IChat>(channelForbidden),
             Date = DateTime.UtcNow.ToTimestamp()
         };
+
         await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
         await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), updates);
+
         var updateChannel = new TUpdateChannel
         {
             ChannelId = domainEvent.AggregateEvent.ChannelId
         };
+
         var updatesChannel = new TUpdates
         {
             Updates = new TVector<IUpdate>(updateChannel),
             Users = [],
             Chats = new TVector<IChat>(channelForbidden)
         };
+
         await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.ChannelId.ToChannelPeer(), updatesChannel,
             excludeUserId: domainEvent.AggregateEvent.RequestInfo.UserId);
     }
@@ -142,108 +187,111 @@ public class ChannelDomainEventHandler(
     public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelNoForwardsChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        var updateChannel = new TUpdateChannel { ChannelId = domainEvent.AggregateEvent.ChannelId };
+        var requestInfo = domainEvent.AggregateEvent.RequestInfo;
+        var (channelReadModel, photoReadModel) = await GetChannelAndPhotoAsync(domainEvent.AggregateEvent.ChannelId);
+        // The rpc result carries the channel with the new noforwards flag, the other members get updateChannel
+        await NotifyUpdateChannelAsync(requestInfo, domainEvent.AggregateEvent.ChannelId,
+            channelReadModel: channelReadModel, channelPhotoReadModel: photoReadModel);
 
-        var updates = new TUpdates
-        {
-            Updates = new TVector<IUpdate>(updateChannel),
-            Users = [],
-            Chats = [],
-            Date = DateTime.UtcNow.ToTimestamp()
-        };
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-
-        await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo with { ReqMsgId = 0 },
-            domainEvent.AggregateEvent.ChannelId);
+        // The other devices of the owner are excluded from the member broadcast above
+        var updatesForOwner = updatesConverterService.ToChannelUpdates(requestInfo, channelReadModel, photoReadModel);
+        await PushUpdatesToPeerAsync(requestInfo.UserId.ToUserPeer(), updatesForOwner,
+            excludeAuthKeyId: requestInfo.PermAuthKeyId, skipSaveUpdates: true);
     }
 
     public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelSignatureChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-            domainEvent.AggregateEvent.ChannelId,
-            false,
-            false
-        );
+        var requestInfo = domainEvent.AggregateEvent.RequestInfo;
+        var (channelReadModel, photoReadModel) = await GetChannelAndPhotoAsync(domainEvent.AggregateEvent.ChannelId);
+        // The rpc result carries the channel with the new signature flags, the other members get updateChannel
+        await NotifyUpdateChannelAsync(requestInfo, domainEvent.AggregateEvent.ChannelId,
+            channelReadModel: channelReadModel, channelPhotoReadModel: photoReadModel);
 
-        var updates = new TUpdates
-        {
-            Chats = new TVector<IChat>(channel),
-            Users = [],
-            Updates = [],
-            Date = DateTime.UtcNow.ToTimestamp()
-        };
-
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-
-        await PushMessageToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), updates);
+        // The other devices of the requester are excluded from the member broadcast above
+        var updatesForRequester = updatesConverterService.ToChannelUpdates(requestInfo, channelReadModel, photoReadModel);
+        await PushUpdatesToPeerAsync(requestInfo.UserId.ToUserPeer(), updatesForRequester,
+            excludeAuthKeyId: requestInfo.PermAuthKeyId, skipSaveUpdates: true);
     }
 
     public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelTitleEditedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
         await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo with { ReqMsgId = 0 },
-                domainEvent.AggregateEvent.ChannelId);
+            domainEvent.AggregateEvent.ChannelId);
     }
 
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelUserNameChangedEvent> domainEvent,
+    public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelUserNameChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        return SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, new TBoolTrue());
+        var requestInfo = domainEvent.AggregateEvent.RequestInfo;
+        await SendRpcMessageToClientAsync(requestInfo, new TBoolTrue());
+
+        // Members refresh the channel (public link, username) through updateChannel
+        var channelId = domainEvent.AggregateEvent.ChannelId;
+        var channelReadModel = await channelAppService.GetAsync(channelId);
+        // The channel object carries per-user fields (creator, admin_rights), so creator and admins
+        // get their own copy; a generic copy would drop their rights on the client
+        var adminUserIds = channelReadModel.AdminList.Select(p => p.UserId)
+            .Append(channelReadModel.CreatorId)
+            .Distinct()
+            .ToList();
+        foreach (var adminUserId in adminUserIds)
+        {
+            var channelForAdmin = await chatConverterService.GetChannelAsync(
+                RequestInfo.Empty with { UserId = adminUserId }, channelId, false, false);
+            await PushUpdatesToPeerAsync(adminUserId.ToUserPeer(), CreateUpdateChannelUpdates(channelId, channelForAdmin));
+        }
+
+        var channel = await chatConverterService.GetChannelAsync(RequestInfo.Empty, channelId, false, false);
+        await PushUpdatesToPeerAsync(channelId.ToChannelPeer(), CreateUpdateChannelUpdates(channelId, channel),
+            excludeUserIds: adminUserIds);
     }
 
-    //public async Task HandleAsync(
-    //    IDomainEvent<ChannelAggregate, ChannelId, ChatInviteRequestPendingUpdatedEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    // We should notify all channel admins to approve the request after chatInvites imported 
-    //    var update = new TUpdatePendingJoinRequests
-    //    {
-    //        Peer = new TPeerChannel
-    //        {
-    //            ChannelId = domainEvent.AggregateEvent.ChannelId
-    //        },
-    //        RequestsPending = domainEvent.AggregateEvent.RequestsPending ?? 0,
-    //        RecentRequesters = new TVector<long>(domainEvent.AggregateEvent.RecentRequesters)
-    //    };
+    private static TUpdates CreateUpdateChannelUpdates(long channelId, IChat channel)
+    {
+        return new TUpdates
+        {
+            Updates = [new TUpdateChannel { ChannelId = channelId }],
+            Users = [],
+            Chats = [channel],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+    }
 
-    //    var updates = new TUpdates
-    //    {
-    //        Updates = new TVector<IUpdate>(update),
-    //        Chats = [],
-    //        Date = DateTime.UtcNow.ToTimestamp(),
-    //        Users = []
-    //    };
-
-    //    foreach (var userId in domainEvent.AggregateEvent.ChannelAdmins)
-    //    {
-    //        await PushMessageToPeerAsync(new Peer(PeerType.User, userId), updates);
-    //    }
-    //}
-
-    //public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChatJoinRequestHiddenEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    var update = new TUpdateChannel
-    //    {
-    //        ChannelId = domainEvent.AggregateEvent.ChannelId
-    //    };
-    //    var updates = new TUpdates
-    //    {
-    //        Chats = [],
-    //        Date = DateTime.UtcNow.ToTimestamp(),
-    //        Updates = new TVector<IUpdate>(update),
-    //        Users = []
-    //    };
-
-    //    return SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-    //}
-
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, DiscussionGroupUpdatedEvent> domainEvent,
+    public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, DiscussionGroupUpdatedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        return SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
+        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
             new TBoolTrue());
+
+        // linked_chat_id of the channel, the new and the old discussion group changed
+        await PushUpdateChannelToMembersAsync(domainEvent.AggregateEvent.BroadcastChannelId);
+        if (domainEvent.AggregateEvent.GroupChannelId.HasValue)
+        {
+            await PushUpdateChannelToMembersAsync(domainEvent.AggregateEvent.GroupChannelId.Value);
+        }
+
+        if (domainEvent.AggregateEvent.OldGroupChannelId.HasValue &&
+            domainEvent.AggregateEvent.OldGroupChannelId != domainEvent.AggregateEvent.GroupChannelId)
+        {
+            await PushUpdateChannelToMembersAsync(domainEvent.AggregateEvent.OldGroupChannelId.Value);
+        }
+    }
+
+    private async Task PushUpdateChannelToMembersAsync(long channelId, long? excludeAuthKeyId = null)
+    {
+        var updates = new TUpdates
+        {
+            Updates = [new TUpdateChannel { ChannelId = channelId }],
+            Users = [],
+            Chats = [],
+            Date = DateTime.UtcNow.ToTimestamp(),
+            Seq = 0
+        };
+
+        // Clients fetch the changed channel after updateChannel
+        await PushUpdatesToPeerAsync(channelId.ToChannelPeer(), updates, excludeAuthKeyId);
     }
 
     public async Task HandleAsync(
@@ -251,14 +299,102 @@ public class ChannelDomainEventHandler(
         CancellationToken cancellationToken)
     {
         await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId);
+            domainEvent.AggregateEvent.ChannelId);
     }
 
     public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, SlowModeChangedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
         await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId);
+            domainEvent.AggregateEvent.ChannelId);
+    }
+
+    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelCreatedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        chatEventCacheHelper.Add(domainEvent.AggregateEvent);
+        return Task.CompletedTask;
+    }
+    
+    public Task HandleAsync(
+        IDomainEvent<ChannelAggregate, ChannelId, ChannelParticipantsHiddenUpdatedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        return NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId);
+    }
+
+    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelJoinRequestUpdatedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        return NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId);
+    }
+
+    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelJoinToSendUpdatedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        return NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId);
+    }
+
+    public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelCreatorChangedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
+            domainEvent.AggregateEvent.ChannelId, false, false);
+        var updates = new TUpdates
+        {
+            Updates =
+            [
+                new TUpdateChannel
+                {
+                    ChannelId = domainEvent.AggregateEvent.ChannelId
+                }
+            ],
+            Users = [],
+            Chats = [channel],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+
+        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
+        var channelForNewCreator = await chatConverterService.GetChannelAsync(
+            RequestInfo.Empty with { UserId = domainEvent.AggregateEvent.NewCreatorId },
+            domainEvent.AggregateEvent.ChannelId, false, false);
+        var updatesForNewCreator = new TUpdates
+        {
+            Updates =
+            [
+                new TUpdateChannel
+                {
+                    ChannelId = domainEvent.AggregateEvent.ChannelId
+                }
+            ],
+            Users = [],
+            Chats = [channelForNewCreator],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+        await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.NewCreatorId.ToUserPeer(), updatesForNewCreator);
+    }
+
+    public async Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelCreatorTransferedEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        var newCreatorId = domainEvent.AggregateEvent.NewCreatorId;
+        var channelForNewCreator = await chatConverterService.GetChannelAsync(
+            RequestInfo.Empty with { UserId = newCreatorId },
+            domainEvent.AggregateEvent.ChannelId, false, false);
+        var updatesForNewCreator = new TUpdates
+        {
+            Updates =
+            [
+                new TUpdateChannel
+                {
+                    ChannelId = domainEvent.AggregateEvent.ChannelId
+                }
+            ],
+            Users = [],
+            Chats = [channelForNewCreator],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+        await PushUpdatesToPeerAsync(newCreatorId.ToUserPeer(), updatesForNewCreator);
     }
 
     public async Task HandleAsync(
@@ -280,7 +416,7 @@ public class ChannelDomainEventHandler(
             domainEvent.AggregateEvent.ChannelId,
             false,
             false);
-        if (channelForMember is ILayeredChannel layeredChannel)
+        if (channelForMember is TChannel layeredChannel)
         {
             layeredChannel.BannedRights = domainEvent.AggregateEvent.BannedRights.ToChatBannedRights();
             layeredChannel.AdminRights = null;
@@ -295,15 +431,6 @@ public class ChannelDomainEventHandler(
         });
     }
 
-    //public Task HandleAsync(
-    //    IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberJoinedEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    return SendChannelUpdatedRpcResultAndNotifyChannelMembersAsync(domainEvent.AggregateEvent.ChannelId,
-    //        domainEvent.AggregateEvent.MemberUserId, domainEvent.AggregateEvent.RequestInfo,
-    //        domainEvent.AggregateEvent.Date);
-    //}
-
     public async Task HandleAsync(
         IDomainEvent<ChannelMemberAggregate, ChannelMemberId, ChannelMemberLeftEvent> domainEvent,
         CancellationToken cancellationToken)
@@ -316,16 +443,19 @@ public class ChannelDomainEventHandler(
 
         var updates = new TUpdates
         {
-            Updates = [new TUpdateChannel
-            {
-                ChannelId = domainEvent.AggregateEvent.ChannelId
-            }],
+            Updates =
+            [
+                new TUpdateChannel
+                {
+                    ChannelId = domainEvent.AggregateEvent.ChannelId
+                }
+            ],
             Users = [],
             Chats = [channel]
         };
         await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
         await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), updates,
-            excludeAuthKeyId: domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId);
+            domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId);
     }
 
     public Task HandleAsync(IDomainEvent<ChatInviteAggregate, ChatInviteId, ChatInviteCreatedEvent> domainEvent,
@@ -348,6 +478,70 @@ public class ChannelDomainEventHandler(
             };
 
             await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, rpcError);
+        }
+    }
+
+    public Task HandleAsync(
+        IDomainEvent<EditExportedChatInviteSaga, EditExportedChatInviteSagaId, EditExportedChatInviteCompletedSagaEvent>
+            domainEvent, CancellationToken cancellationToken)
+    {
+        var aggregateEvent = domainEvent.AggregateEvent.ChatInviteEditedEvent;
+        var requestInfo = domainEvent.AggregateEvent.ChatInviteEditedEvent.RequestInfo;
+        if (aggregateEvent is { Permanent: true, Revoked: true })
+        {
+            var invite = chatInviteExportedConverterService
+                .ToExportedChatInvite(domainEvent.AggregateEvent.ChatInviteEditedEvent,
+                    domainEvent.AggregateEvent.ChatInviteEditedEvent.Hash);
+            var newInvite = chatInviteExportedConverterService
+                .ToExportedChatInvite(domainEvent.AggregateEvent.ChatInviteEditedEvent,
+                    domainEvent.AggregateEvent.ChatInviteEditedEvent.NewHash!);
+            newInvite.Revoked = false;
+
+            var exportedChatInvite = new TExportedChatInviteReplaced
+            {
+                Invite = invite,
+                NewInvite = newInvite,
+                Users = []
+            };
+
+            return SendRpcMessageToClientAsync(requestInfo, exportedChatInvite);
+        }
+        else
+        {
+            var invite = chatInviteExportedConverterService
+                .ToExportedChatInvite(aggregateEvent, aggregateEvent.Hash);
+
+            var exportedChatInvite = new TExportedChatInvite
+            {
+                Invite = invite,
+                Users = []
+            };
+
+            return SendRpcMessageToClientAsync(requestInfo, exportedChatInvite);
+        }
+    }
+
+    public async Task HandleAsync(
+        IDomainEvent<ImportChatInviteSaga, ImportChatInviteSagaId, ImportChatInviteCompletedSagaEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        if (domainEvent.AggregateEvent.Broadcast)
+        {
+            var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
+                domainEvent.AggregateEvent.ChannelId, false, false);
+            var updates = new TUpdates
+            {
+                Updates = [],
+                Users = [],
+                Chats = [channel],
+                Date = DateTime.UtcNow.ToTimestamp()
+            };
+            var result = new TChatInviteJoinResultOk
+            {
+                Updates = updates
+            };
+
+            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, result);
         }
     }
 
@@ -395,131 +589,53 @@ public class ChannelDomainEventHandler(
                     inviteToChannelDefaultPts
                 );
             }
-
-            // Notify all bots
-            if (item.Item1.Bots.Count > 0)
-            {
-                var updatesForBots = await CreateUpdateChannelParticipantUpdatesAsync(domainEvent.AggregateEvent);
-                foreach (var botUserId in item.Item1.Bots)
-                {
-                    await PushUpdatesToPeerAsync(botUserId.ToUserPeer(), updatesForBots);
-                }
-            }
         }
     }
 
-    private async Task<IUpdates> CreateUpdateChannelParticipantUpdatesAsync(InviteToChannelCompletedSagaEvent aggregateEvent)
-    {
-        var date = DateTime.UtcNow.ToTimestamp();
-
-        var updates = new TUpdates
-        {
-            Updates = [],
-            Users = [],
-            Chats = [],
-            Date = date,
-        };
-        foreach (var userId in aggregateEvent.MemberUserIds)
-        {
-            var updateChannelParticipant = new TUpdateChannelParticipant
-            {
-                ChannelId = aggregateEvent.ChannelId,
-                Date = date,
-                UserId = userId,
-                ViaChatlist = false,
-                NewParticipant = new TChannelParticipant
-                {
-                    UserId = userId,
-                    Date = date
-                }
-            };
-
-            switch (aggregateEvent.ChatJoinType)
-            {
-                case ChatJoinType.InvitedByAdmin:
-                case ChatJoinType.ByRequest:
-                    updateChannelParticipant.ActorId = aggregateEvent.RequestInfo.UserId;
-
-                    break;
-                case ChatJoinType.BySelf:
-                case ChatJoinType.ByChatInvite:
-                    updateChannelParticipant.ActorId = userId;
-
-                    break;
-            }
-
-            updates.Updates.Add(updateChannelParticipant);
-        }
-
-        var channel = await chatConverterService.GetChannelAsync(RequestInfo.Empty, aggregateEvent.ChannelId, false,
-            false);
-        updates.Chats.Add(channel);
-
-        var userReadModels = await userAppService.GetListAsync(aggregateEvent.MemberUserIds.ToList());
-        var photoReadModels = await photoAppService.GetPhotosAsync(userReadModels);
-
-        var users = await userConverterService.ToUserListAsync(RequestInfo.Empty, userReadModels, photoReadModels, [], []);
-
-        updates.Users = new TVector<IUser>(users);
-
-        return updates;
-    }
-
-    //public async Task HandleAsync(
-    //    IDomainEvent<UpdatePinnedMessageSaga, UpdatePinnedMessageSagaId, UpdatePinnedMessageCompletedSagaEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    var r = updatesConverterService.ToSelfUpdatePinnedMessageUpdates(domainEvent.AggregateEvent);
-    //    if (domainEvent.AggregateEvent.PmOneSide || domainEvent.AggregateEvent.ShouldReplyRpcResult)
-    //    {
-    //        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-    //            r,
-    //            domainEvent.AggregateEvent.SenderPeerId,
-    //            domainEvent.AggregateEvent.Pts,
-    //            domainEvent.AggregateEvent.ToPeer.PeerType
-    //        );
-    //        await PushUpdatesToPeerAsync(
-    //            new Peer(PeerType.User, domainEvent.AggregateEvent.OwnerPeerId),
-    //            r,
-    //            pts: domainEvent.AggregateEvent.Pts);
-    //    }
-
-    //    var updates = updatesConverterService.ToUpdatePinnedMessageUpdates(domainEvent.AggregateEvent);
-    //    if (domainEvent.AggregateEvent.ToPeer.PeerType == PeerType.Channel)
-    //    {
-    //        //var (channelReadModel, photoReadModel) =
-    //        //    await GetChannelAsync(domainEvent.AggregateEvent.ToPeer.PeerId);
-    //    }
-
-    //    await PushUpdatesToPeerAsync(
-    //        domainEvent.AggregateEvent.ToPeer.PeerType == PeerType.Channel
-    //            ? new Peer(PeerType.Channel, domainEvent.AggregateEvent.OwnerPeerId)
-    //            : new Peer(PeerType.User, domainEvent.AggregateEvent.OwnerPeerId),
-    //        updates,
-    //        excludeUserId: domainEvent.AggregateEvent.SenderPeerId,
-    //        pts: domainEvent.AggregateEvent.Pts
-    //    );
-
-    //    if (domainEvent.AggregateEvent.ToPeer.PeerType == PeerType.Channel)
-    //    {
-    //        await NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-    //            domainEvent.AggregateEvent.ToPeer.PeerId);
-    //    }
-    //}
-
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelCreatedEvent> domainEvent,
+    public async Task HandleAsync(
+        IDomainEvent<JoinChannelAggregate, JoinChannelId, JoinChannelRequestCreatedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        chatEventCacheHelper.Add(domainEvent.AggregateEvent);
-        return Task.CompletedTask;
+        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
+            RpcErrors.RpcErrors400.InviteRequestSent.ToRpcError());
+        var channelId = domainEvent.AggregateEvent.ChannelId;
+        await NotifyChannelAdminUpdatePendingJoinRequestsAsync(channelId);
     }
 
-    //public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, StartInviteToChannelEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    chatEventCacheHelper.Add(domainEvent.AggregateEvent);
-    //    return Task.CompletedTask;
-    //}
+    public async Task HandleAsync(
+        IDomainEvent<JoinChannelSaga, JoinChannelSagaId, JoinChannelCompletedSagaEvent> domainEvent,
+        CancellationToken cancellationToken)
+    {
+        if (domainEvent.AggregateEvent.Broadcast)
+        {
+            var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
+                domainEvent.AggregateEvent.ChannelId, false, false);
+            var updates = new TUpdates
+            {
+                Updates =
+                [
+                    new TUpdateChannel
+                    {
+                        ChannelId = domainEvent.AggregateEvent.ChannelId
+                    }
+                ],
+                Users = [],
+                Chats = [channel],
+                Date = DateTime.UtcNow.ToTimestamp()
+            };
+
+            // channels.joinChannel returns messages.ChatInviteJoinResult in the latest layer;
+            // a bare Updates object fails to parse on the client and the join button stays visible
+            var joinResult = new TChatInviteJoinResultOk
+            {
+                Updates = updates
+            };
+
+            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, joinResult);
+            await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), updates,
+                excludeAuthKeyId: domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId);
+        }
+    }
 
     private async Task<(IChannelReadModel, IPhotoReadModel?)> GetChannelAndPhotoAsync(long channelId)
     {
@@ -546,14 +662,9 @@ public class ChannelDomainEventHandler(
             channelPhotoReadModel = item.Item2;
         }
 
-        var selfUserId = requestInfo.UserId;
-        if (memberUserId != 0)
-        {
-            selfUserId = memberUserId;
-        }
-
         var updates = updatesConverterService.ToChannelUpdates(requestInfo, channelReadModel, channelPhotoReadModel);
-        var updatesForMember = updatesConverterService.ToChannelUpdates(RequestInfo.Empty with { UserId = memberUserId }, channelReadModel, channelPhotoReadModel);
+        var updatesForMember = updatesConverterService.ToChannelUpdates(
+            RequestInfo.Empty with { UserId = memberUserId }, channelReadModel, channelPhotoReadModel);
 
         await SendRpcMessageToClientAsync(requestInfo, updates);
         if (memberUserId != 0)
@@ -570,81 +681,6 @@ public class ChannelDomainEventHandler(
                 excludeUserId: requestInfo.UserId
             );
         }
-    }
-
-    private async Task SendChannelUpdatedRpcResultAndNotifyChannelMembersAsync(long channelId,
-                long channelMemberUserId,
-        RequestInfo requestInfo,
-        int date
-    )
-    {
-        var channel =
-            await chatConverterService.GetChannelAsync(requestInfo with { UserId = channelMemberUserId }, channelId, false, false);
-
-        var updates = new TUpdates
-        {
-            Chats = new TVector<IChat>(channel),
-            Date = date,
-            Seq = 0,
-            Users = [],
-            Updates = []
-        };
-
-        await SendRpcMessageToClientAsync(requestInfo, updates);
-        await NotifyUpdateChannelAsync(requestInfo with { ReqMsgId = 0 }, channelId);
-    }
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelParticipantsHiddenUpdatedEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        return NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId);
-    }
-    public Task HandleAsync(IDomainEvent<ChannelAggregate, ChannelId, ChannelJoinRequestUpdatedEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        return NotifyUpdateChannelAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.ChannelId);
-    }
-    public async Task HandleAsync(
-        IDomainEvent<JoinChannelAggregate, JoinChannelId, JoinChannelRequestCreatedEvent> domainEvent,
-        CancellationToken cancellationToken)
-    {
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-            RpcErrors.RpcErrors400.InviteRequestSent.ToRpcError());
-        var channelId = domainEvent.AggregateEvent.ChannelId;
-        await NotifyChannelAdminUpdatePendingJoinRequestsAsync(channelId);
-    }
-
-    public async Task HandleAsync(IDomainEvent<ApproveJoinChannelSaga, ApproveJoinChannelSagaId, ApproveJoinChannelCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-            domainEvent.AggregateEvent.ChannelId, false, false);
-        var updates = new TUpdates
-        {
-            Updates = [],
-            Users = [],
-            Chats = [channel],
-            Date = DateTime.UtcNow.ToTimestamp()
-        };
-
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-
-        // After joining a supergroup, a service message will be sent, so there is no need to notify current joiner.
-        // After joining a channel, no service message will be sent, so it is necessary to notify the current joiner.
-        if (domainEvent.AggregateEvent.Approved && domainEvent.AggregateEvent.Broadcast)
-        {
-            var channelForJoinedMember = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId, false, false);
-            var updatesForJoinedMember = new TUpdates
-            {
-                Updates = [new TUpdateChannel
-                {
-                    ChannelId=domainEvent.AggregateEvent.ChannelId
-                }],
-                Users = [],
-                Chats = [channelForJoinedMember],
-                Date = DateTime.UtcNow.ToTimestamp()
-            };
-            await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.UserId.ToUserPeer(), updatesForJoinedMember);
-        }
-
-        await NotifyChannelAdminUpdatePendingJoinRequestsAsync(domainEvent.AggregateEvent.ChannelId);
     }
 
     private async Task NotifyChannelAdminUpdatePendingJoinRequestsAsync(long channelId)
@@ -676,84 +712,6 @@ public class ChannelDomainEventHandler(
             {
                 await PushUpdatesToPeerAsync(chatAdmin.UserId.ToUserPeer(), updates);
             }
-        }
-    }
-
-    public async Task HandleAsync(IDomainEvent<ImportChatInviteSaga, ImportChatInviteSagaId, ImportChatInviteCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        // Notify only the joining user when they join a channel. In supergroups, a join notification will be sent to everyone.
-        if (domainEvent.AggregateEvent.Broadcast)
-        {
-            var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId, false, false);
-            var updates = new TUpdates
-            {
-                Updates = [],
-                Users = [],
-                Chats = [channel],
-                Date = DateTime.UtcNow.ToTimestamp()
-            };
-
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-        }
-    }
-
-    public async Task HandleAsync(IDomainEvent<JoinChannelSaga, JoinChannelSagaId, JoinChannelCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        if (domainEvent.AggregateEvent.Broadcast)
-        {
-            var channel = await chatConverterService.GetChannelAsync(domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.ChannelId, false, false);
-            var updates = new TUpdates
-            {
-                Updates = [new TUpdateChannel
-                {
-                    ChannelId=domainEvent.AggregateEvent.ChannelId
-                }],
-                Users = [],
-                Chats = [channel],
-                Date = DateTime.UtcNow.ToTimestamp()
-            };
-
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
-        }
-    }
-
-    public Task HandleAsync(IDomainEvent<EditExportedChatInviteSaga, EditExportedChatInviteSagaId, EditExportedChatInviteCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var aggregateEvent = domainEvent.AggregateEvent.ChatInviteEditedEvent;
-        var requestInfo = domainEvent.AggregateEvent.ChatInviteEditedEvent.RequestInfo;
-        if (aggregateEvent is { Permanent: true, Revoked: true })
-        {
-            var invite = chatInviteExportedConverterService
-                .ToExportedChatInvite(domainEvent.AggregateEvent.ChatInviteEditedEvent,
-                    domainEvent.AggregateEvent.ChatInviteEditedEvent.Hash);
-            var newInvite = chatInviteExportedConverterService
-                .ToExportedChatInvite(domainEvent.AggregateEvent.ChatInviteEditedEvent,
-                    domainEvent.AggregateEvent.ChatInviteEditedEvent.NewHash!);
-            newInvite.Revoked = false;
-
-            var exportedChatInvite = new TExportedChatInviteReplaced
-            {
-                Invite = invite,
-                NewInvite = newInvite,
-                Users = []
-            };
-
-            return SendRpcMessageToClientAsync(requestInfo, exportedChatInvite);
-        }
-        else
-        {
-            var invite = chatInviteExportedConverterService
-                .ToExportedChatInvite(aggregateEvent, aggregateEvent.Hash);
-
-            var exportedChatInvite = new TExportedChatInvite
-            {
-                Invite = invite,
-                Users = []
-            };
-
-            return SendRpcMessageToClientAsync(requestInfo, exportedChatInvite);
         }
     }
 }

@@ -14,7 +14,6 @@ global using MyTelegram.Domain.Aggregates.PeerNotifySetting;
 global using MyTelegram.Domain.Aggregates.PeerSetting;
 global using MyTelegram.Domain.Aggregates.Photo;
 global using MyTelegram.Domain.Aggregates.Poll;
-global using MyTelegram.Domain.Aggregates.Pts;
 global using MyTelegram.Domain.Aggregates.PushDevice;
 global using MyTelegram.Domain.Aggregates.RpcResult;
 global using MyTelegram.Domain.Aggregates.Updates;

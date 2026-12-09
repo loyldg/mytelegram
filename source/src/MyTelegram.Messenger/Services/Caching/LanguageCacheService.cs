@@ -46,7 +46,7 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
             .ToDictionary(k => GetLanguagePack(k.Key),
                 v => v.ToFrozenDictionary(x => GetLanguageTextKey(x.LanguageCode, x.Platform, false)));
         _languageReadModels = groupedLanguages.ToFrozenDictionary();
-        logger.LogInformation("Loading all languages completed, count: {Count}", languages.Count);
+        logger.LanguagesLoaded(languages.Count);
     }
 
     public async Task LoadAllLanguageTextAsync()
@@ -66,7 +66,7 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
             .ToFrozenDictionary(k => GetLanguageTextKey(k.Key.LanguageCode, k.Key.Platform, false),
                 v => v.ToDictionary(k1 => k1.Key, v1 => v1));
         sw.Stop();
-        logger.LogInformation("Loading all language texts completed, count: {Count}, time: {TimeSpan}", languageTexts.Count, sw.Elapsed);
+        logger.LanguageTextsLoaded(languageTexts.Count, sw.Elapsed);
     }
 
     private string GetLanguageTextKey(string languageCode, string languagePack, bool removeSuffix = true)
@@ -89,6 +89,9 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
                 break;
             case DeviceType.AndroidX:
                 langPack = "android_x";
+                break;
+            case DeviceType.WebK:
+                langPack = "webk";
                 break;
         }
 

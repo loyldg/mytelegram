@@ -28,7 +28,7 @@ internal sealed class GetLangPackHandler(ILanguageCacheService languageCacheServ
             FromVersion = 0,
             LangCode = obj.LangCode,
             Version = languageReadModel!.LanguageVersion,
-            Strings = langPackStringConverterService.ToLangPackStrings(texts)
+            Strings = langPackStringConverterService.ToLangPackStrings(texts).ToVector()
         };
         return langPackDifference;
     }

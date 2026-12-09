@@ -48,9 +48,7 @@ builder.UseSerilog((context,
 builder.ConfigureServices((context,
     services) =>
 {
-    services.Configure<TwilioSmsOptions>(context.Configuration.GetRequiredSection("TwilioSms"));
-
-    services.AddMyTelegramSmsSender();
+    // SMS provider implementations (e.g. Twilio) are not included in the open-source edition.
 #if USE_REDIS_EVENTBUS
     services.AddMyTelegramRedisEventBus(context.Configuration);
 #else
@@ -60,5 +58,16 @@ builder.ConfigureServices((context,
 
 var app = builder.Build();
 
-
-await app.RunAsync();
+try
+{
+    await app.RunAsync();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

@@ -3,7 +3,6 @@
 namespace MyTelegram.Messenger.TLObjectConverters.Mappers;
 
 public class CustomObjectMapper : ILayeredMapper,
-    IObjectMapper<IPtsReadModel, TState>,
     IObjectMapper<SearchGlobalInput, GetMessagesQuery>,
     IObjectMapper<SearchInput, GetMessagesQuery>,
     IObjectMapper<GetHistoryInput, GetMessagesQuery>,
@@ -43,7 +42,7 @@ public class CustomObjectMapper : ILayeredMapper,
             MessageType.Unknown,
             null,
             source.MessageIdList,
-            0,
+            source.ChannelHistoryMinId,
             source.Limit,
             null,
             source.Peer,
@@ -63,29 +62,15 @@ public class CustomObjectMapper : ILayeredMapper,
             MessageType.Unknown,
             null,
             [],
-            0,
+            source.ChannelHistoryMinId,
             source.Limit,
             null,
             null,
             source.SelfUserId,
             0,
-            source.ReplyToMsgId);
-    }
-
-    public TState Map(IPtsReadModel source)
-    {
-        return Map(source, new TState());
-    }
-
-    public TState Map(IPtsReadModel source,
-        TState destination)
-    {
-        destination.Date = source.Date;
-        destination.Pts = source.Pts;
-        destination.Qts = source.Qts;
-        destination.UnreadCount = source.UnreadCount;
-
-        return destination;
+            ReplyToMsgId: source.ReplyToMsgId,
+            TopMsgId: source.TopMsgId
+            );
     }
 
     public GetMessagesQuery Map(SearchGlobalInput source)
@@ -109,7 +94,11 @@ public class CustomObjectMapper : ILayeredMapper,
                 BroadcastsOnly: source.BroadcastsOnly,
                 GroupsOnly: source.GroupsOnly,
                 UsersOnly: source.UsersOnly,
-                Tokens: source.Tokens
+                Tokens: source.Tokens,
+                SearchFilter: source.SearchFilter,
+                HasFolderFilter: source.HasFolderFilter,
+                FolderUserPeerIds: source.FolderUserPeerIds,
+                ExcludedFolderUserPeerIds: source.ExcludedFolderUserPeerIds
             )
         {
             IsSearchGlobal = source.IsSearchGlobal,
@@ -129,13 +118,16 @@ public class CustomObjectMapper : ILayeredMapper,
             source.MessageType,
             source.Q,
             [],
-            0,
+            source.ChannelHistoryMinId,
             source.Limit,
             null,
             source.Peer,
             source.SelfUserId,
             0,
-            Tokens: source.Tokens
+            TopMsgId: source.TopMsgId,
+            Tokens: source.Tokens,
+            SearchFilter: source.SearchFilter,
+            FromPeerId: source.FromPeerId
             );
     }
 }

@@ -1,30 +1,8 @@
 ﻿namespace MyTelegram.Messenger.Services.Impl;
 
 public class UserAppService(IQueryProcessor queryProcessor,
-    IReadModelCacheHelper<IUserReadModel> userReadModelCacheHelper,
-    IReadModelCacheHelper<IUserFullReadModel> userFullReadModelCacheHelper) : ReadModelWithCacheAppService<IUserReadModel>(userReadModelCacheHelper), IUserAppService, ITransientDependency
+    IReadModelCacheHelper<IUserReadModel> userReadModelCacheHelper) : ReadModelWithCacheAppService<IUserReadModel>(userReadModelCacheHelper), IUserAppService, ITransientDependency
 {
-    public async Task CheckAccountPremiumStatusAsync(long userId)
-    {
-        var userReadModel = await queryProcessor.ProcessAsync(new GetUserByIdQuery(userId));
-        if (userReadModel == null)
-        {
-            RpcErrors.RpcErrors400.UserIdInvalid.ThrowRpcError();
-        }
-
-        if (!userReadModel.Premium)
-        {
-            RpcErrors.RpcErrors400.PremiumAccountRequired.ThrowRpcError();
-        }
-    }
-
-
-    public Task<IUserFullReadModel?> GetUserFullAsync(long userId)
-    {
-        return userFullReadModelCacheHelper.GetOrCreateAsync(userId,
-            () => queryProcessor.ProcessAsync(new GetUserFullQuery(userId)), p => p.Id);
-    }
-
     public override async Task<IUserReadModel> GetAsync(long id, bool throwIfNotExists = true)
     {
         var userReadModel = await base.GetAsync(id, false);
@@ -41,7 +19,7 @@ public class UserAppService(IQueryProcessor queryProcessor,
             }
         }
 
-        return userReadModel;
+        return userReadModel!;
     }
 
     protected override Task<IUserReadModel?> GetReadModelAsync(long id)

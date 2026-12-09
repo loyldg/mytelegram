@@ -1,6 +1,7 @@
-namespace MyTelegram.Messenger.Converters.TLObjects.Interfaces;
+﻿namespace MyTelegram.Messenger.Converters.TLObjects.Interfaces;
+
 public interface ILangPackStringConverter : ILayeredConverter
 {
-    ILangPackString ToLangPackString(LanguageTextItem item);
-    TVector<ILangPackString> ToLangPackStrings(IReadOnlyCollection<LanguageTextItem> items);
+    ILangPackString ToLanguage(LanguageTextItem languageTextItem);
+    List<ILangPackString> ToLanguageList(IEnumerable<LanguageTextItem> languageTextItems);
 }

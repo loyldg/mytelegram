@@ -10,35 +10,35 @@ public class DeleteExpiredRpcResultBackgroundService(ICommandBus commandBus,
 {
     private readonly int _pageSize = 5000;
     private static readonly int IntervalSeconds = 300;
-    private readonly PeriodicTimer _timer = new(TimeSpan.FromSeconds(IntervalSeconds));
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (await _timer.WaitForNextTickAsync(stoppingToken))
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(IntervalSeconds));
+        while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            await DeleteExpiredRpcResultAsync();
+            await DeleteExpiredRpcResultAsync(stoppingToken);
         }
     }
 
-    private async Task DeleteExpiredRpcResultAsync()
+    private async Task DeleteExpiredRpcResultAsync(CancellationToken cancellationToken)
     {
         try
         {
             var minDate = DateTime.UtcNow.AddMinutes(-options.CurrentValue.RpcResultExpirationMinutes).ToTimestamp();
-            var items = await queryProcessor.ProcessAsync(new GetRpcResultListQuery(minDate, _pageSize));
+            var items = await queryProcessor.ProcessAsync(new GetRpcResultListQuery(minDate, _pageSize), cancellationToken);
             foreach (var item in items)
             {
                 var command = new DeleteRpcResultCommand(RpcResultId.Create(item.UserId, item.ReqMsgId));
-                await commandBus.PublishAsync(command, CancellationToken.None);
+                await commandBus.PublishAsync(command, cancellationToken);
             }
 
             if (items.Count > 0)
             {
-                logger.LogInformation("Delete RpcResult successfully, count: {Count}", items.Count);
+                logger.ExpiredRpcResultsDeleted(items.Count);
             }
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "DeleteExpiredRpcResultAsync error");
+            logger.ExpiredRpcResultsDeleteFailed(ex);
         }
     }
 }

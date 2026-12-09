@@ -7,21 +7,18 @@ public abstract class DomainEventHandlerBase(
     IObjectMessageSender objectMessageSender,
     ICommandBus commandBus,
     IIdGenerator idGenerator,
-    IAckCacheService ackCacheService
+    IUpdateLogWriter updateLogWriter,
+    ILogger? logger = null
 )
 {
-    protected Task AddRpcGlobalSeqNoForAuthKeyIdAsync(
-        long reqMsgId,
-        long selfUserId,
-        long globalSeqNo
-    )
+    protected static long? GetExcludeAuthKeyId(RequestInfo requestInfo)
     {
-        return ackCacheService.AddRpcPtsToCacheAsync(
-            reqMsgId,
-            0,
-            globalSeqNo,
-            new Peer(PeerType.User, selfUserId)
-        );
+        if (requestInfo.PermAuthKeyId != 0)
+        {
+            return requestInfo.PermAuthKeyId;
+        }
+
+        return requestInfo.AuthKeyId != 0 ? requestInfo.AuthKeyId : null;
     }
 
     protected async Task PushUpdatesToChannelMemberAsync(
@@ -37,10 +34,9 @@ public abstract class DomainEventHandlerBase(
         bool skipSaveUpdates = false
     )
     {
-        var globalSeqNo = 0L;
         if (!skipSaveUpdates)
         {
-            globalSeqNo = await SavePushUpdatesAsync(
+            updates = await SavePushUpdatesAsync(
                 channelPeer.PeerId,
                 updates,
                 pts,
@@ -60,8 +56,7 @@ public abstract class DomainEventHandlerBase(
             excludeUserId,
             onlySendToUserId,
             onlySendToThisAuthKeyId,
-            pts,
-            globalSeqNo: globalSeqNo
+            pts
         );
     }
 
@@ -78,7 +73,7 @@ public abstract class DomainEventHandlerBase(
         long? senderUserId = null
     )
     {
-        var globalSeqNo = await SavePushUpdatesAsync(
+        updates = await SavePushUpdatesAsync(
             channelId,
             updates,
             pts,
@@ -95,8 +90,7 @@ public abstract class DomainEventHandlerBase(
             excludeUserId,
             onlySendToUserId,
             onlySendToThisAuthKeyId,
-            pts,
-            globalSeqNo: globalSeqNo
+            pts
         );
     }
 
@@ -115,7 +109,6 @@ public abstract class DomainEventHandlerBase(
         List<long>? excludeUserIds = null
     )
     {
-        long globalSeqNo = 0;
         List<long>? users = null;
         List<long>? chats = null;
         if (toPeer.PeerType == PeerType.User)
@@ -133,7 +126,7 @@ public abstract class DomainEventHandlerBase(
 
         if (!skipSaveUpdates)
         {
-            globalSeqNo = await SavePushUpdatesAsync(
+            updates = await SavePushUpdatesAsync(
                 toPeer.PeerId,
                 updates,
                 pts,
@@ -155,7 +148,6 @@ public abstract class DomainEventHandlerBase(
             onlySendToUserId,
             onlySendToThisAuthKeyId,
             pts,
-            globalSeqNo: globalSeqNo,
             pushData: pushData,
             excludeUserIds: excludeUserIds
         );
@@ -172,7 +164,12 @@ public abstract class DomainEventHandlerBase(
         return SendRpcMessageToClientAsync(requestInfo, updates, selfUserId, pts, toPeer.PeerType);
     }
 
-    protected async Task<long> SavePushUpdatesAsync(
+    /// <summary>
+    /// Writes the pts-consuming updates to the update log of the owner (a user box or a channel box) before they are
+    /// pushed. A failure is thrown: the updates are not pushed and the domain event is delivered again.
+    /// </summary>
+    /// <returns>The updates to push, with the seq of the owner when they changed its account state.</returns>
+    protected Task<IUpdates> SavePushUpdatesAsync(
         long ownerPeerId,
         IUpdates updates,
         int pts,
@@ -186,97 +183,23 @@ public abstract class DomainEventHandlerBase(
         int? messageId = null
     )
     {
-        var userIds = users;
-        var chatIds = chats;
-        var date = DateTime.UtcNow.ToTimestamp();
-        IUpdate[]? allUpdates = null;
-        switch (updates)
+        if (excludeAuthKeyId is not (null or 0) && HasSecretChatUpdate(updates))
         {
-            case TUpdates updates1:
-                allUpdates = updates1.Updates.ToArray();
-                date = updates1.Date;
-                if (updates1.Users.Count > 0)
-                {
-                    userIds ??= [];
-                    userIds.AddRange(updates1.Users.Select(p => p.Id));
-                }
-
-                if (updates1.Chats.Count > 0)
-                {
-                    chatIds ??= [];
-                    chatIds.AddRange(updates1.Chats.Select(p => p.Id));
-                }
-
-                foreach (var update in updates1.Updates)
-                {
-                    if (update is TUpdateMessageID updateMessageId)
-                    {
-                        messageId = updateMessageId.Id;
-                        break;
-                    }
-
-                    if (update is TUpdateNewMessage updateNewMessage)
-                    {
-                        messageId = updateNewMessage.Message.Id;
-                        break;
-                    }
-
-                    if (update is TUpdateNewChannelMessage updateNewChannelMessage)
-                    {
-                        messageId = updateNewChannelMessage.Message.Id;
-                        break;
-                    }
-                }
-
-                break;
-            case TUpdateShort updateShort:
-                date = updateShort.Date;
-                allUpdates = [updateShort.Update];
-                break;
-            case TUpdateShortChatMessage updateShortChatMessage:
-                date = updateShortChatMessage.Date;
-                messageId = updateShortChatMessage.Id;
-                updatesType = UpdatesType.NewMessages;
-
-                break;
-            case TUpdateShortMessage updateShortMessage:
-                date = updateShortMessage.Date;
-                messageId = updateShortMessage.Id;
-                updatesType = UpdatesType.NewMessages;
-                break;
-            case TUpdateShortSentMessage updateShortSentMessage:
-                date = updateShortSentMessage.Date;
-                messageId = updateShortSentMessage.Id;
-                updatesType = UpdatesType.NewMessages;
-                break;
-            case TUpdatesTooLong:
-                return 0;
+            return updateLogWriter.WriteUpdatesAsync(ownerPeerId, updates, onlySendToUserId, users, chats,
+                CancellationToken.None, onlySendToThisAuthKeyId, excludeAuthKeyId);
         }
 
-        var globalSeqNo = await idGenerator.NextLongIdAsync(IdType.GlobalSeqNo);
-
-        _ = Task.Run(() =>
-        {
-            var command = new CreateUpdatesCommand(
-                UpdatesId.New,
-                ownerPeerId,
-                excludeAuthKeyId,
-                excludeUserId,
-                onlySendToUserId,
-                onlySendToThisAuthKeyId,
-                updatesType,
-                pts,
-                messageId,
-                date,
-                globalSeqNo,
-                allUpdates,
-                userIds,
-                chatIds
-            );
-            commandBus.PublishAsync(command);
-        });
-        return globalSeqNo;
+        return updateLogWriter.WriteUpdatesAsync(ownerPeerId, updates, onlySendToUserId, users, chats,
+            onlyVisibleToAuthKeyId: onlySendToThisAuthKeyId);
     }
+
+    private static bool HasSecretChatUpdate(IUpdates updates) => updates switch
+    {
+        TUpdateShort { Update: TUpdateEncryption } => true,
+        TUpdates tUpdates => tUpdates.Updates.Any(u => u is TUpdateEncryption),
+        TUpdatesCombined updatesCombined => updatesCombined.Updates.Any(u => u is TUpdateEncryption),
+        _ => false
+    };
 
     protected async Task PushMessageToPeerAsync<TData>(
         Peer toPeer,
@@ -293,10 +216,10 @@ public abstract class DomainEventHandlerBase(
     )
         where TData : IObject
     {
-        var globalSeqNo = 0L;
+        IObject dataToPush = data;
         if (data is IUpdates updates)
         {
-            globalSeqNo = await SavePushUpdatesAsync(
+            dataToPush = await SavePushUpdatesAsync(
                 toPeer.PeerId,
                 updates,
                 pts,
@@ -308,32 +231,45 @@ public abstract class DomainEventHandlerBase(
         }
         await objectMessageSender.PushMessageToPeerAsync(
             toPeer,
-            data,
+            dataToPush,
             excludeAuthKeyId,
             excludeUserId,
             onlySendToUserId,
             onlySendToThisAuthKeyId,
             pts,
-            globalSeqNo: globalSeqNo,
             pushData: pushData,
             excludeUserIds: excludeUserIds
         );
     }
 
-    protected Task PushMessageToAuthKeyIdAsync<TData>(
+    protected async Task PushMessageToAuthKeyIdAsync<TData>(
         Peer toPeer,
         TData data,
         long authKeyId,
         int? qts = null,
-        UpdatesType updatesType = UpdatesType.Updates
+        UpdatesType updatesType = UpdatesType.Updates,
+        PushData? pushData = null
     )
         where TData : IObject
     {
-        return objectMessageSender.PushMessageToPeerAsync(
+        IObject dataToPush = data;
+        if (data is IUpdates updates)
+        {
+            dataToPush = await SavePushUpdatesAsync(
+                toPeer.PeerId,
+                updates,
+                0,
+                onlySendToThisAuthKeyId: authKeyId,
+                updatesType: updatesType
+            );
+        }
+
+        await objectMessageSender.PushMessageToPeerAsync(
             toPeer,
-            data,
+            dataToPush,
             onlySendToThisAuthKeyId: authKeyId,
-            qts: qts
+            qts: qts,
+            pushData: pushData
         );
     }
 
@@ -345,19 +281,29 @@ public abstract class DomainEventHandlerBase(
         PeerType toPeerType = PeerType.User
     )
     {
+        // Written before the reply, so the requesting device gets the same seq as the other devices
+        var pushUpdates = await SavePushUpdatesAsync(
+            requestInfo.UserId,
+            updates,
+            pts,
+            requestInfo.PermAuthKeyId,
+            users: [requestInfo.UserId],
+            updatesType: updatesType
+        );
         await SendRpcMessageToClientAsync(
             requestInfo,
-            updates,
+            pushUpdates,
             requestInfo.UserId,
             pts,
             toPeerType
         );
         await PushUpdatesToPeerAsync(
             requestInfo.UserId.ToUserPeer(),
-            updates,
+            pushUpdates,
             requestInfo.PermAuthKeyId,
             pts: pts,
-            updatesType: updatesType
+            updatesType: updatesType,
+            skipSaveUpdates: true
         );
     }
 
@@ -375,34 +321,8 @@ public abstract class DomainEventHandlerBase(
             return;
         }
 
-        if (pts > 0 && selfUserId != 0 && toPeerType != PeerType.Channel)
-        {
-            await ackCacheService.AddRpcPtsToCacheAsync(
-                requestInfo.ReqMsgId,
-                pts,
-                0,
-                new Peer(PeerType.User, selfUserId)
-            );
-        }
-
         await objectMessageSender.SendRpcMessageToClientAsync(requestInfo, data);
         await SaveRpcResultAsync(requestInfo, data);
-    }
-
-    protected Task UpdateSelfGlobalSeqNoAfterSendChannelMessageAsync(long userId, long globalSeqNo)
-    {
-        Task.Run(() =>
-        {
-            var updateGlobalSeqNoCommand = new UpdateGlobalSeqNoCommand(
-                PtsId.Create(userId),
-                userId,
-                0,
-                globalSeqNo
-            );
-            commandBus.PublishAsync(updateGlobalSeqNoCommand);
-        });
-
-        return Task.CompletedTask;
     }
 
     private Task SaveRpcResultAsync<TData>(

@@ -1,4 +1,4 @@
-﻿using IChannelParticipant = MyTelegram.Schema.IChannelParticipant;
+using IChannelParticipant = MyTelegram.Schema.IChannelParticipant;
 using IChatFull = MyTelegram.Schema.IChatFull;
 using TChannelParticipant = MyTelegram.Schema.Channels.TChannelParticipant;
 using TChatFull = MyTelegram.Schema.Messages.TChatFull;
@@ -18,8 +18,8 @@ public class ChatConverterService(
     IPeerNotifySettingsConverter peerNotifySettingsConverter,
     IChatAdminRightsConverter chatAdminRightsConverter,
     IChatInviteExportedConverterService chatInviteExportedConverterService,
-    IChatBannedRightsConverter chatBannedRightsConverter
-    )
+    IChatBannedRightsConverter chatBannedRightsConverter,
+    IUpdateLogService updateLogService)
     : IChatConverterService, ITransientDependency
 {
     public async Task<IChat> GetChannelAsync(IRequestWithAccessHashKeyId request, long channelId,
@@ -43,7 +43,7 @@ public class ChatConverterService(
                 await queryProcessor.ProcessAsync(new GetChannelMemberByUserIdQuery(channelId, request.UserId));
         }
 
-        var photoReadModel = await photoAppService.GetAsync(channelReadModel.PhotoId);
+        var photoReadModel = await photoAppService.GetAsync(channelReadModel.PhotoId ?? 0, false);
 
         return ToChannelCore(request, channelReadModel, photoReadModel, channelMemberReadModel, channelMemberIsLeft);
     }
@@ -83,19 +83,30 @@ public class ChatConverterService(
         }
 
         var photoReadModel = await photoAppService.GetAsync(channelReadModel.PhotoId);
-        return ToChannelFull(request, channelReadModel, photoReadModel, channelFullReadModel,
+        var channelFull = ToChannelFull(request, channelReadModel, photoReadModel, channelFullReadModel,
             peerNotifySettingsReadModel, chatInviteReadModel);
+        if (channelFull is TChannelFull layeredChannelFull)
+        {
+            var channelBoxState = await updateLogService.GetCommittedStateAsync(
+                new UpdateBoxKey(UpdateBoxType.Channel, channelId));
+            if (channelBoxState != null)
+            {
+                layeredChannelFull.Pts = channelBoxState.CommittedPts;
+            }
+        }
+
+        return channelFull;
     }
 
     public Schema.Channels.IChannelParticipant ToChannelParticipant(
         IRequestWithAccessHashKeyId request,
         IChannelReadModel channelReadModel,
         IPhotoReadModel? photoReadModel,
-        IChannelMemberReadModel channelMemberReadModel,
+        IChannelMemberReadModel? channelMemberReadModel,
         IUser user
     )
     {
-        var participant = ToChannelParticipantCore(request, channelReadModel, channelMemberReadModel);
+        var participant = ToChannelParticipantCore(request, channelReadModel, channelMemberReadModel, user.Id);
         var channel = ToChannel(request, channelReadModel, photoReadModel, channelMemberReadModel, null);
         return new TChannelParticipant
         {
@@ -126,7 +137,7 @@ public class ChatConverterService(
             channelMembers.TryGetValue(channelReadModel.ChannelId, out var channelMemberReadModel);
 
             var channel = ToChannelCore(request, channelReadModel, photoReadModel, channelMemberReadModel, null);
-            if (channel is ILayeredChannel chat)
+            if (channel is TChannel chat)
             {
                 if (shouldCheckJoinedChannelList)
                 {
@@ -177,7 +188,7 @@ public class ChatConverterService(
         //}
 
         var participants =
-            ToChannelParticipantsCore(request, channelReadModel, [], channelMemberReadModels);
+            ToChannelParticipantsCore(request, channelReadModel, channelMemberReadModels);
 
         return new TChannelParticipants
         {
@@ -199,7 +210,7 @@ public class ChatConverterService(
     )
     {
         var channel = ToChannel(request, channelReadModel, photoReadModel, channelMemberReadModel, null);
-        if (channel is ILayeredChannel layeredChannel)
+        if (channel is TChannel layeredChannel)
         {
             layeredChannel.ParticipantsCount = null;
         }
@@ -268,26 +279,22 @@ public class ChatConverterService(
 
         if (channelMemberReadModel != null && channelMemberReadModel.BannedRights != 0)
         {
-            var bannedRights = chatBannedRightsConverter
-                .ToChatBannedRights(ChatBannedRights.FromValue(channelMemberReadModel.BannedRights,
-                    channelMemberReadModel.UntilDate));
+            var bannedRights = chatBannedRightsConverter.ToChatBannedRights(ChatBannedRights.FromValue(channelMemberReadModel.BannedRights,
+                channelMemberReadModel.UntilDate));
             channel.BannedRights = bannedRights;
         }
 
-        if (channel.Creator)
+        if (!channel.Left)
         {
-            channel.AdminRights = chatAdminRightsConverter
-                .ToChatAdminRights(ChatAdminRights.GetCreatorRights());
-            channel.Left = false;
-        }
-        else
-        {
-            if (channel.BannedRights == null)
+            if (channel.Creator)
+            {
+                channel.AdminRights = chatAdminRightsConverter.ToChatAdminRights(ChatAdminRights.GetCreatorRights());
+            }
+            else if (channel.BannedRights == null)
             {
                 var admin = channelReadModel.AdminList.FirstOrDefault(p => p.UserId == request.UserId);
                 channel.AdminRights = admin != null
-                    ? chatAdminRightsConverter
-                        .ToChatAdminRights(admin.AdminRights)
+                    ? chatAdminRightsConverter.ToChatAdminRights(admin.AdminRights)
                     : null;
             }
         }
@@ -309,12 +316,10 @@ public class ChatConverterService(
             throw new RpcException(RpcErrors.RpcErrors400.ChannelInvalid);
         }
 
-        var channelFull = channelFullConverter
-            .ToChannelFull(channelFullReadModel);
-        channelFull.ChatPhoto = photoConverter
-            .ToPhoto(photoReadModel);
-        channelFull.NotifySettings = peerNotifySettingsConverter
-            .ToPeerNotifySettings(peerNotifySettingsReadModel);
+
+        var channelFull = channelFullConverter.ToChannelFull(channelFullReadModel);
+        channelFull.ChatPhoto = photoConverter.ToPhoto(photoReadModel);
+        channelFull.NotifySettings = peerNotifySettingsConverter.ToPeerNotifySettings(peerNotifySettingsReadModel);
         channelFull.Pts = channelReadModel.Pts;
         channelFull.ParticipantsCount = channelReadModel.ParticipantsCount;
         channelFull.BotInfo = [];
@@ -385,16 +390,9 @@ public class ChatConverterService(
         return channelFull;
     }
 
-    private bool IsAnonymousAdmin(int adminRights)
-    {
-        return (adminRights & (1 << 10)) != 0;
-    }
-
     private IReadOnlyList<IChannelParticipant> ToChannelParticipantsCore(
         IRequestWithAccessHashKeyId request,
         IChannelReadModel channelReadModel,
-        //IPhotoReadModel? photoReadModel,
-        IReadOnlyCollection<IChatAdminReadModel>? chatAdminReadModels,
         IReadOnlyCollection<IChannelMemberReadModel> channelMemberReadModels
     )
     {
@@ -415,45 +413,25 @@ public class ChatConverterService(
                 continue;
             }
 
-            participants.Add(ToChannelParticipantCore(request, channelReadModel, channelMemberReadModel));
+            participants.Add(ToChannelParticipantCore(request, channelReadModel, channelMemberReadModel, channelMemberReadModel.UserId));
         }
 
         return participants;
-    }
-
-    protected virtual IChannelParticipant ToChatParticipantAdmin(IRequestWithAccessHashKeyId request,
-        IChatAdminReadModel chatAdminReadModel)
-    {
-        if (chatAdminReadModel.IsCreator)
-        {
-            return new TChannelParticipantCreator
-            {
-                AdminRights = ChatAdminRights.GetCreatorRights().ToChatAdminRights(),
-                Rank = chatAdminReadModel.Rank,
-                UserId = chatAdminReadModel.UserId
-            };
-        }
-
-        return new TChannelParticipantAdmin
-        {
-            Date = chatAdminReadModel.Date,
-            InviterId = chatAdminReadModel.PromotedBy,
-            UserId = chatAdminReadModel.UserId,
-            CanEdit = chatAdminReadModel.CanEdit,
-            AdminRights = chatAdminReadModel.AdminRights.ToChatAdminRights(),
-            PromotedBy = chatAdminReadModel.PromotedBy,
-            Self = request.UserId == chatAdminReadModel.UserId,
-            Rank = chatAdminReadModel.Rank
-        };
     }
 
     private IChannelParticipant ToChannelParticipantCore(
         IRequestWithAccessHashKeyId request,
         IChannelReadModel channelReadModel,
         //IPhotoReadModel? photoReadModel,
-        IChannelMemberReadModel channelMemberReadModel
+        IChannelMemberReadModel? channelMemberReadModel,
+        long userId
     )
     {
+        if (channelMemberReadModel == null)
+        {
+            return new TChannelParticipantLeft { Peer = new TPeerUser { UserId = userId } };
+        }
+
         var bannedRights = ChatBannedRights.FromValue(channelMemberReadModel.BannedRights,
             channelMemberReadModel.UntilDate).ToChatBannedRights();
         if (channelMemberReadModel.Kicked ||
@@ -467,7 +445,8 @@ public class ChatConverterService(
                 Date = channelMemberReadModel.Date,
                 Peer = new TPeerUser { UserId = channelMemberReadModel.UserId },
                 KickedBy = channelMemberReadModel.KickedBy,
-                Left = false
+                Left = false,
+                Rank = channelMemberReadModel.Rank
             };
         }
 

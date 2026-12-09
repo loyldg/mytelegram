@@ -1,4 +1,5 @@
-﻿using System.Buffers.Binary;
+﻿using System.Buffers;
+using System.Buffers.Binary;
 using System.IO.Hashing;
 using System.Text;
 
@@ -6,111 +7,135 @@ namespace MyTelegram.Messenger.Services.Impl;
 
 public class Tokenizer(IOptionsMonitor<MyTelegramMessengerServerOptions> options) : ITokenizer, ITransientDependency
 {
-    private static byte[] _indexEncryptionKey = [];
-    private static KeyConfig? _keyConfig;
-
-    //public HashSet<long> BuildSearchTokens(
-    //    ReadOnlySpan<byte> key,
-    //    ReadOnlySpan<byte> utf8Message)
-    //{
-    //    HashSet<long> tokens = [];
-    //    if (utf8Message.Length < 3)
-    //    {
-    //        return tokens;
-    //    }
-
-    //    //int count = 0;
-    //    var seed = BinaryPrimitives.ReadInt64LittleEndian(key);
-    //    for (int i = 0; i <= utf8Message.Length - 3; i++)
-    //    {
-    //        ReadOnlySpan<byte> gram = utf8Message.Slice(i, 3);
-
-    //        var token = XxHash64.HashToUInt64(gram, seed);
-    //        tokens.Add(token.ToInt64());
-    //    }
-
-    //    return tokens;
-    //}
+    private KeyConfig? _keyConfig;
+    private byte[] _indexEncryptionKey = [];
 
     public List<long>? BuildSearchTokens(string? message)
     {
-        if (!options.CurrentValue.EncryptionConfig.Enabled || options.CurrentValue.EncryptionConfig.IndexKeys.Count == 0)
+        var encryptionConfig = options.CurrentValue.EncryptionConfig;
+        if (!encryptionConfig.Enabled || encryptionConfig.IndexKeys.Count == 0)
         {
             return null;
         }
 
-        if (message?.Length < 3)
+        if (string.IsNullOrWhiteSpace(message))
         {
             return null;
         }
 
-        _keyConfig ??= options.CurrentValue.EncryptionConfig.IndexKeys[0];
-
-        if (_indexEncryptionKey.Length == 0)
+        var currentKeyConfig = encryptionConfig.IndexKeys[0];
+        if (!ReferenceEquals(_keyConfig, currentKeyConfig) || _indexEncryptionKey.Length == 0)
         {
-            _indexEncryptionKey = Encoding.UTF8.GetBytes(_keyConfig.Key);
+            _keyConfig = currentKeyConfig;
+            _indexEncryptionKey = Encoding.UTF8.GetBytes(currentKeyConfig.Key);
         }
 
-        var maxLength = message!.Length * 4;
+        var maxLength = Encoding.UTF8.GetMaxByteCount(message.Length);
         var tempBytes = ArrayPool<byte>.Shared.Rent(maxLength);
-        HashSet<long>? tokens;
+        HashSet<long> tokens;
         try
         {
             var span = tempBytes.AsSpan();
             var count = Encoding.UTF8.GetBytes(message, span);
-            tokens = BuildSearchTokens(_indexEncryptionKey, span.Slice(0, count));
+            tokens = BuildSearchTokens(_indexEncryptionKey, span[..count]);
         }
         finally
         {
             ArrayPool<byte>.Shared.Return(tempBytes);
         }
 
-        return [.. tokens];
+        return tokens.Count == 0 ? null : [.. tokens];
     }
 
     public HashSet<long> BuildSearchTokens(ReadOnlySpan<byte> key, ReadOnlySpan<byte> utf8Message)
     {
         var tokens = new HashSet<long>();
-        if (utf8Message.Length < 1)
+        if (utf8Message.IsEmpty || key.Length < sizeof(long))
         {
             return tokens;
         }
 
         var seed = BinaryPrimitives.ReadInt64LittleEndian(key);
+        var text = Encoding.UTF8.GetString(utf8Message);
 
-        var start = 0;
-        for (var i = 0; i < utf8Message.Length; i++)
+        var wordBuffer = new StringBuilder();
+        Rune? previousCjkRune = null;
+
+        foreach (var rune in text.EnumerateRunes())
         {
-            var b = utf8Message[i];
-
-            var isSeparator = b <= 0x20 || b >= 0x7F || !(
-                b is >= (byte)'a' and <= (byte)'z' ||
-                b is >= (byte)'A' and <= (byte)'Z' ||
-                b is >= (byte)'0' and <= (byte)'9'
-            );
-
-            if (isSeparator)
+            if (Rune.IsLetterOrDigit(rune))
             {
-                var len = i - start;
-                if (len > 0)
+                var lower = Rune.ToLowerInvariant(rune);
+                if (IsCjkOrIdeograph(lower))
                 {
-                    var word = utf8Message.Slice(start, len);
+                    FlushWordToken(wordBuffer, seed, tokens);
+                    AddRuneToken(lower, seed, tokens);
+                    if (previousCjkRune.HasValue)
+                    {
+                        AddRuneBigramToken(previousCjkRune.Value, lower, seed, tokens);
+                    }
 
-                    var token = XxHash64.HashToUInt64(word, seed);
-                    tokens.Add(token.ToInt64());
+                    previousCjkRune = lower;
                 }
-
-                start = i + 1;
+                else
+                {
+                    previousCjkRune = null;
+                    wordBuffer.Append(lower);
+                }
+            }
+            else
+            {
+                previousCjkRune = null;
+                FlushWordToken(wordBuffer, seed, tokens);
             }
         }
 
-        if (start < utf8Message.Length)
+        FlushWordToken(wordBuffer, seed, tokens);
+        return tokens;
+    }
+
+    private static bool IsCjkOrIdeograph(Rune rune)
+    {
+        var value = rune.Value;
+        return value is
+            (>= 0x4E00 and <= 0x9FFF) or     // CJK Unified Ideographs
+            (>= 0x3400 and <= 0x4DBF) or     // CJK Extension A
+            (>= 0xF900 and <= 0xFAFF) or     // CJK Compatibility Ideographs
+            (>= 0x3040 and <= 0x30FF) or     // Hiragana & Katakana
+            (>= 0xAC00 and <= 0xD7AF);       // Hangul Syllables
+    }
+
+    private static void FlushWordToken(StringBuilder wordBuffer, long seed, HashSet<long> tokens)
+    {
+        if (wordBuffer.Length == 0)
         {
-            var word = utf8Message.Slice(start);
-            var token = XxHash64.HashToUInt64(word, seed);
-            tokens.Add(token.ToInt64());
+            return;
         }
 
-        return tokens;
+        var word = wordBuffer.ToString();
+        wordBuffer.Clear();
+
+        var maxByteCount = Encoding.UTF8.GetMaxByteCount(word.Length);
+        Span<byte> buffer = maxByteCount <= 256 ? stackalloc byte[maxByteCount] : new byte[maxByteCount];
+        var written = Encoding.UTF8.GetBytes(word, buffer);
+        var token = XxHash64.HashToUInt64(buffer[..written], seed);
+        tokens.Add(token.ToInt64());
+    }
+
+    private static void AddRuneToken(Rune rune, long seed, HashSet<long> tokens)
+    {
+        Span<byte> buffer = stackalloc byte[4];
+        var written = rune.EncodeToUtf8(buffer);
+        var token = XxHash64.HashToUInt64(buffer[..written], seed);
+        tokens.Add(token.ToInt64());
+    }
+
+    private static void AddRuneBigramToken(Rune first, Rune second, long seed, HashSet<long> tokens)
+    {
+        Span<byte> buffer = stackalloc byte[8];
+        var firstLen = first.EncodeToUtf8(buffer);
+        var secondLen = second.EncodeToUtf8(buffer[firstLen..]);
+        var token = XxHash64.HashToUInt64(buffer[..(firstLen + secondLen)], seed);
+        tokens.Add(token.ToInt64());
     }
 }

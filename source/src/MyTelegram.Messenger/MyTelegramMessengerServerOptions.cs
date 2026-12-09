@@ -15,6 +15,15 @@ public class MyTelegramMessengerServerOptions
 
     [Range(60, int.MaxValue)]
     public int VerificationCodeExpirationSeconds { get; set; } = 300;
+
+    [Range(1, int.MaxValue)]
+    public int QrCodeExpireSeconds { get; set; } = MyTelegramConsts.QrCodeExpireSeconds;
+
+    /// <summary>
+    /// Maximum number of login codes that can be sent to one phone number in 24 hours, 0 means unlimited
+    /// </summary>
+    [Range(0, int.MaxValue)]
+    public int MaxVerificationCodesPerPhoneNumberPerDay { get; set; } = 20;
     public string JoinChatDomain { get; set; }
 
     public int ChannelGetDifferenceIntervalSeconds { get; set; }
@@ -32,17 +41,19 @@ public class MyTelegramMessengerServerOptions
     public bool EnableEmailLogin { get; set; }
 
     [RegularExpression("^([\\d]{6})|(\\s*)$")]
-    public string FixedEmailVerificationCode { get; set; }
+    public string? FixedEmailVerificationCode { get; set; }
 
-    //public long? SupportUserId { get; set; }
-    // https://github.com/dotnet/runtime/issues/36510
-    [RegularExpression("^([\\d]{1,19})|(\\s*)$")]
-    public string SupportUserId { get; set; }
-    public int MaxInMemoryContactCount { get; set; }
+    public long? SupportUserId { get; set; }
     public bool CheckPhoneNumberFormat { get; set; }
     public bool EnableSearchNonContacts { get; set; }
+    public int MaxInMemoryContactCount { get; set; }
     public int RpcResultExpirationMinutes { get; set; }
     public EncryptionConfig EncryptionConfig { get; set; }
+    /// <summary>
+    /// Seconds after which a messageActionNoForwardsRequest expires (appConfig.no_forwards_request_expire_period)
+    /// </summary>
+    [Range(1, int.MaxValue)]
+    public int NoForwardsRequestExpirePeriod { get; set; } = 86400;
     public int MaxChannelCount { get; set; }
 }
 

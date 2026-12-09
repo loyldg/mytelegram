@@ -1,16 +1,15 @@
 ﻿using MyTelegram.Domain.Aggregates.AppCode;
 using MyTelegram.Domain.Aggregates.PeerNotifySetting;
-using MyTelegram.Domain.Aggregates.UserName;
 using MyTelegram.Messenger.Extensions;
+using MyTelegram.Messenger.Services.Impl;
 using MyTelegram.Messenger.Services.Interfaces;
 
 namespace MyTelegram.Messenger.QueryServer.DomainEventHandlers;
 
-public class OtherDomainEventHandler(
+public partial class OtherDomainEventHandler(
     IObjectMessageSender objectMessageSender,
     ICommandBus commandBus,
     IIdGenerator idGenerator,
-    IAckCacheService ackCacheService,
     IEventBus eventBus,
     IQueryProcessor queryProcessor,
     IUserAppService userAppService,
@@ -18,111 +17,108 @@ public class OtherDomainEventHandler(
     IUserConverterService userConverterService,
     ILayeredService<IAuthorizationConverter> layeredAuthorizationService,
     ICacheManager<GlobalPrivacySettingsCacheItem> cacheManager,
-    ILogger<OtherDomainEventHandler> logger)
+    IAggregateStore aggregateStore,
+    ILogger<OtherDomainEventHandler> logger, IUpdateLogWriter updateLogWriter)
     : DomainEventHandlerBase(objectMessageSender,
             commandBus,
             idGenerator,
-            ackCacheService),
+            updateLogWriter),
         ISubscribeAsynchronousTo<SignInSaga, SignInSagaId, SignInSuccessSagaEvent>,
         ISubscribeAsynchronousTo<SignInSaga, SignInSagaId, SignUpRequiredSagaEvent>,
+        ISubscribeAsynchronousTo<AppCodeAggregate, AppCodeId, CheckSignInCodeCompletedEvent>,
         ISubscribeAsynchronousTo<ClearHistorySaga, ClearHistorySagaId, ClearSingleUserHistoryCompletedSagaEvent>,
         ISubscribeAsynchronousTo<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent>,
+        ISubscribeAsynchronousTo<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent2>,
         ISubscribeAsynchronousTo<UserAggregate, UserId, UserGlobalPrivacySettingsChangedEvent>,
         ISubscribeAsynchronousTo<PinForwardedChannelMessageSaga, PinForwardedChannelMessageSagaId,
-            PinChannelMessagePtsIncrementedSagaEvent>,
-        //ISubscribeAsynchronousTo<UpdatePinnedMessageSaga, UpdatePinnedMessageSagaId, UpdateSavedMessagesPinnedCompletedSagaEvent>,
-        ISubscribeAsynchronousTo<AppCodeAggregate, AppCodeId, CheckSignInCodeCompletedEvent>,
-        ISubscribeAsynchronousTo<UserNameAggregate, UserNameId, UserNameChangedEvent>
+            PinChannelMessagePtsIncrementedSagaEvent>
 {
     private readonly IObjectMessageSender _objectMessageSender = objectMessageSender;
+    private readonly ICommandBus _commandBus = commandBus;
+
+    public async Task HandleAsync(IDomainEvent<AppCodeAggregate, AppCodeId, CheckSignInCodeCompletedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        // SignInSaga cannot reply to the client, a wrong code is answered here
+        if (!domainEvent.AggregateEvent.IsCodeValid)
+        {
+            logger.InvalidPhoneCode(domainEvent.AggregateEvent.RequestInfo.UserId, domainEvent.AggregateEvent.RequestInfo.AuthKeyId, domainEvent.AggregateEvent.RequestInfo.ReqMsgId);
+            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
+                RpcErrors.RpcErrors400.PhoneCodeInvalid.ToRpcError());
+        }
+    }
 
     public async Task HandleAsync(
         IDomainEvent<ClearHistorySaga, ClearHistorySagaId, ClearSingleUserHistoryCompletedSagaEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        if (domainEvent.AggregateEvent.IsSelf)
+        var aggregateEvent = domainEvent.AggregateEvent;
+        var ownerPeerId = aggregateEvent.DeletedBoxItem.OwnerPeerId;
+        var date = DateTime.UtcNow.ToTimestamp();
+        var updates = updatesConverterService
+            .ToDeleteMessagesUpdates(aggregateEvent.ToPeerType,
+                aggregateEvent.DeletedBoxItem,
+                date);
+        // Write to the update log before replying so any reallocated PTS is reflected in the RPC result.
+        updates = await SavePushUpdatesAsync(ownerPeerId, updates, aggregateEvent.DeletedBoxItem.Pts,
+            users: [ownerPeerId]);
+        var finalPts = UpdateLogEntryFactory.GetMaxPts(ownerPeerId, updates) ?? aggregateEvent.DeletedBoxItem.Pts;
+
+        if (aggregateEvent.IsSelf)
         {
             var r = new TAffectedHistory
             {
-                Pts = domainEvent.AggregateEvent.DeletedBoxItem.Pts,
-                PtsCount = domainEvent.AggregateEvent.DeletedBoxItem.PtsCount,
-                Offset = domainEvent.AggregateEvent.NextMaxId
+                Pts = finalPts,
+                PtsCount = aggregateEvent.DeletedBoxItem.PtsCount,
+                Offset = aggregateEvent.NextMaxId
             };
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-                r
-            );
+            await SendRpcMessageToClientAsync(aggregateEvent.RequestInfo, r);
         }
 
-        var date = DateTime.UtcNow.ToTimestamp();
-        var updates = updatesConverterService
-            .ToDeleteMessagesUpdates(domainEvent.AggregateEvent.ToPeerType,
-                domainEvent.AggregateEvent.DeletedBoxItem,
-                date);
         await PushUpdatesToPeerAsync(
-            new Peer(PeerType.User, domainEvent.AggregateEvent.DeletedBoxItem.OwnerPeerId),
+            new Peer(PeerType.User, ownerPeerId),
             updates,
-            pts: domainEvent.AggregateEvent.DeletedBoxItem.Pts);
-    }
-
-    public async Task HandleAsync(IDomainEvent<DeleteMessagesSaga4, DeleteMessagesSaga4Id, DeleteSelfMessagesCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var r = new TAffectedMessages
-        {
-            Pts = domainEvent.AggregateEvent.Pts,
-            PtsCount = domainEvent.AggregateEvent.PtsCount
-        };
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-            r,
-            domainEvent.AggregateEvent.RequestInfo.UserId, domainEvent.AggregateEvent.Pts);
-
-        var selfOtherDeviceUpdates = updatesConverterService.ToDeleteMessagesUpdates(PeerType.User,
-            new DeletedBoxItem(domainEvent.AggregateEvent.RequestInfo.UserId, domainEvent.AggregateEvent.Pts,
-                domainEvent.AggregateEvent.PtsCount, domainEvent.AggregateEvent.MessageIds),
-            DateTime.UtcNow.ToTimestamp());
-        await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), selfOtherDeviceUpdates,
-            domainEvent.AggregateEvent.RequestInfo.AuthKeyId);
-    }
-
-    public Task HandleAsync(IDomainEvent<DeleteMessagesSaga4, DeleteMessagesSaga4Id, DeleteOtherParticipantMessagesCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var updates = updatesConverterService.ToDeleteMessagesUpdates(PeerType.User,
-            new DeletedBoxItem(domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.Pts,
-                domainEvent.AggregateEvent.PtsCount, domainEvent.AggregateEvent.MessageIds),
-            DateTime.UtcNow.ToTimestamp());
-
-        return PushUpdatesToPeerAsync(domainEvent.AggregateEvent.UserId.ToUserPeer(), updates,
-            pts: domainEvent.AggregateEvent.Pts);
-
+            excludeAuthKeyId: aggregateEvent.IsSelf ? aggregateEvent.RequestInfo.PermAuthKeyId : null,
+            pts: finalPts,
+            skipSaveUpdates: true);
     }
 
     public async Task HandleAsync(IDomainEvent<SignInSaga, SignInSagaId, SignInSuccessSagaEvent> domainEvent,
         CancellationToken cancellationToken)
     {
-        var tempAuthKeyId = domainEvent.AggregateEvent.TempAuthKeyId;
-        var userId = domainEvent.AggregateEvent.UserId;
-        await eventBus.PublishAsync(new UserSignInSuccessEvent(
-                domainEvent.AggregateEvent.RequestInfo.ReqMsgId,
-                tempAuthKeyId,
-                domainEvent.AggregateEvent.PermAuthKeyId,
-                domainEvent.AggregateEvent.UserId,
-                domainEvent.AggregateEvent.HasPassword ? PasswordState.WaitingForVerify : PasswordState.None));
-        await NotifyNewAuthorizationAsync(domainEvent.AggregateEvent);
+        await HandleLoginSuccessAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.TempAuthKeyId,
+            domainEvent.AggregateEvent.PermAuthKeyId, domainEvent.AggregateEvent.UserId);
+    }
 
-        if (domainEvent.AggregateEvent.HasPassword)
+    private async Task HandleLoginSuccessAsync(RequestInfo requestInfo, long tempAuthKeyId, long permAuthKeyId, long userId)
+    {
+        //var tempAuthKeyId = domainEvent.AggregateEvent.TempAuthKeyId;
+        //var userId = domainEvent.AggregateEvent.UserId;
+
+        try
         {
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, RpcErrors.RpcErrors401.SessionPasswordNeeded.ToRpcError());
-            return;
+            await eventBus.PublishAsync(new UserSignInSuccessEvent(
+                requestInfo.ReqMsgId,
+                tempAuthKeyId,
+                permAuthKeyId,
+                userId,
+                 PasswordState.None));
+            await NotifyNewAuthorizationAsync(requestInfo.PermAuthKeyId, userId, requestInfo.DeviceType);
+
+            var user = await userConverterService.GetUserAsync(requestInfo, userId);
+            var r = layeredAuthorizationService.GetConverter(requestInfo.Layer)
+                .CreateAuthorization(user);
+            await _objectMessageSender.SendRpcMessageToClientAsync(requestInfo,
+                r,
+                requestInfo.AuthKeyId,
+                requestInfo.PermAuthKeyId,
+                userId);
         }
-
-        var user = await userConverterService.GetUserAsync(domainEvent.AggregateEvent.RequestInfo, userId);
-        var r = layeredAuthorizationService.GetConverter(domainEvent.AggregateEvent.RequestInfo.Layer)
-            .CreateAuthorization(user);
-
-        await _objectMessageSender.SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-            r,
-            domainEvent.AggregateEvent.RequestInfo.AuthKeyId,
-            domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId,
-            domainEvent.AggregateEvent.UserId);
+        catch (Exception ex)
+        {
+            logger.HandleLoginSuccessFailed(ex, userId, permAuthKeyId);
+            // Do not leave the client waiting for a response that never comes
+            await SendRpcMessageToClientAsync(requestInfo, RpcErrors.RpcErrors500.AuthRestart.ToRpcError());
+        }
     }
 
     public Task HandleAsync(IDomainEvent<SignInSaga, SignInSagaId, SignUpRequiredSagaEvent> domainEvent,
@@ -132,42 +128,54 @@ public class OtherDomainEventHandler(
             layeredAuthorizationService.GetConverter(domainEvent.AggregateEvent.RequestInfo.Layer)
                 .CreateSignUpAuthorization());
     }
-
-    //public async Task HandleAsync(
-    //    IDomainEvent<UpdatePinnedMessageSaga, UpdatePinnedMessageSagaId, UpdatePinnedMessageCompletedSagaEvent> domainEvent,
-    //    CancellationToken cancellationToken)
-    //{
-    //    var r = updatesConverterService
-    //        .ToSelfUpdatePinnedMessageUpdates(domainEvent.AggregateEvent);
-    //    if (domainEvent.AggregateEvent.PmOneSide || domainEvent.AggregateEvent.ShouldReplyRpcResult)
-    //    {
-    //        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-    //            r,
-    //            domainEvent.AggregateEvent.SenderPeerId,
-    //            domainEvent.AggregateEvent.Pts,
-    //            domainEvent.AggregateEvent.ToPeer.PeerType
-    //        );
-    //        await PushUpdatesToPeerAsync(
-    //            new Peer(PeerType.User, domainEvent.AggregateEvent.OwnerPeerId),
-    //            r,
-    //            pts: domainEvent.AggregateEvent.Pts);
-    //    }
-
-    //    await PushUpdatesToPeerAsync(
-    //        domainEvent.AggregateEvent.ToPeer.PeerType == PeerType.Channel
-    //            ? new Peer(PeerType.Channel, domainEvent.AggregateEvent.OwnerPeerId)
-    //            : new Peer(PeerType.User, domainEvent.AggregateEvent.OwnerPeerId),
-    //        updatesConverterService.ToUpdatePinnedMessageUpdates(domainEvent.AggregateEvent),
-    //        excludeUserId: domainEvent.AggregateEvent.SenderPeerId,
-    //        pts: domainEvent.AggregateEvent.Pts
-    //    );
-    //}
-
     public Task HandleAsync(IDomainEvent<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent> domainEvent, CancellationToken cancellationToken)
     {
         var r = new TBoolTrue();
 
         return SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, r);
+    }
+
+    public Task HandleAsync(IDomainEvent<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent2> domainEvent, CancellationToken cancellationToken)
+    {
+        var aggregateEvent = domainEvent.AggregateEvent;
+        INotifyPeer notifyPeer = aggregateEvent.PeerNotifyType switch
+        {
+            PeerNotifyType.Broadcasts => new TNotifyBroadcasts(),
+            PeerNotifyType.Chats => new TNotifyChats(),
+            PeerNotifyType.Users => new TNotifyUsers(),
+            PeerNotifyType.ForumTopic => new TNotifyForumTopic
+            {
+                Peer = aggregateEvent.ToPeerId.ToPeer().ToPeer(),
+            },
+            PeerNotifyType.Community => new TNotifyCommunity
+            {
+                CommunityId = aggregateEvent.ToPeerId
+            },
+            _ => new TNotifyPeer
+            {
+                Peer = aggregateEvent.ToPeerId.ToPeer().ToPeer()
+            }
+        };
+
+        var updates = new TUpdates
+        {
+            Updates =
+            [
+                new TUpdateNotifySettings
+                {
+                    Peer = notifyPeer,
+                    NotifySettings = aggregateEvent.PeerNotifySettings
+                }
+            ],
+            Chats = [],
+            Users = [],
+            Date = DateTime.UtcNow.ToTimestamp()
+        };
+
+        return PushUpdatesToPeerAsync(
+            aggregateEvent.OwnerUserId.ToUserPeer(),
+            updates,
+            excludeAuthKeyId: GetExcludeAuthKeyId(aggregateEvent.RequestInfo));
     }
 
     public Task HandleAsync(IDomainEvent<UserAggregate, UserId, UserGlobalPrivacySettingsChangedEvent> domainEvent, CancellationToken cancellationToken)
@@ -181,34 +189,6 @@ public class OtherDomainEventHandler(
                 domainEvent.AggregateEvent.GlobalPrivacySettings.NewNoncontactPeersRequirePremium
                 )
         );
-    }
-
-    public async Task HandleAsync(IDomainEvent<DeleteMessagesSaga4, DeleteMessagesSaga4Id, DeleteSelfHistoryCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var r = new TAffectedHistory
-        {
-            Pts = domainEvent.AggregateEvent.Pts,
-            PtsCount = domainEvent.AggregateEvent.PtsCount,
-            Offset = domainEvent.AggregateEvent.Offset
-        };
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, r);
-        var selfOtherDeviceUpdates = updatesConverterService.ToDeleteMessagesUpdates(PeerType.User,
-            new DeletedBoxItem(domainEvent.AggregateEvent.RequestInfo.UserId, domainEvent.AggregateEvent.Pts,
-                domainEvent.AggregateEvent.PtsCount, domainEvent.AggregateEvent.MessageIds),
-            DateTime.UtcNow.ToTimestamp());
-
-        await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), selfOtherDeviceUpdates,
-            domainEvent.AggregateEvent.RequestInfo.AuthKeyId);
-    }
-
-    public Task HandleAsync(IDomainEvent<DeleteMessagesSaga4, DeleteMessagesSaga4Id, DeleteOtherParticipantHistoryCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        var updates = updatesConverterService.ToDeleteMessagesUpdates(PeerType.User,
-            new DeletedBoxItem(domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.Pts,
-                domainEvent.AggregateEvent.PtsCount, domainEvent.AggregateEvent.MessageIds),
-            DateTime.UtcNow.ToTimestamp());
-        return PushUpdatesToPeerAsync(domainEvent.AggregateEvent.UserId.ToUserPeer(), updates,
-            pts: domainEvent.AggregateEvent.Pts);
     }
 
     public Task HandleAsync(IDomainEvent<PinForwardedChannelMessageSaga, PinForwardedChannelMessageSagaId, PinChannelMessagePtsIncrementedSagaEvent> domainEvent, CancellationToken cancellationToken)
@@ -229,42 +209,14 @@ public class OtherDomainEventHandler(
         return PushMessageToPeerAsync(domainEvent.AggregateEvent.ChannelId.ToChannelPeer(), updateShort);
     }
 
-    //public async Task HandleAsync(IDomainEvent<UpdatePinnedMessageSaga, UpdatePinnedMessageSagaId, UpdateSavedMessagesPinnedCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    //{
-    //    var updatePinnedMessages = new TUpdatePinnedMessages
-    //    {
-    //        Pinned = domainEvent.AggregateEvent.Pinned,
-    //        Peer = new TPeerUser
-    //        {
-    //            UserId = domainEvent.AggregateEvent.RequestInfo.UserId
-    //        },
-    //        Messages = new TVector<int>(domainEvent.AggregateEvent.MessageIds),
-    //        Pts = domainEvent.AggregateEvent.Pts,
-    //        PtsCount = 1
-    //    };
-    //    var updates = new TUpdates
-    //    {
-    //        Updates = new TVector<IUpdate>(updatePinnedMessages),
-    //        Users = new(),
-    //        Chats = new(),
-    //        Date = DateTime.UtcNow.ToTimestamp(),
-    //    };
-    //    await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates,
-    //        pts: domainEvent.AggregateEvent.Pts);
-
-    //    await PushUpdatesToPeerAsync(domainEvent.AggregateEvent.RequestInfo.UserId.ToUserPeer(), updates,
-    //        domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId, pts: domainEvent.AggregateEvent.Pts);
-
-    //}
-
-    private async Task NotifyNewAuthorizationAsync(SignInSuccessSagaEvent aggregateEvent)
+    private async Task NotifyNewAuthorizationAsync(long permAuthKeyId, long userId, DeviceType deviceType)
     {
         var deviceReadModel =
-            await queryProcessor.ProcessAsync(new GetDeviceByAuthKeyIdQuery(aggregateEvent.PermAuthKeyId));
+            await queryProcessor.ProcessAsync(new GetDeviceByAuthKeyIdQuery(permAuthKeyId));
         var minDate = DateTime.UtcNow.AddMinutes(-5).ToTimestamp();
         if (deviceReadModel != null && deviceReadModel.DateCreated > minDate)
         {
-            var userReadModel = await userAppService.GetAsync(aggregateEvent.UserId);
+            var userReadModel = await userAppService.GetAsync(userId);
             var date = DateTimeOffset.FromUnixTimeSeconds(deviceReadModel.DateCreated).DateTime;
             var now = DateTime.UtcNow.ToTimestamp();
             var updateNewAuthorization = new TUpdateNewAuthorization
@@ -273,13 +225,13 @@ public class OtherDomainEventHandler(
                 Hash = deviceReadModel.Hash,
                 Date = deviceReadModel.DateCreated,
                 Device = $"{deviceReadModel.LangPack}, {deviceReadModel.AppVersion}, {deviceReadModel.DeviceModel}, {deviceReadModel.SystemVersion}",
-                Location = "-",// TODO: new device location
+                Location = "-"
             };
 
             var message = $$"""
                             New login. Dear {{userReadModel.FirstName}} {{userReadModel.LastName}}, we detected a login into your account from a new device on {{date:d}} at {{date:HH:mm:ss}} UTC.
                             
-                            Device: {{deviceReadModel.LangPack}}, {{deviceReadModel.AppName}}, {{deviceReadModel.DeviceModel}}, {{aggregateEvent.RequestInfo.DeviceType}}, {{deviceReadModel.SystemVersion}}
+                            Device: {{deviceReadModel.LangPack}}, {{deviceReadModel.AppName}}, {{deviceReadModel.DeviceModel}}, {{deviceType}}, {{deviceReadModel.SystemVersion}}
                             Location: -
                             
                             If this wasn't you, you can terminate that session in Settings > Devices (or Privacy & Security > Active Sessions).
@@ -321,29 +273,7 @@ public class OtherDomainEventHandler(
                 Users = [],
                 Date = now,
             };
-            await PushUpdatesToPeerAsync(aggregateEvent.UserId.ToUserPeer(), updates, excludeAuthKeyId: aggregateEvent.PermAuthKeyId);
-        }
-    }
-
-    public async Task HandleAsync(IDomainEvent<AppCodeAggregate, AppCodeId, CheckSignInCodeCompletedEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        if (!domainEvent.AggregateEvent.IsCodeValid)
-        {
-            logger.LogWarning("Invalid phone code: {@Request}", domainEvent.AggregateEvent.RequestInfo);
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo,
-                RpcErrors.RpcErrors400.PhoneCodeInvalid.ToRpcError());
-        }
-    }
-
-    public async Task HandleAsync(IDomainEvent<UserNameAggregate, UserNameId, UserNameChangedEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        if (domainEvent.AggregateEvent.Peer.PeerType == PeerType.User)
-        {
-            var user = await userConverterService.GetUserAsync(
-                domainEvent.AggregateEvent.RequestInfo,
-                domainEvent.AggregateEvent.Peer.PeerId);
-
-            await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, user);
+            await PushUpdatesToPeerAsync(userId.ToUserPeer(), updates, excludeAuthKeyId: permAuthKeyId);
         }
     }
 }

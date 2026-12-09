@@ -7,7 +7,6 @@ public interface IPhotoReadModel : IReadModel
     int Date { get; }
     int DcId { get; }
     byte[] FileReference { get; }
-    bool HasStickers { get; }
     bool HasVideo { get; }
     long PhotoId { get; }
     long Size { get; }

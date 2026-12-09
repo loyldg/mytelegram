@@ -24,7 +24,7 @@ public interface IChatConverterService
         IRequestWithAccessHashKeyId request,
         IChannelReadModel channelReadModel,
         IPhotoReadModel? photoReadModel,
-        IChannelMemberReadModel channelMemberReadModel,
+        IChannelMemberReadModel? channelMemberReadModel,
         //IChatPhoto chatPhoto,
         IUser user
     );

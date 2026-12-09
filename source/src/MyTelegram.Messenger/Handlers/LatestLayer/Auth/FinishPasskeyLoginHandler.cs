@@ -14,6 +14,8 @@ internal sealed class FinishPasskeyLoginHandler : RpcResultObjectHandler<MyTeleg
 {
     protected override async Task<MyTelegram.Schema.Auth.IAuthorization> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Auth.RequestFinishPasskeyLogin obj)
     {
-        throw new NotImplementedException();
+        // Passkey login is not supported in the free edition. Return a 4xx error so the client does not retry a 500 error forever.
+        RpcErrors.RpcErrors400.MethodInvalid.ThrowRpcError();
+        return null!;
     }
 }

@@ -4,6 +4,9 @@ namespace MyTelegram;
 
 public class ChatBannedRights
 {
+    // Events are serialized with JsonIgnoreCondition.WhenWritingDefault, so false values are omitted.
+    // Deserializing through this constructor reads omitted values as false instead of the defaults of the parameterless constructor.
+    [System.Text.Json.Serialization.JsonConstructor]
     public ChatBannedRights(
         bool viewMessages,
         bool sendMessages,

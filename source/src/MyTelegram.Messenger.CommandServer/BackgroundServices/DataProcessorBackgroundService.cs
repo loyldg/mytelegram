@@ -10,7 +10,7 @@ public class DataProcessorBackgroundService(
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Data processor started");
+        logger.DataProcessorStarted();
         return processor.ProcessAsync(stoppingToken);
     }
 }

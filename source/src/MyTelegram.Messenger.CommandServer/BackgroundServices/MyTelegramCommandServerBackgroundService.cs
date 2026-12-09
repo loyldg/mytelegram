@@ -13,11 +13,11 @@ public class MyTelegramCommandServerBackgroundService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Command server starting...");
+        logger.CommandServerStarting();
         await mongoDbIndexesCreator.CreateAllIndexesAsync();
         handlerHelper.InitAllHandlers();
         await inMemoryCacheLoader.LoadAsync();
 
-        logger.LogInformation("Command server started");
+        logger.CommandServerStarted();
     }
 }

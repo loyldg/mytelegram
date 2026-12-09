@@ -4,7 +4,6 @@ public class DialogAppService(
     ICommandBus commandBus,
     IQueryProcessor queryProcessor,
     IPhotoAppService photoAppService,
-    IPrivacyAppService privacyAppService,
     IChannelAppService channelAppService,
     IUserAppService userAppService,
     IPeerHelper peerHelper,
@@ -30,7 +29,6 @@ public class DialogAppService(
         var contactReadModels = await queryProcessor
             .ProcessAsync(new GetContactListQuery(input.OwnerId, userIdList));
 
-        var privacyReadModels = await privacyAppService.GetPrivacyListAsync(userIdList);
         var channelDict = channelReadModels.ToDictionary(k => k.ChannelId, v => v);
         foreach (var dialogReadModel in dialogReadModels)
         {
@@ -64,36 +62,58 @@ public class DialogAppService(
         }
 
         channelReadModels = await channelAppService.GetListAsync(channelIds);
+        var linkedChannelIds = new List<long>();
+        foreach (var channelReadModel in channelReadModels)
+        {
+            if (channelReadModel.LinkedChatId > 0)
+            {
+                if (!channelIds.Contains(channelReadModel.LinkedChatId.Value))
+                {
+                    linkedChannelIds.Add(channelReadModel.LinkedChatId.Value);
+                }
+            }
+        }
+
+        if (linkedChannelIds.Count > 0)
+        {
+            var linkedChannelReadModels = await channelAppService.GetListAsync(linkedChannelIds);
+            channelReadModels = [.. channelReadModels, .. linkedChannelReadModels];
+        }
+
         var photoReadModels =
             await photoAppService.GetPhotosAsync(userReadModels, contactReadModels, channelReadModels);
 
-        await SetDialogTtlPeriodAsync(dialogReadModels);
+        var totalCount = await queryProcessor.ProcessAsync(new GetTotalDialogsCountQuery(input.OwnerId));
 
         return new GetDialogOutput(input.OwnerId,
             dialogReadModels,
             messageReadModels,
             userReadModels,
             photoReadModels,
-            [],
             channelReadModels,
             contactReadModels,
-            privacyReadModels,
             channelMemberList,
             pollReadModels,
             chosenOptions,
-            [],
-            input.Limit
+            input.Limit,
+            totalCount
         );
     }
 
     public async Task ReorderPinnedDialogsAsync(ReorderPinnedDialogsInput input)
     {
         var order = 0;
+        var dialogIds = input.OrderedPeerList.Select(p => DialogId.Create(input.SelfUserId, p).Value).ToList();
+        var toPeerIds = (await queryProcessor.ProcessAsync(new GetDialogPeerIdsByIdListQuery(dialogIds))).ToList();
+
         foreach (var peer in input.OrderedPeerList)
         {
-            var command = new SetPinnedOrderCommand(DialogId.Create(input.SelfUserId, peer), order);
-            await commandBus.PublishAsync(command, CancellationToken.None);
-            order++;
+            if (toPeerIds.Contains(peer.PeerId))
+            {
+                var command = new SetPinnedOrderCommand(DialogId.Create(input.SelfUserId, peer), order);
+                await commandBus.PublishAsync(command, CancellationToken.None);
+                order++;
+            }
         }
     }
 
@@ -204,7 +224,7 @@ public class DialogAppService(
         {
             var dialogId = DialogId.Create(input.OwnerId, input.OffsetPeer.PeerType, input.OffsetPeer.PeerId);
             var dialog = await queryProcessor.ProcessAsync(new GetDialogByIdQuery(dialogId.Value));
-            offsetDate = null;//dialog?.LastMessageDate;
+            offsetDate = dialog?.LastMessageDate;
             if (dialog != null && offset.OffsetId == 0)
             {
                 offset.OffsetId = dialog.TopMessage;
@@ -245,24 +265,45 @@ public class DialogAppService(
             }
         }
 
-        var channelList = channelIdList.Count == 0
+        var channelList = (channelIdList.Count == 0
             ? new List<IChannelReadModel>()
-            : await channelAppService.GetListAsync(channelIdList);
+            : await channelAppService.GetListAsync(channelIdList));
+        var channelDict = channelList.DistinctBy(p => p.ChannelId).ToDictionary(k => k.ChannelId);
 
-        var topMessageIdList = dialogReadModels.Where(p => p.ToPeerType != PeerType.Channel)
-            .Select(p => MessageId.Create(p.OwnerId, p.TopMessage).Value).ToList();
-        topMessageIdList.AddRange(channelList.Select(p => MessageId.Create(p.ChannelId, p.TopMessageId).Value));
-        var minIdList = dialogReadModels.Where(p => p.ChannelHistoryMinId > 0)
+        var topMessageIds = new List<string>();
+
+        //var topMessageIdList = dialogReadModels.Where(p => p.ToPeerType != PeerType.Channel)
+        //    .Select(p => MessageId.Create(p.OwnerId, p.TopMessage).Value).ToList();
+
+        foreach (var dialogReadModel in dialogReadModels)
+        {
+            switch (dialogReadModel.ToPeerType)
+            {
+                case PeerType.Channel:
+                    if (channelDict.TryGetValue(dialogReadModel.ToPeerId, out var channelReadModel))
+                    {
+                        var topMessageId = channelReadModel.TopMessageId;
+                        // The messages up to the channel history min id were cleared for this user
+                        if (topMessageId > dialogReadModel.ChannelHistoryMinId)
+                        {
+                            topMessageIds.Add(MessageId.Create(dialogReadModel.ToPeerId, topMessageId).Value);
+                        }
+
+                    }
+                    break;
+                default:
+                    topMessageIds.Add(MessageId.Create(dialogReadModel.OwnerId, dialogReadModel.TopMessage).Value);
+                    break;
+            }
+        }
+        //topMessageIdList.AddRange(channelList.Select(p => MessageId.Create(p.ChannelId, p.TopMessageId).Value));
+
+        var minIdList = dialogReadModels.Where(p => p.ChannelHistoryMinId > 0 && p.ToPeerType != PeerType.Channel)
             .Select(p => MessageId.Create(input.OwnerId, p.ChannelHistoryMinId).Value).ToList();
-        topMessageIdList.RemoveAll(minIdList.Contains);
+        topMessageIds.RemoveAll(minIdList.Contains);
 
-        var messageReadModels = await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(topMessageIdList));
+        var messageReadModels = await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(topMessageIds));
 
         return (messageReadModels, channelList);
-    }
-
-    private Task SetDialogTtlPeriodAsync(IReadOnlyCollection<IDialogReadModel> dialogs)
-    {
-        return Task.CompletedTask;
     }
 }

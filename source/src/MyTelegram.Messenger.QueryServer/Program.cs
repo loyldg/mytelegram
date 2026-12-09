@@ -4,6 +4,7 @@ using MyTelegram;
 using MyTelegram.Caching.Redis;
 using MyTelegram.EventBus.RabbitMQ.Extensions;
 using MyTelegram.Messenger;
+using MyTelegram.Messenger.Extensions;
 using MyTelegram.Messenger.QueryServer.BackgroundServices;
 using MyTelegram.Messenger.QueryServer.Extensions;
 using MyTelegram.Messenger.Services;
@@ -28,15 +29,13 @@ Log.Information("{Description} {Url}",
 Log.Information("MyTelegram messenger query server(API layer={Layer}) starting...",
     MyTelegramConsts.Layer);
 
-AppDomain.CurrentDomain.UnhandledException += (_,
-    e) =>
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
 {
-    Log.Error(e.ExceptionObject.ToString() ?? "UnhandledException");
+    Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception. IsTerminating: {IsTerminating}", e.IsTerminating);
 };
-TaskScheduler.UnobservedTaskException += (_,
-    e) =>
+TaskScheduler.UnobservedTaskException += (_, e) =>
 {
-    Log.Error(e.Exception.ToString());
+    Log.Error(e.Exception, "Unobserved task exception");
 };
 var builder = Host.CreateDefaultBuilder(args);
 builder.UseSerilog((context,
@@ -95,13 +94,14 @@ builder.ConfigureServices((context,
     services.AddHostedService<DataProcessorBackgroundService>();
     services.AddHostedService<ObjectMessageSenderBackgroundService>();
     services.AddHostedService<MyTelegramInvokeAfterMsgProcessorBackgroundService>();
-    services.AddHostedService<QueuedCommandExecutorBackgroundService>();
     services.AddHostedService<DeleteExpiredRpcResultBackgroundService>();
+    services.AddHostedService<UpdateOutboxRedeliveryBackgroundService>();
+    services.AddHostedService<UpdateLogHoleSweeperBackgroundService>();
     services.AddShardMessageQueueProcessor();
 
     services.Configure<HostOptions>(options =>
     {
-        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+        options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.StopHost;
     });
 });
 
@@ -110,4 +110,16 @@ var app = builder.Build();
 var handlerHelper = app.Services.GetRequiredService<IHandlerHelper>();
 handlerHelper.InitAllHandlers();
 
-await app.RunAsync();
+try
+{
+    await app.RunAsync();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Host terminated unexpectedly");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

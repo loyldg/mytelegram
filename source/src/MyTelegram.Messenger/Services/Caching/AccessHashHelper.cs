@@ -111,100 +111,18 @@ internal sealed class AccessHashHelper(
         {
             case AccessHashType.User:
             case AccessHashType.Channel:
+            case AccessHashType.Document:
+            case AccessHashType.WallPaper:
+            case AccessHashType.Photo:
+            case AccessHashType.Sticker:
+            case AccessHashType.StickerSet:
+            case AccessHashType.Theme:
                 return await accessHashHelper2.IsAccessHashValidAsync(request, id, accessHash, accessHashType);
         }
 
         if (_accessHashCaches.TryGetValue(id, out var cachedAccessHash))
         {
             return accessHash == cachedAccessHash;
-        }
-
-        var accessHashReadModel = await queryProcessor.ProcessAsync(new GetAccessHashQueryByIdQuery(id));
-
-        if (accessHashReadModel != null)
-        {
-            _accessHashCaches.TryAdd(accessHashReadModel.AccessId, accessHashReadModel.AccessHash);
-            return accessHash == accessHashReadModel.AccessHash;
-        }
-
-        switch (accessHashType)
-        {
-            case AccessHashType.User:
-                var userReadModel = await useReadModelCacheHelper.GetOrCreateAsync(id,
-                    () => queryProcessor.ProcessAsync(new GetUserByIdQuery(id)), p => p.Id);
-                if (userReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(id, userReadModel.AccessHash);
-                    return accessHash == userReadModel.AccessHash;
-                }
-
-                break;
-
-            case AccessHashType.Channel:
-                var channelReadModel = await queryProcessor.ProcessAsync(new GetChannelByIdQuery(id));
-                if (channelReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(id, channelReadModel.AccessHash);
-                    return accessHash == channelReadModel.AccessHash;
-                }
-
-                break;
-
-            case AccessHashType.WallPaper:
-                var wallPaperReadModel = await queryProcessor.ProcessAsync(new GetWallPaperQuery(id));
-                if (wallPaperReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(id, wallPaperReadModel.AccessHash);
-                    return accessHash == wallPaperReadModel.AccessHash;
-                }
-                break;
-            case AccessHashType.Theme:
-                var themeReadModel = await queryProcessor.ProcessAsync(new GetThemeByIdQuery(id));
-                if (themeReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(id, themeReadModel.Theme.AccessHash);
-
-                    return accessHash == themeReadModel.Theme.AccessHash;
-                }
-                break;
-            case AccessHashType.GroupCall:
-                var groupCallReadModel = await queryProcessor.ProcessAsync(new GetGroupCallByIdQuery(id));
-                if (groupCallReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(groupCallReadModel.GroupCallId, groupCallReadModel.AccessHash);
-
-                    return accessHash == groupCallReadModel.AccessHash;
-                }
-                break;
-            case AccessHashType.StickerSet:
-                var stickerSetReadModel = await queryProcessor.ProcessAsync(new GetStickerSetByIdQuery(id));
-                if (stickerSetReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(stickerSetReadModel.StickerSetId, stickerSetReadModel.AccessHash);
-
-                    return accessHash == stickerSetReadModel.AccessHash;
-                }
-                break;
-            case AccessHashType.Document:
-                var documentReadModel = await queryProcessor.ProcessAsync(new GetDocumentByIdQuery(id));
-                if (documentReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(documentReadModel.DocumentId, documentReadModel.AccessHash);
-                    return accessHash == documentReadModel.AccessHash;
-                }
-                break;
-            case AccessHashType.Photo:
-                var photoReadModel = await queryProcessor.ProcessAsync(new GetPhotoByIdQuery(id));
-                if (photoReadModel != null)
-                {
-                    _accessHashCaches.TryAdd(photoReadModel.PhotoId, photoReadModel.AccessHash);
-                    return accessHash == photoReadModel.AccessHash;
-                }
-                break;
-            //case AccessHashType.Sticker:
-            //    break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(accessHashType), accessHashType, null);
         }
 
         return false;

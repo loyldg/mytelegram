@@ -4,13 +4,10 @@ public interface IMediaHelper
 {
     MessageType GeMessageType(IMessageMedia? media);
 
-    Task<IEncryptedFile> SaveEncryptedFileAsync(long reqMsgId,
-        IInputEncryptedFile encryptedFile);
-
-    Task<IMessageMedia?> SaveMediaAsync(IInputMedia? media);
+    Task<IMessageMedia?> SaveMediaAsync(IRequestWithAccessHashKeyId request, IInputMedia? media);
 
     Task<SavePhotoResult> SavePhotoAsync(long reqMsgId,
-        long userId,
+        IRequestWithAccessHashKeyId request,
         long fileId,
         bool hasVideo,
         double? videoStartTs,
@@ -18,6 +15,12 @@ public interface IMediaHelper
         string? name,
         string? md5,
         IVideoSize? videoEmojiMarkup = null,
-        bool isProfilePhoto = false
+        bool isProfilePhoto = false,
+        long videoFileId = 0,
+        int videoParts = 0,
+        string? videoMd5 = null,
+        bool addToUserProfilePhotos = false,
+        long ownerUserId = 0
     );
+    //Task CreateProfilePhotoFromDocumentAsync(long documentId, long userId, long newPhotoId);
 }

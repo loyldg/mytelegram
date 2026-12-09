@@ -6,11 +6,11 @@ public class UserDomainEventHandler(
     IObjectMessageSender objectMessageSender,
     ICommandBus commandBus,
     IIdGenerator idGenerator,
-    IAckCacheService ackCacheService,
     IMessageAppService messageAppService,
+    IUpdateLogWriter updateLogWriter,
     IOptionsMonitor<MyTelegramMessengerServerOptions> options,
     IRandomHelper randomHelper)
-    : DomainEventHandlerBase(objectMessageSender, commandBus, idGenerator, ackCacheService),
+    : DomainEventHandlerBase(objectMessageSender, commandBus, idGenerator, updateLogWriter),
         ISubscribeAsynchronousTo<UserAggregate, UserId, UserCreatedEvent>
 {
     private readonly ICommandBus _commandBus = commandBus;
@@ -24,7 +24,6 @@ public class UserDomainEventHandler(
             await _commandBus.PublishAsync(command, default);
         }
 
-        if (!domainEvent.AggregateEvent.Bot)
         {
             var welcomeMessage = """
                                  Welcome to MyTelegram! 🎉🎉🎉
@@ -61,7 +60,7 @@ public class UserDomainEventHandler(
                 new Peer(PeerType.User, domainEvent.AggregateEvent.UserId/*, domainEvent.AggregateEvent.AccessHash*/),
                 welcomeMessage,
                 randomHelper.NextInt64(),
-                entities: entities
+                Entities: entities
                 );
 
             await messageAppService.SendMessageAsync([sendMessageInput]);

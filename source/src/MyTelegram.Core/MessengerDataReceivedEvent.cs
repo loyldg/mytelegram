@@ -18,7 +18,8 @@ public record MessengerDataReceivedEvent(
     long SessionId,
     long AccessHashKeyId,
     long InvokeAfterMsgId,
-    int DcId
+    int DcId,
+    long TakeoutId = 0
 ) : DataReceivedEvent(
     ConnectionId,
     ConnectionType,
@@ -37,13 +38,14 @@ public record MessengerDataReceivedEvent(
     SessionId,
     AccessHashKeyId,
     InvokeAfterMsgId,
-    DcId
+    DcId,
+    TakeoutId
 )
 {
     public static MessengerDataReceivedEvent Create()
     {
         return new MessengerDataReceivedEvent(string.Empty, ConnectionType.UnKnown, Guid.Empty, 0, 0, 0, 0, 0,
             0, default, 0,
-            0, DeviceType.Unknown, string.Empty, 0, 0, 0, 0);
+            0, DeviceType.Unknown, string.Empty, 0, 0, 0, 0, 0);
     }
 }

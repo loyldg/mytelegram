@@ -2,9 +2,9 @@
 
 public enum StickerSetType
 {
-    Regular,
-    CustomEmoji,
-    Mask,
-    System,
-    StarGift
+    Regular=0,
+    CustomEmoji=1,
+    Mask=2,
+    System=3,
+    StarGift=4
 }

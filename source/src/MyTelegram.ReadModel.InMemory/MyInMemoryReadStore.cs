@@ -1,4 +1,6 @@
-﻿using MyTelegram.EventFlow.ReadStores;
+﻿using EventFlow.Exceptions;
+using MyTelegram.EventFlow;
+using MyTelegram.EventFlow.ReadStores;
 using System.Collections.Concurrent;
 using System.Linq.Expressions;
 
@@ -23,18 +25,10 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
     public override async Task UpdateAsync(IReadOnlyCollection<ReadModelUpdate> readModelUpdates, IReadModelContextFactory readModelContextFactory,
         Func<IReadModelContext, IReadOnlyCollection<IDomainEvent>, ReadModelEnvelope<TReadModel>, CancellationToken, Task<ReadModelUpdateResult<TReadModel>>> updateReadModel, CancellationToken cancellationToken)
     {
-        // Console.WriteLine($"MyInMemoryReadStore<{typeof(TReadModel).Name}> hash code:{this.GetHashCode()} count={_readModels.Count}");
         foreach (var readModelUpdate in readModelUpdates)
         {
             var readModelId = readModelUpdate.ReadModelId;
-
-            //var isNew = !_readModels.TryGetValue(readModelId, out var readModelEnvelope);
             var isNew = !_readModels.TryGetValue(readModelId, out var readModelEnvelope);
-
-            //if (isNew)
-            //{
-            //    continue;
-            //}
 
             if (isNew || readModelEnvelope == null)
             {
@@ -53,51 +47,50 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
             {
                 continue;
             }
+
             var oldReadModelEnvelope = readModelEnvelope;
             readModelEnvelope = readModelUpdateResult.Envelope;
 
             if (readModelContext.IsMarkedForDeletion)
             {
-                _readModels.TryRemove(readModelId, out _);
-            }
-            else
-            {
-                //_readModels.AddOrUpdate(readModelId, readModelEnvelope, (rid, oldData) => readModelEnvelope);
-                //_readModels.TryUpdate(readModelId, readModelEnvelope, null);
-                //if (_readModels.ContainsKey(readModelId))
-                //{
-                //    _readModels.TryRemove(readModelId,out _);
-                //}
-
-                //_readModels.TryAdd(readModelId, readModelEnvelope);
-                if (isNew)
+                if (readModelEnvelope.ReadModel is ISoftDelete softDelete)
                 {
-                    _readModels.TryAdd(readModelId, readModelEnvelope);
+                    softDelete.IsDeleted = true;
                 }
                 else
                 {
-                    if (!_readModels.TryUpdate(readModelId, readModelEnvelope, oldReadModelEnvelope))
-                    {
-                        Console.WriteLine("Update inmemory readmodel failed");
-                    }
+                    _readModels.TryRemove(readModelId, out _);
+                    continue;
                 }
+            }
 
-                // Console.WriteLine($"Update in-memory readmodel({typeof(TReadModel)}) {readModelUpdates.Count} ({readModelUpdate.DomainEvents.FirstOrDefault()?.GetAggregateEvent().GetType().Name}):{readModelEnvelope.ReadModelId} total:{_readModels.Count} version:{oldVersion}->{readModelEnvelope.Version}");
+            if (isNew)
+            {
+                if (!_readModels.TryAdd(readModelId, readModelEnvelope))
+                {
+                    throw new OptimisticConcurrencyException($"In-memory read model '{readModelId}' was concurrently inserted.");
+                }
+            }
+            else
+            {
+                if (!_readModels.TryUpdate(readModelId, readModelEnvelope, oldReadModelEnvelope))
+                {
+                    throw new OptimisticConcurrencyException($"In-memory read model '{readModelId}' was concurrently updated.");
+                }
             }
         }
     }
 
     public Task<IReadOnlyCollection<TReadModel>> FindAsync(Predicate<TReadModel> predicate, CancellationToken cancellationToken)
     {
-        return Task.FromResult<IReadOnlyCollection<TReadModel>>([.. _readModels.Values
-            .Where(p => predicate(p.ReadModel))
-            .Select(p => p.ReadModel)
+        return Task.FromResult<IReadOnlyCollection<TReadModel>>([.. GetVisibleReadModels()
+            .Where(p => predicate(p))
             .ToList()]);
     }
 
     public Task<IQueryable<TReadModel>> AsQueryable(CancellationToken cancellationToken = default)
     {
-        return Task.FromResult(_readModels.Values.Select(p => p.ReadModel).AsQueryable());
+        return Task.FromResult(GetVisibleReadModels());
     }
 
     public void Add(string id, TReadModel readModel, long? version)
@@ -123,7 +116,7 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
 
     public IQueryable<TReadModel> GetAll()
     {
-        return _readModels.Values.Select(p => p.ReadModel).AsQueryable();
+        return GetVisibleReadModels();
     }
 
     public Task<IReadOnlyCollection<TReadModel>> FindAsync(Expression<Func<TReadModel, bool>> filter, int skip = 0, int limit = 0, SortOptions<TReadModel>? sort = null,
@@ -135,7 +128,7 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
     public Task<IReadOnlyCollection<TResult>> FindAsync<TResult>(Expression<Func<TReadModel, bool>> filter, Expression<Func<TReadModel, TResult>> createResult, int skip = 0, int limit = 0,
         SortOptions<TReadModel>? sort = null, CancellationToken cancellationToken = default)
     {
-        var query = _readModels.Values.Select(p => p.ReadModel).AsQueryable().Where(filter);
+        var query = GetVisibleReadModels().Where(filter);
         var query2 = CreateQuery(query, createResult, skip, limit, sort);
 
         return Task.FromResult<IReadOnlyCollection<TResult>>([.. query2.ToList()]);
@@ -149,7 +142,7 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
     public Task<TResult?> FirstOrDefaultAsync<TResult>(Expression<Func<TReadModel, bool>> filter, Expression<Func<TReadModel, TResult>> createResult, SortOptions<TReadModel>? sort = null,
         CancellationToken cancellationToken = default)
     {
-        var query = _readModels.Values.Select(p => p.ReadModel).AsQueryable().Where(filter);
+        var query = GetVisibleReadModels().Where(filter);
         var query2 = CreateQuery(query, createResult, 0, 0, sort);
 
         return Task.FromResult(query2.FirstOrDefault());
@@ -157,41 +150,69 @@ public class MyInMemoryReadStore<TReadModel>(ILogger<MyInMemoryReadStore<TReadMo
 
     public Task<long> CountAsync(Expression<Func<TReadModel, bool>> filter, CancellationToken cancellationToken = default)
     {
-        var query = _readModels.Values.Select(p => p.ReadModel).AsQueryable();
-        var query2 = CreateQuery(query, p => p);
+        var query = GetVisibleReadModels().Where(filter);
 
-        return Task.FromResult<long>(query2.Count());
+        return Task.FromResult<long>(query.Count());
     }
 
-    public async Task<List<TResult>> GroupByAsync<TKey, TResult>(Expression<Func<TReadModel, bool>>? filter, 
-        Expression<Func<TReadModel, TKey>> keySelector, 
+    public Task<List<TResult>> GroupByAsync<TKey, TResult>(Expression<Func<TReadModel, bool>>? filter,
+        Expression<Func<TReadModel, TKey>> keySelector,
         Expression<Func<IGrouping<TKey, TReadModel>, TResult>> resultSelector)
     {
-        throw new NotImplementedException();
+        var query = GetVisibleReadModels();
+        if (filter != null)
+        {
+            query = query.Where(filter);
+        }
+
+        return Task.FromResult(query.GroupBy(keySelector).Select(resultSelector).ToList());
     }
 
     public Task<double> AverageAsync<TKey>(Expression<Func<TReadModel, bool>>? filter, Expression<Func<TReadModel, TKey>> keySelector, Expression<Func<TReadModel, double>> valueSelector,
         CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        var query = GetVisibleReadModels();
+        if (filter != null)
+        {
+            query = query.Where(filter);
+        }
+
+        var values = query.Select(valueSelector).ToList();
+        return Task.FromResult(values.Count == 0 ? 0d : values.Average());
+    }
+
+    private IQueryable<TReadModel> GetVisibleReadModels()
+    {
+        var query = _readModels.Values.Select(p => p.ReadModel).AsQueryable();
+        if (!QueryFilterScope.Current.IgnoreSoftDelete &&
+            typeof(ISoftDelete).IsAssignableFrom(typeof(TReadModel)))
+        {
+            query = query.Where(x => !((ISoftDelete)x).IsDeleted);
+        }
+
+        return query;
     }
 
     private static IQueryable<T2> CreateQuery<T1, T2>(IQueryable<T1> query, Expression<Func<T1, T2>> createResult, int skip = 0, int limit = 0, SortOptions<T1>? sort = null)
     {
         if (sort != null)
         {
-            switch (sort.SortType)
+            // Apply the secondary sorts (ThenBy) as well, consistent with the MongoDB store
+            IOrderedQueryable<T1>? orderedQuery = null;
+            foreach (var sortOptions in sort.GetAll())
             {
-                case SortType.None:
-                    break;
-                case SortType.Ascending:
-                    query = query.OrderBy(sort.Sort);
-                    break;
-                case SortType.Descending:
-                    query = query.OrderByDescending(sort.Sort);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(sort));
+                orderedQuery = sortOptions.SortType switch
+                {
+                    SortType.None => orderedQuery,
+                    SortType.Ascending => orderedQuery == null ? query.OrderBy(sortOptions.Sort) : orderedQuery.ThenBy(sortOptions.Sort),
+                    SortType.Descending => orderedQuery == null ? query.OrderByDescending(sortOptions.Sort) : orderedQuery.ThenByDescending(sortOptions.Sort),
+                    _ => throw new ArgumentOutOfRangeException(nameof(sort))
+                };
+            }
+
+            if (orderedQuery != null)
+            {
+                query = orderedQuery;
             }
         }
 

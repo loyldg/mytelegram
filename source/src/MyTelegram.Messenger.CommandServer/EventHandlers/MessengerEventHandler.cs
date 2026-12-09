@@ -11,7 +11,8 @@ public class MessengerEventHandler(
         IEventHandler<MessengerCommandDataReceivedEvent>,
         IEventHandler<NewDeviceCreatedEvent>,
         IEventHandler<BindUserIdToAuthKeyIntegrationEvent>,
-        IEventHandler<AuthKeyUnRegisteredIntegrationEvent>, ITransientDependency
+        IEventHandler<AuthKeyUnRegisteredIntegrationEvent>,
+        ITransientDependency
 {
     public Task HandleEventAsync(AuthKeyUnRegisteredIntegrationEvent eventData)
     {

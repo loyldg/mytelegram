@@ -10,7 +10,7 @@ public class DuplicateOperationExceptionHandler(
 {
     public async Task HandleEventAsync(DuplicateCommandEvent eventData)
     {
-        logger.LogWarning("Duplicate command, userId: {UserId} reqMsgId: {ReqMsgId}", eventData.UserId, eventData.ReqMsgId);
+        logger.DuplicateCommandReceived(eventData.UserId, eventData.ReqMsgId);
         var rpcResultReadModel = await queryProcessor.ProcessAsync(new GetRpcResultQuery(eventData.UserId, eventData.ReqMsgId));
         if (rpcResultReadModel != null)
         {
@@ -20,7 +20,7 @@ public class DuplicateOperationExceptionHandler(
         }
         else
         {
-            logger.LogWarning("Cannot find rpc result, userId: {UserId}, reqMsgId: {ReqMsgId}", eventData.UserId, eventData.ReqMsgId);
+            logger.DuplicateCommandRpcResultNotFound(eventData.UserId, eventData.ReqMsgId);
         }
     }
 }

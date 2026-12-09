@@ -11,6 +11,12 @@ public interface ISlowModeAppService
     Task SaveLastSendDateAsync(long channelId, long senderUserId, int date);
 
     /// <summary>
+    /// Removes the send date reserved by a sending that failed.
+    /// The previous send date had already expired when the reservation was made, so removing it gives the same result.
+    /// </summary>
+    Task RemoveLastSendDateAsync(long channelId, long senderUserId);
+
+    /// <summary>
     /// Returns the date when the user can send the next message, or null if the user can send messages now
     /// </summary>
     Task<int?> GetNextSendDateAsync(long channelId, long userId);

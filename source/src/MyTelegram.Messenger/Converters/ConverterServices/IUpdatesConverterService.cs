@@ -16,12 +16,6 @@ public interface IUpdatesConverterService
 
     IUpdates ToInboxForwardMessageUpdates(ReceiveInboxMessageCompletedSagaEvent aggregateEvent);
 
-    //IUpdates ToInviteToChannelUpdates(SendOutboxMessageCompletedSagaEvent aggregateEvent,
-    //    StartInviteToChannelEvent startInviteToChannelEvent,
-    //    IChannelReadModel channelReadModel,
-    //    bool createUpdatesForSelf);
-
-
     //IUpdates ToSelfUpdatePinnedMessageUpdates(UpdatePinnedMessageCompletedSagaEvent aggregateEvent);
     IUpdates ToUpdatePinnedMessageServiceUpdates(long selfUserId, SendOutboxMessageCompletedSagaEvent aggregateEvent);
 

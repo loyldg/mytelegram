@@ -19,7 +19,7 @@ internal sealed class GetDifferenceHandler(ILanguageCacheService languageCacheSe
         {
             FromVersion = obj.FromVersion,
             LangCode = obj.LangCode,
-            Strings = langPackStringConverterService.ToLangPackStrings(texts),
+            Strings = langPackStringConverterService.ToLangPackStrings(texts).ToVector(),
             Version = version
         };
         return langPackDifference;
