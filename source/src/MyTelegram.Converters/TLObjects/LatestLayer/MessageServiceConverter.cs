@@ -1,4 +1,4 @@
-﻿namespace MyTelegram.Converters.TLObjects.LatestLayer;
+namespace MyTelegram.Converters.TLObjects.LatestLayer;
 
 internal sealed class MessageServiceConverter(IObjectMapper objectMapper)
     : IMessageServiceConverter, ITransientDependency
@@ -6,12 +6,12 @@ internal sealed class MessageServiceConverter(IObjectMapper objectMapper)
     
     public int Layer => Layers.LayerLatest;
 
-    public ILayeredServiceMessage ToMessage(MessageItem messageItem)
+    public TMessageService ToMessage(MessageItem messageItem)
     {
         return objectMapper.Map<MessageItem, TMessageService>(messageItem);
     }
 
-    public ILayeredServiceMessage ToMessage(IMessageReadModel messageReadModel)
+    public TMessageService ToMessage(IMessageReadModel messageReadModel)
     {
         return objectMapper.Map<IMessageReadModel, TMessageService>(messageReadModel);
     }

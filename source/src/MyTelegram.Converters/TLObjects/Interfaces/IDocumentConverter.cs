@@ -1,6 +1,6 @@
-﻿namespace MyTelegram.Converters.TLObjects.Interfaces;
+namespace MyTelegram.Converters.TLObjects.Interfaces;
 
 public interface IDocumentConverter : ILayeredConverter
 {
-    ILayeredDocument ToDocument(IDocumentReadModel documentReadModel);
+    TDocument ToDocument(IDocumentReadModel documentReadModel);
 }

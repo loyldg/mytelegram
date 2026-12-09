@@ -30,52 +30,15 @@ internal sealed class ChannelFullMapper
         destination.AdminsCount = source.AdminsCount;
         destination.KickedCount = source.KickedCount;
         destination.BannedCount = source.BannedCount;
-        destination.OnlineCount = source.OnlineCount;
         destination.ReadInboxMaxId = source.ReadInboxMaxId;
         destination.ReadOutboxMaxId = source.ReadOutboxMaxId;
         destination.UnreadCount = source.UnreadCount;
-        destination.MigratedFromChatId = source.MigratedFromChatId;
-        destination.MigratedFromMaxId = source.MigratedFromMaxId;
         destination.PinnedMsgId = source.PinnedMsgId;
         destination.AvailableMinId = source.AvailableMinId;
         destination.FolderId = source.FolderId;
         destination.LinkedChatId = source.LinkedChatId;
         destination.SlowmodeSeconds = source.SlowModeSeconds;
         destination.SlowmodeNextSendDate = source.SlowModeNextSendDate;
-        switch (source.ReactionType)
-        {
-            case ReactionType.ReactionNone:
-                destination.AvailableReactions = new TChatReactionsNone();
-                break;
-            case ReactionType.ReactionAll:
-                destination.AvailableReactions = new TChatReactionsAll
-                {
-                    AllowCustom = source.AllowCustomReaction
-                };
-                break;
-            case ReactionType.ReactionSome:
-                if (source.AvailableReactions?.Count > 0)
-                {
-                    destination.AvailableReactions = new TChatReactionsSome
-                    {
-                        Reactions = new TVector<IReaction>(source.AvailableReactions.Select(p => new TReactionEmoji
-                        {
-                            Emoticon = p
-                        }))
-                    };
-                }
-
-                break;
-            default:
-                throw new ArgumentOutOfRangeException();
-        }
-
-        destination.Antispam = source.AntiSpam;
-        destination.TranslationsDisabled = false;
-        if (source.TtlPeriod != 0)
-        {
-            destination.TtlPeriod = source.TtlPeriod;
-        }
 
         destination.ParticipantsHidden = source.ParticipantsHidden;
         return destination;

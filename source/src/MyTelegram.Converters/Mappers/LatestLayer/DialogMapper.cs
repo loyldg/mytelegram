@@ -22,34 +22,10 @@ internal sealed class DialogMapper
         destination.TopMessage = source.TopMessage;
         destination.Pinned = source.Pinned;
         destination.UnreadCount = source.UnreadCount;
-        //destination.UnreadMark = source.u;
         destination.ReadInboxMaxId = source.ReadInboxMaxId;
         destination.ReadOutboxMaxId = source.ReadOutboxMaxId;
         destination.Peer = new Peer(source.ToPeerType, source.ToPeerId).ToPeer();
-        //if (source.Draft?.Message?.Length > 0)
-        //{
-        //    destination.Draft = new TDraftMessage
-        //    {
-        //        Date = source.Draft.Date,
-        //        Message = source.Draft.Message,
-        //        NoWebpage = source.Draft.NoWebpage,
-        //        ReplyTo = new TInputReplyToMessage
-        //        {
-        //            ReplyToMsgId = source.Draft.ReplyToMsgId ?? 0
-        //        },
-        //        Entities = source.Draft.Entities.ToTObject<TVector<IMessageEntity>>(),
-        //        InvertMedia = source.Draft.InvertMedia,
-        //        Effect = source.Draft.Effect
-        //    };
-        //}
-
-        //destination.NotifySettings = new TPeerNotifySettings
-        //{
-        //    ShowPreviews = true,
-        //    Silent = false,
-        //    //Sound = "default",
-        //    MuteUntil = 0
-        //};
+       
         if (source.NotifySettings != null)
         {
             destination.NotifySettings = new TPeerNotifySettings
@@ -67,11 +43,8 @@ internal sealed class DialogMapper
             destination.NotifySettings = new TPeerNotifySettings();
         }
 
-        destination.TtlPeriod = source.TtlPeriod;
         destination.UnreadMentionsCount = source.UnreadMentionsCount;
-        destination.UnreadReactionsCount = source.UnreadReactionsCount;
         destination.FolderId = source.FolderId;
-        destination.ViewForumAsMessages = source.ViewForumAsMessages;
 
         return destination;
     }

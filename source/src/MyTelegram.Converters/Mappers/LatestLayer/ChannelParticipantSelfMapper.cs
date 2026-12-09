@@ -21,7 +21,6 @@ internal sealed class ChannelParticipantSelfMapper
         destination.UserId = source.UserId;
         destination.InviterId = source.InviterId;
         destination.Date = source.Date;
-        destination.SubscriptionUntilDate = source.SubscriptionUntilDate;
 
         return destination;
     }

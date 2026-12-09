@@ -21,14 +21,9 @@ internal sealed class MessageServiceMapper
     )
     {
         destination.Out = source.Out;
-        //destination.Mentioned = source.Mentioned;
-        //destination.MediaUnread = source.MediaUnread;
-        //destination.ReactionsArePossible = source.ReactionsArePossible;
         destination.Silent = source.Silent;
         destination.Post = source.Post;
-        //destination.Legacy = source.Legacy;
         destination.Id = source.MessageId;
-        //destination.FromId = source.FromId;
 
         var peer = new Peer(source.ToPeerType, source.ToPeerId);
         destination.PeerId = peer.ToPeer();
@@ -37,13 +32,7 @@ internal sealed class MessageServiceMapper
         destination.ReplyTo = source.ReplyTo.ToMessageReplyHeader();
         destination.Date = source.Date;
         destination.Action = source.MessageAction ?? source.MessageActionData?.ToBytes().ToTObject<IMessageAction>();
-        //destination.Reactions = source.Reactions;
-        destination.TtlPeriod = source.TtlPeriod;
 
-        //if (destination.Action is TMessageActionChatAddUser)
-        //{
-        //    destination.ReactionsArePossible = true;
-        //}
         switch (destination.Action)
         {
             case TMessageActionChatAddUser:
@@ -70,35 +59,15 @@ internal sealed class MessageServiceMapper
     public TMessageService? Map(MessageItem source, TMessageService destination)
     {
         destination.Out = source.IsOut;
-        //destination.Mentioned = source.Mentioned;
-        //destination.MediaUnread = source.MediaUnread;
-        //destination.ReactionsArePossible = source.ReactionsArePossible;
         destination.Silent = source.Silent;
         destination.Post = source.Post; // source.Post;
-        //destination.Legacy = source.Legacy;
         destination.Id = source.MessageId;
-        //destination.FromId = source.FromId;
 
         destination.PeerId = source.ToPeer.ToPeer();
 
         destination.ReplyTo = source.InputReplyTo.ToMessageReplyHeader();
         destination.Date = source.Date;
         destination.Action = source.MessageAction;
-        //destination.Reactions = source.Reactions;
-        destination.TtlPeriod = source.TtlPeriod;
-
-        switch (destination.Action)
-        {
-            case TMessageActionChatAddUser:
-            case TMessageActionChatEditPhoto:
-            case TMessageActionChatEditTitle:
-            case TMessageActionChatJoinedByLink:
-            case TMessageActionChatJoinedByRequest:
-            case TMessageActionSetChatWallPaper:
-            case TMessageActionSetChatTheme:
-                destination.ReactionsArePossible = true;
-                break;
-        }
 
         return destination;
     }

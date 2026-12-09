@@ -19,7 +19,6 @@ internal sealed class ChannelParticipantMapper
     {
         destination.UserId = source.UserId;
         destination.Date = source.Date;
-        destination.SubscriptionUntilDate = source.SubscriptionUntilDate;
 
         return destination;
     }

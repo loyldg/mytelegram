@@ -1,7 +1,7 @@
-﻿namespace MyTelegram.Converters.TLObjects.Interfaces;
+namespace MyTelegram.Converters.TLObjects.Interfaces;
 
 public interface IMessageServiceConverter : ILayeredConverter
 {
-    ILayeredServiceMessage ToMessage(MessageItem messageItem);
-    ILayeredServiceMessage ToMessage(IMessageReadModel messageReadModel);
+    TMessageService ToMessage(MessageItem messageItem);
+    TMessageService ToMessage(IMessageReadModel messageReadModel);
 }

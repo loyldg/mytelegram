@@ -29,7 +29,6 @@ public class PhotoConverter : IPhotoConverter, ITransientDependency
 
         var photo = new TPhoto
         {
-            HasStickers = photoReadModel.HasStickers,
             Id = photoReadModel.PhotoId,
             AccessHash = photoReadModel.AccessHash,
             Date = photoReadModel.Date,

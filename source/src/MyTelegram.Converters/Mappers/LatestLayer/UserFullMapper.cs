@@ -3,7 +3,8 @@
 namespace MyTelegram.Converters.Mappers.LatestLayer;
 
 internal sealed class UserFullMapper
-    : IObjectMapper<IUserFullReadModel, TUserFull>,
+    : 
+        //IObjectMapper<IUserFullReadModel, TUserFull>,
         IObjectMapper<IUserReadModel, TUserFull>,
         ILayeredMapper,
         ITransientDependency
@@ -11,27 +12,27 @@ internal sealed class UserFullMapper
     public int Layer => Layers.LayerLatest;
     
 
-    public TUserFull Map(IUserFullReadModel source)
-    {
-        return Map(source, new TUserFull());
-    }
+    //public TUserFull Map(IUserFullReadModel source)
+    //{
+    //    return Map(source, new TUserFull());
+    //}
 
-    public TUserFull Map(
-        IUserFullReadModel source,
-        TUserFull destination
-    )
-    {
-        destination.BusinessWorkHours = source.BusinessWorkHours;
-        destination.BusinessLocation = source.BusinessLocation;
-        destination.BusinessGreetingMessage = source.BusinessGreetingMessage;
-        destination.BusinessAwayMessage = source.BusinessAwayMessage;
-        destination.BusinessIntro = source.BusinessIntro;
+    //public TUserFull Map(
+    //    IUserFullReadModel source,
+    //    TUserFull destination
+    //)
+    //{
+    //    destination.BusinessWorkHours = source.BusinessWorkHours;
+    //    destination.BusinessLocation = source.BusinessLocation;
+    //    destination.BusinessGreetingMessage = source.BusinessGreetingMessage;
+    //    destination.BusinessAwayMessage = source.BusinessAwayMessage;
+    //    destination.BusinessIntro = source.BusinessIntro;
 
-        destination.Id = source.UserId;
-        destination.Settings = new TPeerSettings();
+    //    destination.Id = source.UserId;
+    //    destination.Settings = new TPeerSettings();
 
-        return destination;
-    }
+    //    return destination;
+    //}
 
     [return: NotNullIfNotNull("source")]
     public TUserFull? Map(IUserReadModel source)
@@ -45,7 +46,7 @@ internal sealed class UserFullMapper
         destination.Id = source.UserId;
         destination.About = source.About;
         destination.Settings = new TPeerSettings();
-        destination.ReadDatesPrivate = source.GlobalPrivacySettings?.HideReadMarks ?? false;
+        //destination.ReadDatesPrivate = source.GlobalPrivacySettings?.HideReadMarks ?? false;
         if (source.Birthday != null)
         {
             destination.Birthday = new TBirthday
