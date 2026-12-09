@@ -16,8 +16,10 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Auth;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✔]
 /// </remarks>
-internal sealed class SignUpHandler(ICommandBus commandBus, IRandomHelper randomHelper, IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Auth.RequestSignUp, MyTelegram.Schema.Auth.IAuthorization>
+public sealed class SignUpHandler(ICommandBus commandBus, IRandomHelper randomHelper, IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Auth.RequestSignUp, MyTelegram.Schema.Auth.IAuthorization>
 {
+    private const int MaxNameLength = 64;
+
     protected override async Task<MyTelegram.Schema.Auth.IAuthorization> HandleCoreAsync(IRequestInput input, RequestSignUp obj)
     {
         if (string.IsNullOrEmpty(obj.PhoneCodeHash))
@@ -25,10 +27,26 @@ internal sealed class SignUpHandler(ICommandBus commandBus, IRandomHelper random
             RpcErrors.RpcErrors400.PhoneCodeEmpty.ThrowRpcError();
         }
 
+        var firstName = obj.FirstName?.Trim();
+        if (string.IsNullOrEmpty(firstName) || firstName.Length > MaxNameLength)
+        {
+            RpcErrors.RpcErrors400.FirstnameInvalid.ThrowRpcError();
+        }
+
+        var lastName = obj.LastName?.Trim();
+        if (lastName?.Length > MaxNameLength)
+        {
+            RpcErrors.RpcErrors400.LastnameInvalid.ThrowRpcError();
+        }
+
         var phoneNumber = obj.PhoneNumber.ToPhoneNumber();
         var userReadModel = await queryProcessor.ProcessAsync(new GetUserByPhoneNumberQuery(phoneNumber));
-        var userId = userReadModel?.UserId ?? 0;
-        var command = new CheckSignUpCodeCommand(AppCodeId.Create(phoneNumber, obj.PhoneCodeHash), input.ToRequestInfo(), userId, obj.PhoneCodeHash, randomHelper.NextInt64(), phoneNumber, obj.FirstName, obj.LastName);
+        if (userReadModel != null)
+        {
+            RpcErrors.RpcErrors400.PhoneNumberOccupied.ThrowRpcError();
+        }
+
+        var command = new CheckSignUpCodeCommand(AppCodeId.Create(phoneNumber, obj.PhoneCodeHash), input.ToRequestInfo(), 0, obj.PhoneCodeHash, randomHelper.NextInt64(), phoneNumber, firstName!, lastName);
         await commandBus.PublishAsync(command);
         return null !;
     }

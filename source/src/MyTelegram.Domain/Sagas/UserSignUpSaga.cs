@@ -29,7 +29,10 @@ public class UserSignUpSaga(UserSignUpSagaId id, IIdGenerator idGenerator, IEven
             Publish(createUserCommand);
             Emit(new UserSignUpSuccessSagaEvent(domainEvent.AggregateEvent.RequestInfo,
                 userId,
-                domainEvent.AggregateEvent.PhoneNumber));
+                domainEvent.AggregateEvent.PhoneNumber,
+                domainEvent.AggregateEvent.FirstName,
+                domainEvent.AggregateEvent.LastName
+                ));
         }
 
         await CompleteAsync(cancellationToken);

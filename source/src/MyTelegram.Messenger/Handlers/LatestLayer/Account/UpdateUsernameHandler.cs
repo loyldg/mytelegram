@@ -12,26 +12,31 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Account;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class UpdateUsernameHandler(ICommandBus commandBus, IUserAppService userAppService, IUsernameHelper usernameHelper) : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestUpdateUsername, MyTelegram.Schema.IUser>
+public sealed class UpdateUsernameHandler(ICommandBus commandBus, IUserAppService userAppService, IUsernameHelper usernameHelper,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> optionsMonitor) : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestUpdateUsername, MyTelegram.Schema.IUser>
 {
     protected override async Task<IUser> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Account.RequestUpdateUsername obj)
     {
-        if (!string.IsNullOrEmpty(obj.Username))
-        {
-            if (!usernameHelper.IsValidUsername(obj.Username))
-            {
-                RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
-            }
-        }
+        var userId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var userPeer = userId.ToUserPeer();
+        var newUserName = obj.Username ?? string.Empty;
 
-        var userReadModel = await userAppService.GetAsync(input.UserId);
-        var oldUserName = userReadModel.UserName;
-        if (string.Equals(obj.Username, oldUserName, StringComparison.OrdinalIgnoreCase))
+        var userReadModel = await userAppService.GetAsync(userId);
+
+        var oldUserName = userReadModel.UserName ?? string.Empty;
+        if (string.Equals(newUserName, oldUserName, StringComparison.OrdinalIgnoreCase))
         {
             RpcErrors.RpcErrors400.UsernameNotModified.ThrowRpcError();
         }
 
-        var command = new UpdateUserNameCommand(UserNameId.Create(obj.Username.ToLower()), input.ToRequestInfo(), input.UserId.ToUserPeer(), obj.Username, oldUserName);
+        if (newUserName.Length > 0)
+        {
+            await usernameHelper.EnsureUsernameCanBeAssignedAsync(newUserName, userPeer);
+        }
+
+        // Removing the username targets the aggregate of the old username, it checks that the name belongs to this user
+        var userNameId = UserNameId.Create(newUserName.Length > 0 ? newUserName : oldUserName);
+        var command = new UpdateUserNameCommand(userNameId, input.ToRequestInfo(), userPeer, newUserName, oldUserName);
         await commandBus.PublishAsync(command);
         return null!;
     }

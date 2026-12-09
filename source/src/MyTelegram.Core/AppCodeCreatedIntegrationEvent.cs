@@ -4,4 +4,7 @@ public record AppCodeCreatedIntegrationEvent(
     long UserId,
     string PhoneNumber,
     string Code,
-    int Expire);
+    int Expire,
+    long OwnerUserId,
+    string OwnerPhoneNumber
+    );

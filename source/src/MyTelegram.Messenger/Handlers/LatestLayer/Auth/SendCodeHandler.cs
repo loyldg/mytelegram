@@ -33,11 +33,6 @@ internal sealed class SendCodeHandler(ICommandBus commandBus, IPeerHelper peerHe
         var userReadModel = await queryProcessor.ProcessAsync(new GetUserByPhoneNumberQuery(phoneNumber));
         if (userReadModel != null)
         {
-            if (peerHelper.IsBotUser(userReadModel.UserId) || userReadModel.UserId == MyTelegramConsts.NotificationServiceUserId)
-            {
-                RpcErrors.RpcErrors400.PhoneNumberInvalid.ThrowRpcError();
-            }
-
             (var sentCode, bool loginSuccess) = await SignInWithFutureAuthTokenAsync(input, obj, userReadModel);
             if (loginSuccess)
             {
@@ -77,6 +72,11 @@ internal sealed class SendCodeHandler(ICommandBus commandBus, IPeerHelper peerHe
                 }
             }
 
+            if (countryCodeItem == null)
+            {
+                RpcErrors.RpcErrors400.PhoneNumberInvalid.ThrowRpcError();
+            }
+
             var phoneNumberLength = phoneNumberWithoutCountryCode.Length;
             if (countryCodeItem!.PhoneNumberLengths?.Count > 0)
             {
@@ -93,7 +93,7 @@ internal sealed class SendCodeHandler(ICommandBus commandBus, IPeerHelper peerHe
     {
         var code = verificationCodeGenerator.Generate();
         var appCodeId = AppCodeId.Create(phoneNumber.ToPhoneNumber(), phoneCodeHash);
-        var sendAppCodeCommand = new CreateAppCodeCommand(appCodeId, input.ToRequestInfo() with { UserId = userReadModel?.UserId ?? 0 }, userReadModel?.UserId ?? 0, phoneNumber.ToPhoneNumber(), code, phoneCodeHash, DateTime.UtcNow.ToTimestamp());
+        var sendAppCodeCommand = new CreateAppCodeCommand(appCodeId, input.ToRequestInfo() with { UserId = userReadModel?.UserId ?? 0 }, userReadModel?.UserId ?? 0, phoneNumber.ToPhoneNumber(), code, phoneCodeHash, DateTime.UtcNow.ToTimestamp(),AppCodeType.SignInSmsCode);
         await commandBus.PublishAsync(sendAppCodeCommand);
         return new TSentCode
         {
@@ -110,22 +110,15 @@ internal sealed class SendCodeHandler(ICommandBus commandBus, IPeerHelper peerHe
     {
         if (obj.Settings.LogoutTokens?.Count > 0)
         {
-            if (obj.Settings.LogoutTokens?.Count > 0)
+            var cacheKeys = obj.Settings.LogoutTokens.Take(_maxFutureAuthTokens).Select(p => FutureAuthTokenCacheItem.GetCacheKey(BitConverter.ToString(SHA1.HashData(p.Span)).Replace("-", string.Empty))).ToList();
+            var cachedFutureTokens = await cacheManager.GetManyAsync(cacheKeys);
+            var matchedToken = cachedFutureTokens.FirstOrDefault(p => p.Value.UserId == userReadModel.UserId);
+            if (!string.IsNullOrEmpty(matchedToken.Key))
             {
-                var cacheKeys = obj.Settings.LogoutTokens.Take(_maxFutureAuthTokens).Select(p => FutureAuthTokenCacheItem.GetCacheKey(BitConverter.ToString(SHA1.HashData(p.Span)).Replace("-", string.Empty))).ToList();
-                var cachedFutureTokens = await cacheManager.GetManyAsync(cacheKeys);
-                if (cachedFutureTokens.Any(p => p.Value.UserId == userReadModel.UserId))
-                {
-                    if (userReadModel.HasPassword)
-                    {
-                        await eventBus.PublishAsync(new UserSignInSuccessEvent(input.ReqMsgId, input.AuthKeyId, input.PermAuthKeyId, userReadModel.UserId, PasswordState.WaitingForVerify, true));
-                        return (null, true);
-                    }
-
-                    var user = await userConverterService.ToUserAsync(input, userReadModel);
-                    await eventBus.PublishAsync(new UserSignInSuccessEvent(input.ReqMsgId, input.AuthKeyId, input.PermAuthKeyId, user.Id, PasswordState.None));
-                    return (new TSentCodeSuccess { Authorization = authorizationLayeredService.GetConverter(input.Layer).CreateAuthorization(user) }, true);
-                }
+                await cacheManager.RemoveAsync(matchedToken.Key);
+                var user = await userConverterService.ToUserAsync(input, userReadModel);
+                await eventBus.PublishAsync(new UserSignInSuccessEvent(input.ReqMsgId, input.AuthKeyId, input.PermAuthKeyId, user.Id, PasswordState.None));
+                return (new TSentCodeSuccess { Authorization = authorizationLayeredService.GetConverter(input.Layer).CreateAuthorization(user) }, true);
             }
         }
 

@@ -20,7 +20,6 @@ public class CreateUserSaga(
             Publish(command);
         }
 
-        CompleteAsync(cancellationToken);
-        return Task.CompletedTask;
+        return CompleteAsync(cancellationToken);
     }
 }

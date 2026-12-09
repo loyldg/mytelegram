@@ -11,25 +11,32 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Auth;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✔]
 /// </remarks>
-internal sealed class ExportLoginTokenHandler(ICacheHelper<long, long> cacheHelper, ICommandBus commandBus, IRandomHelper randomHelper, IEventBus eventBus, IUserAppService userAppService, ILayeredService<IAuthorizationConverter> layeredService, IUserConverterService userConverterService, IPhotoAppService photoAppService) : RpcResultObjectHandler<MyTelegram.Schema.Auth.RequestExportLoginToken, MyTelegram.Schema.Auth.ILoginToken>
+public sealed class ExportLoginTokenHandler(
+    ICacheManager<QrCodeLoginCacheItem> cacheManager,
+    ICommandBus commandBus,
+    IRandomHelper randomHelper,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> options) : RpcResultObjectHandler<MyTelegram.Schema.Auth.RequestExportLoginToken, MyTelegram.Schema.Auth.ILoginToken>
 {
     protected override async Task<ILoginToken> HandleCoreAsync(IRequestInput input, RequestExportLoginToken obj)
     {
-        if (cacheHelper.TryRemove(input.AuthKeyId, out var userId))
+        var cacheKey = QrCodeLoginCacheItem.GetCacheKey(input.PermAuthKeyId, input.AuthKeyId);
+        var cachedItem = await cacheManager.GetAsync(cacheKey);
+        if (cachedItem != null)
         {
-            await eventBus.PublishAsync(new BindUserIdToSessionEvent(userId, input.AuthKeyId, input.PermAuthKeyId, input.AccessHashKeyId));
-            var userReadModel = await userAppService.GetAsync(userId);
-            var photos = await photoAppService.GetPhotosAsync(userReadModel);
-            ILayeredUser? user = userReadModel == null ? null : await userConverterService.ToUserAsync(input, userReadModel, photos);
-            return new TLoginTokenSuccess
-            {
-                Authorization = layeredService.GetConverter(input.Layer).CreateAuthorization(user)
-            };
+            await cacheManager.RemoveAsync(cacheKey);
+            var loginCommand = new LoginWithTokenSuccessCommand(
+                QrCodeId.With(cachedItem.QrCodeId),
+                input.ToRequestInfo());
+            await commandBus.PublishAsync(loginCommand);
+            return null!;
         }
 
         var token = new byte[32];
         randomHelper.NextBytes(token);
-        var expireDate = DateTime.UtcNow.AddSeconds(MyTelegramConsts.QrCodeExpireSeconds).ToTimestamp();
+        var expireSeconds = options.CurrentValue.QrCodeExpireSeconds > 0
+            ? options.CurrentValue.QrCodeExpireSeconds
+            : MyTelegramConsts.QrCodeExpireSeconds;
+        var expireDate = DateTime.UtcNow.AddSeconds(expireSeconds).ToTimestamp();
         var qrCodeId = QrCodeId.Create(BitConverter.ToString(token));
         var command = new ExportLoginTokenCommand(qrCodeId, input.ToRequestInfo(), input.AuthKeyId, input.PermAuthKeyId, token, expireDate, obj.ExceptIds.ToList());
         await commandBus.PublishAsync(command);

@@ -1,4 +1,4 @@
-﻿namespace MyTelegram.Domain.Aggregates.UserName;
+namespace MyTelegram.Domain.Aggregates.UserName;
 
 public class UserNameState : AggregateState<UserNameAggregate, UserNameId, UserNameState>,
     IApply<UserNameCreatedEvent>,
@@ -6,13 +6,13 @@ public class UserNameState : AggregateState<UserNameAggregate, UserNameId, UserN
     IApply<UserNameDeletedEvent>
 {
     public bool IsDeleted { get; private set; }
-    public Peer Peer { get; private set; } = default!;
+    public Peer? Peer { get; private set; }
     public string? UserName { get; private set; }
 
     public void Apply(UserNameCreatedEvent aggregateEvent)
     {
         UserName = aggregateEvent.UserName;
-
+        Peer = aggregateEvent.Peer;
         IsDeleted = false;
     }
 
@@ -32,5 +32,6 @@ public class UserNameState : AggregateState<UserNameAggregate, UserNameId, UserN
     {
         UserName = snapshot.UserName;
         IsDeleted = snapshot.IsDeleted;
+        Peer = snapshot.Peer;
     }
 }

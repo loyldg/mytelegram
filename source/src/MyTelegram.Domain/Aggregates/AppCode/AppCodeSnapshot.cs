@@ -7,11 +7,13 @@ public record AppCodeSnapshot(
     string? PhoneNumber,
     string PhoneCodeHash,
     string Code,
-    string? Email,
     DateTime LastSmsCodeSendDate,
-    DateTime LastEmailCodeSendDate,
     int TotalSentCount,
     int TodaySentCount,
-    AppCodeType AppCodeType
+    AppCodeType AppCodeType,
+    bool Canceled = false,
+    bool IsUsed = false,
+    bool IsSignUpAllowed = false,
+    int ResendCount = 0
     )
     : ISnapshot;

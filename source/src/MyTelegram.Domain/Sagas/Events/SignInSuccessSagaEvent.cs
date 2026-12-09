@@ -9,12 +9,10 @@ public class SignInSuccessSagaEvent(
     bool signUpRequired,
     string phoneNumber,
     string firstName,
-    string? lastName,
-    bool hasPassword)
+    string? lastName)
     : RequestAggregateEvent2<SignInSaga, SignInSagaId>(requestInfo)
 {
     public string FirstName { get; } = firstName;
-    public bool HasPassword { get; } = hasPassword;
     public string? LastName { get; } = lastName;
     public long PermAuthKeyId { get; } = permAuthKeyId;
     public string PhoneNumber { get; } = phoneNumber;

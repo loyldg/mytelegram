@@ -24,8 +24,7 @@ public class SignInSaga :
             domainEvent.AggregateEvent.UserId == 0,
             domainEvent.AggregateEvent.PhoneNumber,
             domainEvent.AggregateEvent.FirstName,
-            domainEvent.AggregateEvent.LastName,
-            domainEvent.AggregateEvent.HasPassword));
+            domainEvent.AggregateEvent.LastName));
 
         return CompleteAsync(cancellationToken);
     }
@@ -34,24 +33,29 @@ public class SignInSaga :
         ISagaContext sagaContext,
         CancellationToken cancellationToken)
     {
-        if (!domainEvent.AggregateEvent.IsCodeValid)
+        await CheckUserStatusAsync(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.IsCodeValid,
+            domainEvent.AggregateEvent.UserId);
+    }
+
+    private async Task CheckUserStatusAsync(RequestInfo requestInfo, bool isCodeValid, long userId)
+    {
+        if (!isCodeValid)
         {
-            await CompleteAsync(cancellationToken);
-            return;
-            //RpcErrors.RpcErrors400.PhoneCodeInvalid.ThrowRpcError();
+            await CompleteAsync();
+            //return;
+            RpcErrors.RpcErrors400.PhoneCodeInvalid.ThrowRpcError();
         }
 
-        if (domainEvent.AggregateEvent.UserId == 0)
+        if (userId == 0)
         {
-            Emit(new SignUpRequiredSagaEvent(domainEvent.AggregateEvent.RequestInfo));
-
-            await CompleteAsync(cancellationToken);
+            Emit(new SignUpRequiredSagaEvent(requestInfo));
+            await CompleteAsync();
             return;
         }
 
-        Emit(new SignInStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo));
-        var checkUserStatusCommand = new CheckUserStatusCommand(UserId.Create(domainEvent.AggregateEvent.UserId),
-            domainEvent.AggregateEvent.RequestInfo);
+        Emit(new SignInStartedSagaEvent(requestInfo));
+        var checkUserStatusCommand = new CheckUserStatusCommand(UserId.Create(userId),
+            requestInfo);
         Publish(checkUserStatusCommand);
     }
 }

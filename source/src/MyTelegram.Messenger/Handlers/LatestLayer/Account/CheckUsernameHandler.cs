@@ -11,25 +11,25 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Account;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class CheckUsernameHandler(IQueryProcessor queryProcessor, IUsernameHelper usernameHelper) : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestCheckUsername, IBool>
+public sealed class CheckUsernameHandler(IUsernameHelper usernameHelper) : RpcResultObjectHandler<MyTelegram.Schema.Account.RequestCheckUsername, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Account.RequestCheckUsername obj)
     {
-        if (!string.IsNullOrEmpty(obj.Username))
+        if (!usernameHelper.IsValidUsernameFormat(obj.Username))
         {
-            if (!usernameHelper.IsValidUsername(obj.Username))
-            {
-                //return new TBoolFalse();
-                RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
-            }
+            RpcErrors.RpcErrors400.UsernameInvalid.ThrowRpcError();
         }
 
-        var userNameReadModel = await queryProcessor.ProcessAsync(new GetUserNameByNameQuery(obj.Username.ToLower()));
-        if (userNameReadModel == null)
+        var userId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var availability = await usernameHelper.GetAvailabilityAsync(obj.Username, userId.ToUserPeer());
+        if (availability == UsernameAvailability.PurchaseAvailable)
         {
-            return new TBoolTrue();
+            RpcErrors.RpcErrors400.UsernamePurchaseAvailable.ThrowRpcError();
         }
 
-        return new TBoolFalse();
+        // Official clients show "username is taken" for boolFalse
+        return availability is UsernameAvailability.Available or UsernameAvailability.OwnedBySelf
+            ? new TBoolTrue()
+            : new TBoolFalse();
     }
 }

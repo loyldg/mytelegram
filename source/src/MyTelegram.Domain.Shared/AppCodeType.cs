@@ -11,5 +11,6 @@ public enum AppCodeType
     SetupEmailCode,
     ChangeEmailCode,
     PassportEmailCode,
-    ChangePhoneNumber
+    ChangePhoneNumber,
+    ConfirmPhone
 }

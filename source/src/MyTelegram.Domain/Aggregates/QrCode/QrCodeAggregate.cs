@@ -33,7 +33,7 @@ public class QrCodeAggregate : AggregateRoot<QrCodeAggregate, QrCodeId>
 
         if (_state.ExceptUidList != null && _state.ExceptUidList.Contains(userId))
         {
-            RpcErrors.RpcErrors400.AuthTokenAlreadyAccepted.ThrowRpcError();
+            RpcErrors.RpcErrors400.AuthTokenException.ThrowRpcError();
         }
         var qrCodeLoginRequestTempAuthKeyId = _state.TempAuthKeyId;
         var qrCodeLoginRequestPermAuthKeyId = _state.PermAuthKeyId;
@@ -61,10 +61,8 @@ public class QrCodeAggregate : AggregateRoot<QrCodeAggregate, QrCodeId>
 
     public void LoginWithTokenSuccess(RequestInfo requestInfo)
     {
-        Specs.AggregateIsCreated.ThrowFirstDomainErrorIfNotSatisfied(this);
-        if (!_state.IsAccepted || _state.IsLoginTokenUsed)
+        if (IsNew || !_state.IsAccepted || _state.IsLoginTokenUsed)
         {
-            //ThrowHelper.ThrowUserFriendlyException(RpcErrorMessages.AuthTokenInvalid);
             RpcErrors.RpcErrors400.AuthTokenInvalid.ThrowRpcError();
         }
 

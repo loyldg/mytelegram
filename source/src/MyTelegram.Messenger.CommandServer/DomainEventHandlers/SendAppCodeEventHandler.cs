@@ -15,7 +15,7 @@ public class SendAppCodeEventHandler(
             domainEvent.AggregateEvent.PhoneNumber,
             domainEvent.AggregateEvent.Code
         );
-        await eventBus.PublishAsync(new AppCodeCreatedIntegrationEvent(domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.PhoneNumber, domainEvent.AggregateEvent.Code, domainEvent.AggregateEvent.Expire));
+        await eventBus.PublishAsync(new AppCodeCreatedIntegrationEvent(domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.PhoneNumber, domainEvent.AggregateEvent.Code, domainEvent.AggregateEvent.Expire, domainEvent.AggregateEvent.UserId, string.Empty));
 
         if (domainEvent.AggregateEvent.UserId != 0)
         {
@@ -42,7 +42,7 @@ public class SendAppCodeEventHandler(
                 new Peer(PeerType.User, domainEvent.AggregateEvent.UserId),
                 message,
                 randomHelper.NextInt64(),
-                entities: entities
+                Entities: entities
             );
 
             await messageAppService.SendMessageAsync([sendMessageInput]);

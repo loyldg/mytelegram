@@ -27,18 +27,20 @@ public class UserNameDataSeeder(IQueryProcessor queryProcessor, ICommandBus comm
                 // 
                 if (HasUpperCase(userNameReadModel.UserName))
                 {
+                    var ownerPeer = new Peer(userNameReadModel.PeerType, userNameReadModel.PeerId);
                     var command = new CreateUserNameCommand(UserNameId.Create(userNameReadModel.UserName.ToLower()),
-                        new Peer(userNameReadModel.PeerType, userNameReadModel.PeerId), userNameReadModel.UserName,
+                        ownerPeer, userNameReadModel.UserName,
                         userNameReadModel.Date);
                     await commandBus.PublishAsync(command);
 
-                    var deleteOldUserNameCommand = new DeleteUserNameCommand(UserNameId.With(userNameReadModel.Id));
+                    var deleteOldUserNameCommand = new DeleteUserNameCommand(UserNameId.With(userNameReadModel.Id), ownerPeer);
                     await commandBus.PublishAsync(deleteOldUserNameCommand);
 
                     logger.LogInformation("The userName.Id has been changed from {OldId} to {NewId}. PeerId: {PeerId}, userName: {UserName}", userNameReadModel.Id, UserNameId.Create(userNameReadModel.UserName.ToLower()), userNameReadModel.PeerId, userNameReadModel.UserName);
                 }
             }
 
+            skip += userNameReadModels.Count;
             hasMoreData = userNameReadModels.Count == pageSize;
         }
 
