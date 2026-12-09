@@ -7,6 +7,7 @@ public class DialogId(string value) : Identity<DialogId>(value)
         PeerType toPeerType,
         long toPeerId)
     {
+
         return NewDeterministic(GuidFactories.Deterministic.Namespaces.Commands,
             $"dialog_{ownerId}_{toPeerType}_{toPeerId}");
     }

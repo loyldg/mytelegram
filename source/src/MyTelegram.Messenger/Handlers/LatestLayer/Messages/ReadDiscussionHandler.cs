@@ -35,7 +35,9 @@ internal sealed class ReadDiscussionHandler(ICommandBus commandBus, IPeerHelper 
             return new TBoolFalse();
         }
 
-        var command = new UpdateReadChannelInboxCommand(selfDialogId, input.ToRequestInfo(), messageReadModel!.SenderUserId, obj.ReadMaxId);
+        var senderUserId = messageReadModel!.SenderUserId;
+        List<long> outboxSenderUserIds = senderUserId != input.UserId && !senderUserId.IsBotPeer() ? [senderUserId] : [];
+        var command = new UpdateReadChannelInboxCommand(selfDialogId, input.ToRequestInfo(), messageReadModel.ToPeerId, outboxSenderUserIds, obj.ReadMaxId);
         await commandBus.PublishAsync(command);
         return null!;
     }

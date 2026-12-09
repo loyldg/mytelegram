@@ -1,4 +1,5 @@
-namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
+// ReSharper disable All
+namespace MyTelegram.Messenger.Handlers.Messages;
 /// <summary>
 /// Mark messages as read in a <a href="https://corefork.telegram.org/api/monoforum">monoforum topic »</a>.
 /// Possible errors
@@ -10,7 +11,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class ReadSavedHistoryHandler(ICommandBus commandBus, IPeerHelper peerHelper, IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestReadSavedHistory, IBool>
+public sealed class ReadSavedHistoryHandler(ICommandBus commandBus, IPeerHelper peerHelper, IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestReadSavedHistory, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Messages.RequestReadSavedHistory obj)
     {
@@ -37,7 +38,9 @@ internal sealed class ReadSavedHistoryHandler(ICommandBus commandBus, IPeerHelpe
                     return new TBoolTrue();
                 }
 
-                var command = new UpdateReadChannelInboxCommand(DialogId.Create(input.UserId, PeerType.Channel, parentPeer.PeerId), input.ToRequestInfo(), messageReadModel!.SenderUserId, obj.MaxId);
+                var senderUserId = messageReadModel!.SenderUserId;
+                List<long> outboxSenderUserIds = senderUserId != input.UserId && !senderUserId.IsBotPeer() ? [senderUserId] : [];
+                var command = new UpdateReadChannelInboxCommand(DialogId.Create(input.UserId, PeerType.Channel, parentPeer.PeerId), input.ToRequestInfo(), dialogReadModel.ToPeerId, outboxSenderUserIds, obj.MaxId);
                 await commandBus.PublishAsync(command);
                 return null!;
             }

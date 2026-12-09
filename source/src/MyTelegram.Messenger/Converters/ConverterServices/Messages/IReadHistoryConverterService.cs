@@ -2,6 +2,5 @@
 
 public interface IReadHistoryConverterService
 {
-    IUpdates ToReadHistoryUpdates(ReadHistoryCompletedSagaEvent aggregateEvent);
     IUpdates ToReadHistoryUpdates(UpdateOutboxMaxIdCompletedSagaEvent eventData);
 }

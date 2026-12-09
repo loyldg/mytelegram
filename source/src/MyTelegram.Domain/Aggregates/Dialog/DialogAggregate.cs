@@ -1,13 +1,13 @@
 ﻿namespace MyTelegram.Domain.Aggregates.Dialog;
 
-// For compatibility with existing historical data.
-public partial class DialogLastMessageDateUpdatedEvent(
-    int lastMessageDate
-) : AggregateEvent<DialogAggregate, DialogId>
-{
-    public int LastMessageDate { get; } = lastMessageDate;
+//// For compatibility with existing historical data.
+//public partial class DialogLastMessageDateUpdatedEvent(
+//    int lastMessageDate
+//) : AggregateEvent<DialogAggregate, DialogId>
+//{
+//    public int LastMessageDate { get; } = lastMessageDate;
 
-}
+//}
 
 [EnableAutoGeneration]
 public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, DialogId, DialogSnapshot>
@@ -19,31 +19,59 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
         Register(_state);
     }
 
+    public void UpdateDialogPinnedMsgId(int pinnedMsgId)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new DialogPinnedMsgIdUpdatedEvent(pinnedMsgId));
+    }
+
+    public void UpdateDialogPeerNotifySettings(/*long ownerUserId, long toPeerId,*/ IPeerNotifySettings? peerNotifySettings)
+    {
+        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new DialogPeerNotifySettingsUpdatedEvent(_state.OwnerId, _state.ToPeer, peerNotifySettings));
+    }
+
+    public void UpdateLastMessageDate(int lastMessageDate)
+    {
+        //Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        Emit(new DialogLastMessageDateUpdatedEvent(lastMessageDate));
+    }
     [DoNotInheritRequestCommand]
     public void UpdateDialogFolder(RequestInfo requestInfo, int? folderId)
     {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        //Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         var ownerUserId = _state.OwnerId;
         Emit(new DialogFolderUpdatedEvent(requestInfo, ownerUserId, _state.ToPeer, folderId));
     }
 
     [DoNotInheritRequestCommand]
-    public void UpdateDialog(RequestInfo requestInfo, long ownerUserId, Peer toPeer, int topMessageId, int pts, int? defaultHistoryTtl, bool isMonoForum)
+    public void UpdateDialog(RequestInfo requestInfo, long ownerUserId, Peer toPeer, int topMessageId, int pts, int? defaultHistoryTtl, bool isMonoForum,
+        int messageDate
+        )
     {
-        Emit(new DialogUpdatedEvent(requestInfo, ownerUserId, toPeer, topMessageId, pts, IsNew, defaultHistoryTtl, isMonoForum));
+        // Only the dialog of the sender of a private chat message is updated with a user peer
+        var isFirstOutgoingMessage = !_state.HasOutgoingMessage && toPeer.PeerType == PeerType.User && toPeer.PeerId != ownerUserId;
+        Emit(new DialogUpdatedEvent(requestInfo, ownerUserId, toPeer, topMessageId, pts, IsNew, defaultHistoryTtl, isMonoForum, messageDate));
+
+        // The first reply in a private chat removes the "report spam" action bar
+        if (isFirstOutgoingMessage)
+        {
+            Emit(new DialogFirstOutgoingMessageSentEvent(ownerUserId, toPeer));
+        }
     }
-	
+
     public void ClearChannelHistory(RequestInfo requestInfo, int availableMinId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         var channelId = _state.ToPeer.PeerId;
-        var historyMinId = availableMinId;
+        // The available min id only moves forward, a smaller one would show the history hidden from new members again
+        var historyMinId = Math.Max(_state.ChannelHistoryMinId, availableMinId);
         Emit(new ChannelHistoryClearedEvent(requestInfo, channelId, historyMinId));
     }
 
     public void ClearDraft()
     {
-        if (!IsNew)
+        if (!IsNew && _state.Draft != null)
         {
             Emit(new DraftClearedEvent());
         }
@@ -81,7 +109,8 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
         long ownerId,
         Peer toPeer,
         int channelHistoryMinId,
-        int topMessageId)
+        int topMessageId
+        )
     {
         //Specs.AggregateIsNew.ThrowDomainErrorIfNotSatisfied(this);
         var creationTime = DateTime.UtcNow;
@@ -156,13 +185,6 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
         int date
     )
     {
-        //Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        //var unreadCount = _state.TopMessage - maxId;
-        //if (unreadCount < 0)
-        //{
-        //    unreadCount = 0;
-        //}
-
         var readCount = _state.UnreadCount - unreadCount;
         if (readCount < 0)
         {
@@ -195,13 +217,16 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
         RequestInfo requestInfo,
         int messageId,
         long ownerPeerId,
-        Peer toPeer)
+        Peer toPeer,
+        int messageDate
+        )
     {
         Emit(new InboxMessageReceivedEvent(
             requestInfo,
             messageId,
             ownerPeerId,
-            toPeer
+            toPeer,
+            messageDate
         ));
     }
 
@@ -244,7 +269,7 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
 
     public void SetPinnedOrder(int order)
     {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        //Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         Emit(new PinnedOrderChangedEvent(order));
     }
 
@@ -253,21 +278,34 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         var ownerPeerId = _state.OwnerId;
-        Emit(new DialogPinChangedEvent(requestInfo, ownerPeerId, pinned));
+        var toPeer = _state.ToPeer;
+        Emit(new DialogPinChangedEvent(requestInfo, ownerPeerId, pinned, toPeer));
     }
 
     [DoNotInheritRequestCommand]
-    public void UpdateReadChannelInbox(RequestInfo requestInfo, long messageSenderUserId, int maxId)
+    public void UpdateReadChannelInbox(RequestInfo requestInfo, long channelId, List<long> outboxSenderUserIds, int maxId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        var channelId = _state.ToPeer.PeerId;
-        Emit(new UpdateReadChannelInboxEvent(requestInfo, messageSenderUserId, channelId, maxId));
+        // Read positions never move backwards; a stale request is still emitted so the reader gets its rpc result
+        var alreadyRead = maxId <= _state.ReadInboxMaxId;
+        if (alreadyRead)
+        {
+            maxId = _state.ReadInboxMaxId;
+            outboxSenderUserIds = [];
+        }
+
+        Emit(new UpdateReadChannelInboxEvent(requestInfo, channelId, outboxSenderUserIds, maxId, alreadyRead));
     }
 
     [DoNotInheritRequestCommand]
     public void UpdateReadChannelOutbox(RequestInfo requestInfo, int maxId)
     {
-        Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        // The sender may have no dialog with the channel (e.g. never joined it), there is no outbox to move then
+        if (IsNew || maxId <= _state.ReadOutboxMaxId)
+        {
+            return;
+        }
+
         var messageSenderUserId = _state.OwnerId;
         var channelId = _state.ToPeer.PeerId;
         Emit(new UpdateReadChannelOutboxEvent(requestInfo, messageSenderUserId, channelId, maxId));
@@ -276,24 +314,78 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
     public void UpdateReadInboxMaxId(RequestInfo requestInfo, int maxId, long senderUserId, int senderMessageId, int unreadCount)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
-        var readInboxMaxId = maxId;
+        // Read positions never move backwards; a stale request is still emitted so the reader gets its rpc result
+        var alreadyRead = maxId <= _state.ReadInboxMaxId;
+        var readInboxMaxId = alreadyRead ? _state.ReadInboxMaxId : maxId;
+        if (alreadyRead)
+        {
+            unreadCount = _state.UnreadCount;
+        }
+
         Emit(new ReadInboxMaxIdUpdatedEvent(requestInfo, _state.OwnerId, _state.ToPeer.PeerId, readInboxMaxId, senderUserId,
             senderMessageId,
-            unreadCount
+            unreadCount,
+            alreadyRead
             ));
     }
 
     public void UpdateReadOutboxMaxId(RequestInfo requestInfo, int readOutboxMaxId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
+        // A stale request is still emitted so the read history saga can complete
+        var alreadyRead = readOutboxMaxId <= _state.ReadOutboxMaxId;
+        if (alreadyRead)
+        {
+            readOutboxMaxId = _state.ReadOutboxMaxId;
+        }
+
         var ownerUserId = _state.OwnerId;
-        Emit(new ReadOutboxMaxIdUpdatedEvent(requestInfo, ownerUserId, _state.ToPeer.PeerId, readOutboxMaxId));
+        Emit(new ReadOutboxMaxIdUpdatedEvent(requestInfo, ownerUserId, _state.ToPeer.PeerId, readOutboxMaxId, alreadyRead));
     }
 
     public void UpdateDialogTopMessageId(int newTopMessageId)
     {
         Specs.AggregateIsCreated.ThrowDomainErrorIfNotSatisfied(this);
         Emit(new TopMessageIdUpdatedEvent(_state.OwnerId, _state.ToPeer, newTopMessageId));
+    }
+
+    /// <summary>
+    /// Messages of the dialog were deleted: they are no longer the top message nor counted as unread.
+    /// </summary>
+    /// <param name="topMessageId">The last message left, it is only used when the current top message was deleted
+    /// (a message received after it was queried stays the top message).</param>
+    /// <param name="deletedMessageIds">The deleted messages of the owner.</param>
+    /// <param name="deletedIncomingMessageIds">The deleted messages the owner received.</param>
+    public void RemoveDeletedMessages(int topMessageId, List<int> deletedMessageIds, List<int> deletedIncomingMessageIds)
+    {
+        // A dialog that was never created has nothing to update
+        if (IsNew)
+        {
+            return;
+        }
+
+        var ownerUserId = _state.OwnerId;
+        var toPeer = _state.ToPeer;
+        var newTopMessageId = deletedMessageIds.Contains(_state.TopMessageId) ? topMessageId : _state.TopMessageId;
+        // The unread count is reduced by the deleted unread messages, it is stored by the read model
+        var deletedUnreadCount = deletedIncomingMessageIds.Distinct().Count(p => p > _state.ReadInboxMaxId);
+        Emit(new DialogMessagesDeletedEvent(ownerUserId, toPeer, newTopMessageId, deletedUnreadCount, deletedMessageIds));
+    }
+
+    /// <summary>
+    /// Removes the dialog from the dialog list after its whole history was deleted, a new message shows it again.
+    /// </summary>
+    public void DeleteDialog()
+    {
+        // A dialog that was never created has nothing to remove
+        if (IsNew)
+        {
+            return;
+        }
+
+        var ownerUserId = _state.OwnerId;
+        var toPeer = _state.ToPeer;
+        Emit(new DialogDeletedEvent(ownerUserId, toPeer));
     }
     protected override Task<DialogSnapshot> CreateSnapshotAsync(CancellationToken cancellationToken)
     {
@@ -310,7 +402,11 @@ public class DialogAggregate : MyInMemorySnapshotAggregateRoot<DialogAggregate, 
             _state.Draft,
             _state.UnreadMentionsCount,
             _state.FolderId
-        ));
+        )
+        {
+            TtlPeriod = _state.TtlPeriod,
+            HasOutgoingMessage = _state.HasOutgoingMessage
+        });
     }
 
     protected override Task LoadSnapshotAsync(DialogSnapshot snapshot,

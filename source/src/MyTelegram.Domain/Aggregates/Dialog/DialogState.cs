@@ -24,9 +24,14 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
     IApply<ReadInboxMaxIdUpdatedEvent>,
     IApply<ReadOutboxMaxIdUpdatedEvent>,
     IApply<TopMessageIdUpdatedEvent>,
+    IApply<DialogDeletedEvent>,
+    IApply<DialogMessagesDeletedEvent>,
     IApply<DialogUpdatedEvent>,
     IApply<DialogFolderUpdatedEvent>,
-    IApply<DialogLastMessageDateUpdatedEvent>
+    IApply<DialogLastMessageDateUpdatedEvent>,
+    IApply<DialogPeerNotifySettingsUpdatedEvent>,
+    IApply<DialogPinnedMsgIdUpdatedEvent>,
+    IApply<DialogFirstOutgoingMessageSentEvent>
 {
     public int ChannelHistoryMinId { get; private set; }
     public Draft? Draft { get; private set; }
@@ -41,6 +46,11 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
     public bool UnreadMark { get; private set; }
     public int UnreadMentionsCount { get; private set; }
 
+    public int TtlPeriod { get; private set; }
+    /// <summary>
+    /// Whether the owner has sent a message in this dialog
+    /// </summary>
+    public bool HasOutgoingMessage { get; private set; }
     public void Apply(ChannelHistoryClearedEvent aggregateEvent)
     {
         ChannelHistoryMinId = aggregateEvent.HistoryMinId;
@@ -78,6 +88,10 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
         TopMessageId = aggregateEvent.TopMessageId;
         OwnerId = aggregateEvent.OwnerUserId;
         ToPeer = aggregateEvent.ToPeer;
+        if (aggregateEvent.ToPeer.PeerType == PeerType.User)
+        {
+            HasOutgoingMessage = true;
+        }
     }
 
     public void Apply(DraftClearedEvent aggregateEvent)
@@ -142,7 +156,13 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
 
     public void Apply(ReadInboxMaxIdUpdatedEvent aggregateEvent)
     {
+        if (aggregateEvent.AlreadyRead)
+        {
+            return;
+        }
+
         ReadInboxMaxId = aggregateEvent.ReadInboxMaxId;
+        UnreadCount = aggregateEvent.UnreadCount;
     }
 
     public void Apply(ReadInboxMessage2Event aggregateEvent)
@@ -158,6 +178,11 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
 
     public void Apply(ReadOutboxMaxIdUpdatedEvent aggregateEvent)
     {
+        if (aggregateEvent.AlreadyRead)
+        {
+            return;
+        }
+
         ReadOutboxMaxId = aggregateEvent.ReadOutboxMaxId;
     }
 
@@ -177,8 +202,28 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
         TopMessageId = aggregateEvent.NewTopMessageId;
     }
 
+    public void Apply(DialogMessagesDeletedEvent aggregateEvent)
+    {
+        TopMessageId = aggregateEvent.NewTopMessageId;
+        UnreadCount = Math.Max(0, UnreadCount - aggregateEvent.DeletedUnreadCount);
+    }
+
+    public void Apply(DialogDeletedEvent aggregateEvent)
+    {
+        TopMessageId = 0;
+        UnreadCount = 0;
+        UnreadMark = false;
+        UnreadMentionsCount = 0;
+        Draft = null;
+    }
+
     public void Apply(UpdateReadChannelInboxEvent aggregateEvent)
     {
+        if (aggregateEvent.AlreadyRead)
+        {
+            return;
+        }
+
         ReadInboxMaxId = aggregateEvent.MaxId;
     }
 
@@ -201,10 +246,26 @@ public class DialogState : AggregateState<DialogAggregate, DialogId, DialogState
         Draft = snapshot.Draft;
         UnreadMentionsCount = snapshot.UnreadMentionsCount;
         FolderId = snapshot.FolderId;
+        HasOutgoingMessage = snapshot.HasOutgoingMessage;
+    }
+
+    public void Apply(DialogFirstOutgoingMessageSentEvent aggregateEvent)
+    {
+        HasOutgoingMessage = true;
     }
 
     public void Apply(DialogLastMessageDateUpdatedEvent aggregateEvent)
     {
         
+    }
+
+    public void Apply(DialogPeerNotifySettingsUpdatedEvent aggregateEvent)
+    {
+        
+    }
+
+    public void Apply(DialogPinnedMsgIdUpdatedEvent aggregateEvent)
+    {
+
     }
 }

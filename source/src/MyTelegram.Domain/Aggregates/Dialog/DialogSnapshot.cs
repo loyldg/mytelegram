@@ -31,4 +31,6 @@ public class DialogSnapshot(
     public int TopMessage { get; } = topMessage;
     public int UnreadCount { get; } = unreadCount;
     public bool UnreadMark { get; } = unreadMark;
+    public int TtlPeriod { get; init; }
+    public bool HasOutgoingMessage { get; init; }
 }

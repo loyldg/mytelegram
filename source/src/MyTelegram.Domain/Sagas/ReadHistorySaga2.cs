@@ -9,30 +9,40 @@ public class ReadHistoryPtsIncrementedSagaEvent
     public int Pts { get; } = pts;
 }
 
-public class ReadHistoryStartedSagaEvent(RequestInfo requestInfo) : AggregateEvent<ReadHistorySaga, ReadHistorySagaId>
+public class ReadHistoryStartedSagaEvent(RequestInfo requestInfo, long? ownerUserId = null) : AggregateEvent<ReadHistorySaga, ReadHistorySagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
+    public long? OwnerUserId { get; } = ownerUserId;
 }
 
-public class UpdateInboxMaxIdCompletedSagaEvent(RequestInfo requestInfo, int maxId, int pts) : RequestAggregateEvent2<ReadHistorySaga, ReadHistorySagaId>(requestInfo)
+public class UpdateInboxMaxIdCompletedSagaEvent(RequestInfo requestInfo, int maxId, int pts, long? ownerUserId = null, long? toPeerId = null, bool alreadyRead = false) : RequestAggregateEvent2<ReadHistorySaga, ReadHistorySagaId>(requestInfo)
 {
     public int MaxId { get; } = maxId;
     public int Pts { get; } = pts;
+    public long? OwnerUserId { get; } = ownerUserId;
+    public long? ToPeerId { get; } = toPeerId;
+
+    /// <summary>
+    /// The inbox was already read up to <see cref="MaxId"/>: no pts was consumed and nothing should be pushed.
+    /// </summary>
+    public bool AlreadyRead { get; } = alreadyRead;
 }
 
 public class UpdateOutboxMaxIdCompletedSagaEvent(long userId, long toPeerId, int maxId, int pts, int ptsCount)
-    : AggregateEvent<ReadHistorySaga, ReadHistorySagaId>
+    : AggregateEvent<ReadHistorySaga, ReadHistorySagaId>, IHasUpdateRoutingKey
 {
     public long UserId { get; } = userId;
     public long ToPeerId { get; } = toPeerId;
     public int MaxId { get; } = maxId;
     public int Pts { get; } = pts;
     public int PtsCount { get; } = ptsCount;
+    long IHasUpdateRoutingKey.RoutingKey => UserId;
 }
 
 
 public class ReadHistorySaga : MyInMemoryAggregateSaga<ReadHistorySaga, ReadHistorySagaId,
         ReadHistorySagaLocator>,
+        IDurableSaga,
         ISagaIsStartedBy<DialogAggregate, DialogId, ReadInboxMaxIdUpdatedEvent>,
         ISagaHandles<DialogAggregate, DialogId, ReadOutboxMaxIdUpdatedEvent>
 {
@@ -47,18 +57,42 @@ public class ReadHistorySaga : MyInMemoryAggregateSaga<ReadHistorySaga, ReadHist
 
     public async Task HandleAsync(IDomainEvent<DialogAggregate, DialogId, ReadInboxMaxIdUpdatedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        Emit(new ReadHistoryStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo));
-        var pts = await IncrementPtsAsync(domainEvent.AggregateEvent.RequestInfo.UserId);
-        Emit(new UpdateInboxMaxIdCompletedSagaEvent(_state.RequestInfo, domainEvent.AggregateEvent.ReadInboxMaxId, pts));
-        CreateReadingHistory(domainEvent.AggregateEvent.SenderUserId, domainEvent.AggregateEvent.SenderMessageId);
-        UpdateReadOutboxMaxId(domainEvent.AggregateEvent.SenderUserId, domainEvent.AggregateEvent.SenderMessageId);
+        var aggregateEvent = domainEvent.AggregateEvent;
+        var ownerUserId = aggregateEvent.OwnerId;
+        var toPeerId = aggregateEvent.PeerId;
+        Emit(new ReadHistoryStartedSagaEvent(aggregateEvent.RequestInfo, ownerUserId));
+        if (aggregateEvent.AlreadyRead)
+        {
+            Emit(new UpdateInboxMaxIdCompletedSagaEvent(_state.RequestInfo, aggregateEvent.ReadInboxMaxId, 0, ownerUserId, toPeerId, alreadyRead: true));
+            await CompleteAsync(cancellationToken);
+            return;
+        }
+
+        var pts = await IncrementPtsAsync(ownerUserId);
+        Emit(new UpdateInboxMaxIdCompletedSagaEvent(_state.RequestInfo, aggregateEvent.ReadInboxMaxId, pts, ownerUserId, toPeerId));
+
+        // The sender's outbox is not moved for bots, for the owner's own messages, or when no incoming message was read
+        if (aggregateEvent.SenderMessageId <= 0 || aggregateEvent.SenderUserId == ownerUserId || aggregateEvent.SenderUserId.IsBotPeer())
+        {
+            await CompleteAsync(cancellationToken);
+            return;
+        }
+
+        CreateReadingHistory(aggregateEvent.SenderUserId, aggregateEvent.SenderMessageId);
+        UpdateReadOutboxMaxId(aggregateEvent.SenderUserId, aggregateEvent.SenderMessageId);
     }
 
     public async Task HandleAsync(IDomainEvent<DialogAggregate, DialogId, ReadOutboxMaxIdUpdatedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
+        if (domainEvent.AggregateEvent.AlreadyRead)
+        {
+            await CompleteAsync(cancellationToken);
+            return;
+        }
+
         var pts = await IncrementPtsAsync(domainEvent.AggregateEvent.OwnerUserId);
         Emit(new UpdateOutboxMaxIdCompletedSagaEvent(domainEvent.AggregateEvent.OwnerUserId,
-            domainEvent.AggregateEvent.RequestInfo.UserId, domainEvent.AggregateEvent.ReadOutboxMaxId, pts, 1));
+            _state.OwnerUserId, domainEvent.AggregateEvent.ReadOutboxMaxId, pts, 1));
 
         await CompleteAsync(cancellationToken);
     }
@@ -66,7 +100,7 @@ public class ReadHistorySaga : MyInMemoryAggregateSaga<ReadHistorySaga, ReadHist
     private void UpdateReadOutboxMaxId(long senderUserId, int senderMessageId)
     {
         var command = new UpdateReadOutboxMaxIdCommand(
-            DialogId.Create(senderUserId, PeerType.User, _state.RequestInfo.UserId), _state.RequestInfo,
+            DialogId.Create(senderUserId, PeerType.User, _state.OwnerUserId), _state.RequestInfo,
             senderMessageId);
         Publish(command);
     }
@@ -82,7 +116,7 @@ public class ReadHistorySaga : MyInMemoryAggregateSaga<ReadHistorySaga, ReadHist
     private void CreateReadingHistory(long senderUserId, int senderMessageId)
     {
         var command = new CreateReadingHistoryCommand(
-            ReadingHistoryId.Create(_state.RequestInfo.UserId, senderUserId, senderMessageId), _state.RequestInfo.UserId,
+            ReadingHistoryId.Create(_state.OwnerUserId, senderUserId, senderMessageId), _state.OwnerUserId,
             senderUserId, senderMessageId, DateTime.UtcNow.ToTimestamp());
         Publish(command);
     }

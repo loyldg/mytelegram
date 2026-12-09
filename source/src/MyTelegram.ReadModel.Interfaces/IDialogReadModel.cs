@@ -33,9 +33,16 @@ public interface IDialogReadModel : IReadModel
     int TopMessage { get; set; }
     int UnreadCount { get; }
     bool IsDeleted { get; }
-    int? TtlPeriod { get; set; }
     int UnreadMentionsCount { get; }
-    int UnreadReactionsCount { get; }
     int? FolderId { get; }
-    bool ViewForumAsMessages { get; }
+    Peer? DefaultSendAs { get; }
+    long FirstMessageSenderUserId { get; }
+    /// <summary>
+    /// Whether the owner has sent a message in this dialog
+    /// </summary>
+    bool HasOutgoingMessage { get; }
+    int? TopicId { get; }
+    int LastMessageDate { get; }
+    IPeerNotifySettings? PeerNotifySettings { get; }
+    bool Collapsed { get; }
 }

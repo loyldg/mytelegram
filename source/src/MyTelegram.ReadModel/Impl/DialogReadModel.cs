@@ -14,17 +14,20 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
     IAmReadModelFor<DialogAggregate, DialogId, DialogPinChangedEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, UpdateReadChannelOutboxEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, PinnedOrderChangedEvent>,
-    IAmReadModelFor<MessageAggregate, MessageId, OutboxMessagePinnedUpdatedEvent>,
-    IAmReadModelFor<MessageAggregate, MessageId, InboxMessagePinnedUpdatedEvent>,
-    IAmReadModelFor<MessageAggregate, MessageId, OutboxMessageCreatedEvent>,
-    IAmReadModelFor<SendMessageSaga, SendMessageSagaId, SendOutboxMessageCompletedSagaEvent>,
-    IAmReadModelFor<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, MentionCreatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, MentionReadEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, ReadInboxMaxIdUpdatedEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, ReadOutboxMaxIdUpdatedEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, TopMessageIdUpdatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DialogDeletedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DialogMessagesDeletedEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, UpdateReadChannelInboxEvent>,
     IAmReadModelFor<DialogAggregate, DialogId, DialogFolderUpdatedEvent>,
-    IAmReadModelFor<DialogAggregate, DialogId, DraftClearedEvent>
+    IAmReadModelFor<DialogAggregate, DialogId, DialogUpdatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DraftClearedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DialogLastMessageDateUpdatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DialogPeerNotifySettingsUpdatedEvent>,
+    IAmReadModelFor<DialogAggregate, DialogId, DialogPinnedMsgIdUpdatedEvent>
 {
     public virtual int ChannelHistoryMinId { get; private set; }
     public virtual DateTime CreationTime { get; private set; }
@@ -33,25 +36,13 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
     public virtual int MaxSendOutMessageId { get; private set; }
     public virtual PeerNotifySettings? NotifySettings { get; protected set; }
     public virtual long OwnerId { get; private set; }
-    //public virtual string TopMessageBoxId { get; private set; }
     public virtual bool Pinned { get; private set; }
 
     public virtual int PinnedMsgId { get; private set; }
-    //public int Date { get; private set; }
-    //public string Message { get; private set; }
-    //public bool NoWebpage { get; private set; }
-    //public int ReplyToMsgId { get; private set; }
-    //public byte[] Entities { get; private set; }
-    //#endregion
-    ///// <summary>
-    ///// only for channel
-    ///// </summary>
-    //public int NewTopMessageId { get; private set; }
     public virtual int PinnedOrder { get; private set; }
 
     public virtual int Pts { get; private set; }
     public virtual int ReadInboxMaxId { get; private set; }
-    //public Draft Draft => new(Message, NoWebpage, ReplyToMsgId, Date, Entities);
     public virtual int ReadOutboxMaxId { get; private set; }
 
     public virtual long ToPeerId { get; private set; }
@@ -61,16 +52,23 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
     public virtual long? Version { get; set; }
     public int? TtlPeriod { get; set; }
     public int UnreadMentionsCount { get; private set; }
-    public int UnreadReactionsCount { get; private set; }
     public int? FolderId { get; private set; }
-    public bool ViewForumAsMessages { get; private set; }
+    public Peer? DefaultSendAs { get; private set; }
+
+    public long FirstMessageSenderUserId { get; private set; }
+    public bool HasOutgoingMessage { get; private set; }
+    public int? TopicId { get; private set; }
+    public int LastMessageDate { get; private set; }
+
+    public IPeerNotifySettings? PeerNotifySettings { get; private set; }
+    public bool Collapsed { get; private set; }
 
     public Task ApplyAsync(IReadModelContext context,
         IDomainEvent<DialogAggregate, DialogId, ChannelHistoryClearedEvent> domainEvent,
         CancellationToken cancellationToken)
     {
         ChannelHistoryMinId = domainEvent.AggregateEvent.HistoryMinId;
-        //IsDeleted = true;
+
         return Task.CompletedTask;
     }
 
@@ -87,6 +85,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         TopMessage = domainEvent.AggregateEvent.TopMessageId;
         //TopMessageBoxId = domainEvent.AggregateEvent.TopMessageBoxId;
         Pts = 0;
+        IsDeleted = false;
 
         return Task.CompletedTask;
     }
@@ -96,6 +95,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         CancellationToken cancellationToken)
     {
         Pinned = domainEvent.AggregateEvent.Pinned;
+
         return Task.CompletedTask;
     }
 
@@ -106,6 +106,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         Id = domainEvent.AggregateIdentity.Value;
 
         Draft = domainEvent.AggregateEvent.Draft;
+
         return Task.CompletedTask;
     }
 
@@ -131,11 +132,13 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         //TopMessageBoxId = domainEvent.AggregateEvent.MessageBoxId.Value;
         ToPeerType = domainEvent.AggregateEvent.ToPeer.PeerType;
         ToPeerId = domainEvent.AggregateEvent.ToPeer.PeerId;
+        LastMessageDate = domainEvent.AggregateEvent.MessageDate;
 
         UnreadCount++;
         if (!Version.HasValue)
         {
             CreationTime = DateTime.UtcNow;
+            FirstMessageSenderUserId = domainEvent.AggregateEvent.ToPeer.PeerId;
         }
 
         IsDeleted = false;
@@ -165,7 +168,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         CancellationToken cancellationToken)
     {
         ChannelHistoryMinId = domainEvent.AggregateEvent.HistoryMinId;
-        //IsDeleted = true;
+
         return Task.CompletedTask;
     }
 
@@ -174,6 +177,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         CancellationToken cancellationToken)
     {
         PinnedOrder = domainEvent.AggregateEvent.Order;
+
         return Task.CompletedTask;
     }
 
@@ -186,7 +190,6 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         if (TopMessage < ReadInboxMaxId)
         {
             TopMessage = ReadInboxMaxId;
-            //TopMessageBoxId = domainEvent.AggregateEvent.MessageBoxId;
         }
 
         var unreadCount = TopMessage - domainEvent.AggregateEvent.MaxId;
@@ -196,6 +199,7 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         }
 
         UnreadCount = unreadCount;
+
         return Task.CompletedTask;
     }
 
@@ -222,16 +226,6 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
     {
         Id = domainEvent.AggregateIdentity.Value;
         TopMessage = domainEvent.AggregateEvent.MessageId;
-        //OwnerId = domainEvent.AggregateEvent.OwnerPeerId;
-        //TopMessage = domainEvent.AggregateEvent.MessageId;
-        ////TopMessageBoxId = domainEvent.AggregateEvent.MessageBoxId.Value;
-        //ToPeerType = domainEvent.AggregateEvent.ToPeer.PeerType;
-        //ToPeerId = domainEvent.AggregateEvent.ToPeer.PeerId;
-
-        ////ReadInboxMaxId = domainEvent.AggregateEvent.MessageId;
-        //MaxSendOutMessageId = domainEvent.AggregateEvent.MessageId;
-
-        //Pts=domainEvent.AggregateEvent.
         if (!Version.HasValue)
         {
             CreationTime = DateTime.UtcNow;
@@ -245,82 +239,16 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         return Task.CompletedTask;
     }
 
-    public Task ApplyAsync(IReadModelContext context,
-        IDomainEvent<MessageAggregate, MessageId, InboxMessagePinnedUpdatedEvent> domainEvent,
-        CancellationToken cancellationToken)
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, MentionCreatedEvent> domainEvent, CancellationToken cancellationToken)
     {
-        PinnedMsgId = domainEvent.AggregateEvent.MessageId;
-        return Task.CompletedTask;
-    }
-
-    public Task ApplyAsync(IReadModelContext context,
-        IDomainEvent<MessageAggregate, MessageId, OutboxMessagePinnedUpdatedEvent> domainEvent,
-        CancellationToken cancellationToken)
-    {
-        Pinned = domainEvent.AggregateEvent.Pinned;
-        return Task.CompletedTask;
-    }
-
-    public Task ApplyAsync(IReadModelContext context,
-        IDomainEvent<PeerNotifySettingsAggregate, PeerNotifySettingsId, PeerNotifySettingsUpdatedEvent> domainEvent,
-        CancellationToken cancellationToken)
-    {
-        Id = DialogId.Create(domainEvent.AggregateEvent.OwnerPeerId,
-            domainEvent.AggregateEvent.PeerType,
-            domainEvent.AggregateEvent.PeerId).Value;
-        NotifySettings = domainEvent.AggregateEvent.PeerNotifySettings;
+        UnreadMentionsCount = domainEvent.AggregateEvent.UnreadMentionsCount;
 
         return Task.CompletedTask;
     }
 
-    public Task ApplyAsync(IReadModelContext context, IDomainEvent<MessageAggregate, MessageId, OutboxMessageCreatedEvent> domainEvent, CancellationToken cancellationToken)
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, MentionReadEvent> domainEvent, CancellationToken cancellationToken)
     {
-        Id = DialogId.Create(domainEvent.AggregateEvent.RequestInfo.UserId,
-            domainEvent.AggregateEvent.OutboxMessageItem.ToPeer).Value;
-        TopMessage = domainEvent.AggregateEvent.OutboxMessageItem.MessageId;
-
-        TopMessage = domainEvent.AggregateEvent.OutboxMessageItem.MessageId;
-        OwnerId = domainEvent.AggregateEvent.RequestInfo.UserId;
-
-        ToPeerType = domainEvent.AggregateEvent.OutboxMessageItem.ToPeer.PeerType;
-        ToPeerId = domainEvent.AggregateEvent.OutboxMessageItem.ToPeer.PeerId;
-        if (!Version.HasValue)
-        {
-            CreationTime = DateTime.UtcNow;
-        }
-
-        ReadInboxMaxId = domainEvent.AggregateEvent.OutboxMessageItem.MessageId;
-
-        return Task.CompletedTask;
-    }
-
-    public Task ApplyAsync(IReadModelContext context, IDomainEvent<MessageAggregate, MessageId, InboxMessageCreatedEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        Id = DialogId.Create(domainEvent.AggregateEvent.InboxMessageItem.OwnerPeer.PeerId,
-            domainEvent.AggregateEvent.InboxMessageItem.ToPeer).Value;
-
-        TopMessage = domainEvent.AggregateEvent.InboxMessageItem.MessageId;
-        OwnerId = domainEvent.AggregateEvent.InboxMessageItem.OwnerPeer.PeerId;
-
-        ToPeerType = domainEvent.AggregateEvent.InboxMessageItem.ToPeer.PeerType;
-        ToPeerId = domainEvent.AggregateEvent.InboxMessageItem.ToPeer.PeerId;
-        if (!Version.HasValue)
-        {
-            CreationTime = DateTime.UtcNow;
-        }
-
-        UnreadCount++;
-
-        return Task.CompletedTask;
-    }
-
-    public Task ApplyAsync(IReadModelContext context, IDomainEvent<SendMessageSaga, SendMessageSagaId, SendOutboxMessageCompletedSagaEvent> domainEvent, CancellationToken cancellationToken)
-    {
-        Id = DialogId.Create(domainEvent.AggregateEvent.MessageItem.SenderPeer.PeerId,
-            domainEvent.AggregateEvent.MessageItem.ToPeer).Value;
-
-        Pts = domainEvent.AggregateEvent.MessageItem.Pts;
-        TopMessage = domainEvent.AggregateEvent.MessageItem.MessageId;
+        UnreadMentionsCount = domainEvent.AggregateEvent.UnreadMentionsCount;
 
         return Task.CompletedTask;
     }
@@ -336,6 +264,11 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, ReadInboxMaxIdUpdatedEvent> domainEvent, CancellationToken cancellationToken)
     {
+        if (domainEvent.AggregateEvent.AlreadyRead)
+        {
+            return Task.CompletedTask;
+        }
+
         ReadInboxMaxId = domainEvent.AggregateEvent.ReadInboxMaxId;
         UnreadCount = domainEvent.AggregateEvent.UnreadCount;
 
@@ -344,6 +277,11 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, ReadOutboxMaxIdUpdatedEvent> domainEvent, CancellationToken cancellationToken)
     {
+        if (domainEvent.AggregateEvent.AlreadyRead)
+        {
+            return Task.CompletedTask;
+        }
+
         ReadOutboxMaxId = domainEvent.AggregateEvent.ReadOutboxMaxId;
 
         return Task.CompletedTask;
@@ -358,6 +296,11 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
 
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, UpdateReadChannelInboxEvent> domainEvent, CancellationToken cancellationToken)
     {
+        if (domainEvent.AggregateEvent.AlreadyRead)
+        {
+            return Task.CompletedTask;
+        }
+
         ReadInboxMaxId = domainEvent.AggregateEvent.MaxId;
 
         return Task.CompletedTask;
@@ -370,8 +313,85 @@ public class DialogReadModel : ReadModelBase, IDialogReadModel,
         return Task.CompletedTask;
     }
 
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogUpdatedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        Id = domainEvent.AggregateIdentity.Value;
+        ToPeerId = domainEvent.AggregateEvent.ToPeer.PeerId;
+        ToPeerType = domainEvent.AggregateEvent.ToPeer.PeerType;
+        TopMessage = domainEvent.AggregateEvent.TopMessageId;
+        OwnerId = domainEvent.AggregateEvent.OwnerUserId;
+        if (!Version.HasValue)
+        {
+            CreationTime = DateTime.UtcNow;
+        }
+
+        LastMessageDate = domainEvent.AggregateEvent.MessageDate;
+        // A new message shows a deleted dialog again
+        IsDeleted = false;
+        // Only the dialog of the sender of a private chat message is updated with a user peer
+        if (ToPeerType == PeerType.User)
+        {
+            HasOutgoingMessage = true;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DraftClearedEvent> domainEvent, CancellationToken cancellationToken)
     {
+        Draft = null;
+
+        return Task.CompletedTask;
+    }
+
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogLastMessageDateUpdatedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        LastMessageDate = domainEvent.AggregateEvent.LastMessageDate;
+
+        return Task.CompletedTask;
+    }
+
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogPeerNotifySettingsUpdatedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        PeerNotifySettings = domainEvent.AggregateEvent.PeerNotifySettings;
+
+        return Task.CompletedTask;
+    }
+
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogPinnedMsgIdUpdatedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        PinnedMsgId = domainEvent.AggregateEvent.PinnedMsgId;
+
+        return Task.CompletedTask;
+    }
+
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogMessagesDeletedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(Id))
+        {
+            context.MarkForDeletion();
+            return Task.CompletedTask;
+        }
+
+        TopMessage = domainEvent.AggregateEvent.NewTopMessageId;
+        UnreadCount = Math.Max(0, UnreadCount - domainEvent.AggregateEvent.DeletedUnreadCount);
+
+        return Task.CompletedTask;
+    }
+
+    public Task ApplyAsync(IReadModelContext context, IDomainEvent<DialogAggregate, DialogId, DialogDeletedEvent> domainEvent, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(Id))
+        {
+            context.MarkForDeletion();
+            return Task.CompletedTask;
+        }
+
+        IsDeleted = true;
+        TopMessage = 0;
+        UnreadCount = 0;
+        UnreadMentionsCount = 0;
+        PinnedMsgId = 0;
         Draft = null;
 
         return Task.CompletedTask;
