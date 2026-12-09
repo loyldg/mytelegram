@@ -9,7 +9,17 @@ public class MessageQueueDataProcessorBackgroundService<TData>(
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("{TypeName} processor started", typeof(TData).Name);
+        logger.ProcessorStarted(typeof(TData).Name);
         return processor.ProcessAsync(stoppingToken);
+    }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        if (processor is MessageQueueProcessor<TData> concrete)
+        {
+            await concrete.CompleteAndDrainAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await base.StopAsync(cancellationToken).ConfigureAwait(false);
     }
 }

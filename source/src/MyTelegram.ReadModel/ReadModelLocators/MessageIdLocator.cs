@@ -33,7 +33,7 @@ public class MessageIdLocator : IMessageIdLocator, ITransientDependency
                     foreach (var item in sendOutboxMessageSuccessEvent.MessageItems)
                     {
                         yield return MessageId
-                            .Create(item.OwnerPeer.PeerId, item.MessageId, item.QuickReplyItem != null).Value;
+                            .Create(item.OwnerPeer.PeerId, item.MessageId).Value;
                     }
 
                     break;
@@ -43,7 +43,7 @@ public class MessageIdLocator : IMessageIdLocator, ITransientDependency
                     foreach (var item in receiveInboxMessageSuccessEvent.MessageItems)
                     {
                         yield return MessageId
-                            .Create(item.OwnerPeer.PeerId, item.MessageId, item.QuickReplyItem != null).Value;
+                            .Create(item.OwnerPeer.PeerId, item.MessageId).Value;
                     }
                     break;
             }

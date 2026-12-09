@@ -3,6 +3,7 @@
 public enum MessageScheduleStatus
 {
     None,
-    Queued,
-    Completed
+    Scheduled,
+    Sending,
+    Deleted
 }

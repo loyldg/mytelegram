@@ -9,14 +9,12 @@ internal sealed class GetHistoryConverterService(IUserConverterService userConve
         var messages = messageConverterService.ToMessageList(output.SelfUserId,
             output.MessageList,
             output.PollList,
-            output.ChosenPollOptions,
-            output.UserReactionList);
+            output.ChosenPollOptions);
 
         var users = await userConverterService.ToUserListAsync(request,
             output.UserList,
             output.PhotoList,
-            output.ContactList,
-            output.PrivacyList);
+            output.ContactList);
 
         var channels = chatConverterService.ToChannelList(request,
             output.ChannelList,

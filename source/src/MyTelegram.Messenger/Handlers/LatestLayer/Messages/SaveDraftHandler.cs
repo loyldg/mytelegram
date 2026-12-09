@@ -13,17 +13,21 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class SaveDraftHandler(ICommandBus commandBus, IPeerHelper peerHelper, IMediaHelper mediaHelper) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSaveDraft, IBool>
+public sealed class SaveDraftHandler(ICommandBus commandBus, IPeerHelper peerHelper, IMediaHelper mediaHelper) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSaveDraft, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, RequestSaveDraft obj)
     {
         int? replyToMsgId = null;
+        int? topicId = null;
         switch (obj.ReplyTo)
         {
             case null:
                 break;
             case TInputReplyToMessage inputReplyToMessage:
                 replyToMsgId = inputReplyToMessage.ReplyToMsgId;
+                topicId = inputReplyToMessage.TopMsgId;
+                break;
+            case TInputReplyToMonoForum inputReplyToMonoForum:
                 break;
             case TInputReplyToStory inputReplyToStory:
                 break;
@@ -33,6 +37,7 @@ internal sealed class SaveDraftHandler(ICommandBus commandBus, IPeerHelper peerH
 
         var peer = peerHelper.GetPeer(obj.Peer, input.UserId);
         var dialogId = DialogId.Create(input.UserId, peer);
+
         // Passing empty values to messages.saveDraft clears the draft
         if (string.IsNullOrEmpty(obj.Message) && obj.Media == null && obj.ReplyTo == null)
         {
@@ -42,10 +47,10 @@ internal sealed class SaveDraftHandler(ICommandBus commandBus, IPeerHelper peerH
         IMessageMedia? media = null;
         if (obj.Media != null)
         {
-            media = await mediaHelper.SaveMediaAsync(obj.Media);
+            media = await mediaHelper.SaveMediaAsync(input, obj.Media);
         }
 
-        var saveDraftCommand = new SaveDraftCommand(dialogId, input.ToRequestInfo(), new Draft(obj.NoWebpage, obj.InvertMedia, replyToMsgId, obj.Message, CurrentDate, entities2: obj.Entities, media: media, effect: obj.Effect, media2: obj.Media, replyTo: obj.ReplyTo), null);
+        var saveDraftCommand = new SaveDraftCommand(dialogId, input.ToRequestInfo(), new Draft(obj.NoWebpage, obj.InvertMedia, replyToMsgId, obj.Message, CurrentDate, entities2: obj.Entities, media: media, effect: obj.Effect, media2: obj.Media, replyTo: obj.ReplyTo), topicId);
         await commandBus.PublishAsync(saveDraftCommand);
         return new TBoolTrue();
     }

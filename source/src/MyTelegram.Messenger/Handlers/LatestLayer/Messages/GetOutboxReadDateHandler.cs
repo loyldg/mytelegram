@@ -16,30 +16,12 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetOutboxReadDateHandler(IQueryProcessor queryProcessor, IUserAppService userAppService, IPeerHelper peerHelper, IPrivacyAppService privacyAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestGetOutboxReadDate, MyTelegram.Schema.IOutboxReadDate>
+internal sealed class GetOutboxReadDateHandler(IQueryProcessor queryProcessor, IUserAppService userAppService, IPeerHelper peerHelper) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestGetOutboxReadDate, MyTelegram.Schema.IOutboxReadDate>
 {
     protected override async Task<MyTelegram.Schema.IOutboxReadDate> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Messages.RequestGetOutboxReadDate obj)
     {
         var peer = peerHelper.GetPeer(obj.Peer, input.UserId);
-        if (peer.PeerType == PeerType.User)
-        {
-            var userReadModel = await userAppService.GetAsync(input.UserId);
-            if (!userReadModel?.Premium ?? false)
-            {
-                var selfPrivacy = await privacyAppService.GetGlobalPrivacySettingsAsync(input.UserId);
-                if (selfPrivacy?.HideReadMarks ?? false)
-                {
-                    RpcErrors.RpcErrors403.YourPrivacyRestricted.ThrowRpcError();
-                }
-
-                var toPeerPrivacy = await privacyAppService.GetGlobalPrivacySettingsAsync(peer.PeerId);
-                if (toPeerPrivacy?.HideReadMarks ?? false)
-                {
-                    RpcErrors.RpcErrors403.UserPrivacyRestricted.ThrowRpcError();
-                }
-            }
-        }
-
+        
         var date = await queryProcessor.ProcessAsync(new GetOutboxReadDateQuery(input.UserId, obj.MsgId, peer));
         var diff = CurrentDate - date;
         if (diff > MyTelegramConsts.ChatReadMarkExpirePeriod)

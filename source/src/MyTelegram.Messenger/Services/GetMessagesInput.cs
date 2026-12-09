@@ -11,4 +11,5 @@ public class GetMessagesInput(
     public long OwnerPeerId { get; } = ownerPeerId;
     public Peer? Peer { get; } = peer;
     public long SelfUserId { get; } = selfUserId;
+    public int ChannelHistoryMinId { get; set; }
 }

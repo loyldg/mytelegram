@@ -9,8 +9,7 @@ public record PushMessageToPeerEvent(
     long ExcludeAuthKeyId,
     long ExcludeUid,
     long OnlySendToThisAuthKeyId,
-    int Pts,
-    long GlobalSeqNo) : ISessionMessage
+    int Pts) : ISessionMessage
 {
     public IMemoryOwner<byte>? MemoryOwner { get; set; }
 }

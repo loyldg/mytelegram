@@ -19,12 +19,15 @@ public class
     IApply<UpdateMessagePinnedCompletedSagaEvent>
 {
     public RequestInfo RequestInfo { get; private set; } = default!;
+    public long? OwnerUserId { get; private set; }
+    public long EffectiveUserId => OwnerUserId ?? RequestInfo.UserId;
     public IReadOnlyCollection<SimpleMessageItem> MessageItems { get; private set; } = default!;
 
     public Peer ToPeer { get; private set; } = default!;
     public bool Pinned { get; private set; }
 
     public bool PmOneSide { get; private set; }
+    public bool Silent { get; private set; }
 
     // key=ownerPeerId
     public Dictionary<long, PinnedItem> UpdatedItems { get; set; } = new();
@@ -52,10 +55,12 @@ public class
     public void Apply(UpdateMessagePinnedStartedSagaEvent aggregateEvent)
     {
         RequestInfo = aggregateEvent.RequestInfo;
+        OwnerUserId = aggregateEvent.OwnerUserId;
         ToPeer = aggregateEvent.ToPeer;
         Pinned = aggregateEvent.Pinned;
         MessageItems = aggregateEvent.MessageItems;
         PmOneSide = aggregateEvent.PmOneSide;
+        Silent = aggregateEvent.Silent;
 
         TotalCount = aggregateEvent.MessageItems.Count;
     }
@@ -77,15 +82,19 @@ public class UpdateMessagePinnedStartedSagaEvent(
     IReadOnlyCollection<SimpleMessageItem> messageItems,
     Peer toPeer,
     bool pinned,
-    bool pmOneSide
+    bool pmOneSide,
+    long? ownerUserId = null,
+    bool silent = false
 )
     : AggregateEvent<UpdateMessagePinnedSaga, UpdateMessagePinnedSagaId>
 {
+    public bool Silent { get; } = silent;
     public RequestInfo RequestInfo { get; } = requestInfo;
     public IReadOnlyCollection<SimpleMessageItem> MessageItems { get; } = messageItems;
     public Peer ToPeer { get; } = toPeer;
     public bool Pinned { get; } = pinned;
     public bool PmOneSide { get; } = pmOneSide;
+    public long? OwnerUserId { get; } = ownerUserId;
 }
 
 public class MessagePinnedUpdatedSagaEvent(long ownerPeerId, int messageId, int pts)
@@ -115,12 +124,10 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
     public async Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, MessagePinnedUpdatedEvent> domainEvent,
         ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        var pts = await _idGenerator.NextIdAsync(IdType.Pts, domainEvent.AggregateEvent.OwnerPeerId,
-            cancellationToken: cancellationToken);
         Emit(new MessagePinnedUpdatedSagaEvent(domainEvent.AggregateEvent.OwnerPeerId,
-            domainEvent.AggregateEvent.MessageId, pts));
+            domainEvent.AggregateEvent.MessageId, 0));
 
-        await HandleUpdateMessagePinnedCompletedAsync(domainEvent.AggregateEvent.Post);
+        await HandleUpdateMessagePinnedCompletedAsync(domainEvent.AggregateEvent.Post, cancellationToken);
     }
 
     public Task HandleAsync(IDomainEvent<TempAggregate, TempId, UpdateMessagePinnedStartedEvent> domainEvent,
@@ -128,7 +135,8 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
     {
         Emit(new UpdateMessagePinnedStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo,
             domainEvent.AggregateEvent.MessageItems, domainEvent.AggregateEvent.ToPeer,
-            domainEvent.AggregateEvent.Pinned, domainEvent.AggregateEvent.PmOneSide));
+            domainEvent.AggregateEvent.Pinned, domainEvent.AggregateEvent.PmOneSide,
+            domainEvent.AggregateEvent.OwnerUserId, domainEvent.AggregateEvent.Silent));
 
         foreach (var item in domainEvent.AggregateEvent.MessageItems)
         {
@@ -142,56 +150,40 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
         return Task.CompletedTask;
     }
 
-    private async Task HandleUpdateMessagePinnedCompletedAsync(bool post)
+    private async Task HandleUpdateMessagePinnedCompletedAsync(bool post, CancellationToken cancellationToken)
     {
         if (_state.UpdatedCount == _state.TotalCount)
         {
             var toPeer = _state.ToPeer;
             if (toPeer.PeerType == PeerType.User)
             {
-                toPeer = new Peer(PeerType.User, _state.RequestInfo.UserId);
+                toPeer = new Peer(PeerType.User, _state.EffectiveUserId);
             }
 
-            //var serviceMessageHasSent = false;
-
+            // Allocate one contiguous pts block per box once all messages are updated
             foreach (var kv in _state.UpdatedItems)
             {
                 var item = kv.Value;
-                if (_state.ToPeer.PeerType == PeerType.Channel || item.UserId == _state.RequestInfo.UserId)
+                var pts = await _idGenerator.NextIdAsync(IdType.Pts, item.UserId, item.MessageIds.Count, cancellationToken);
+                if (_state.ToPeer.PeerType == PeerType.Channel || item.UserId == _state.EffectiveUserId)
                 {
                     var offset = _state.MessageItems.Min(p => p.MessageId);
 
-                    Emit(new UpdateMessagePinnedCompletedSagaEvent(_state.RequestInfo, _state.ToPeer, item.Pts,
-                        item.MessageIds.Count, offset, item.MessageIds, _state.Pinned));
+                    Emit(new UpdateMessagePinnedCompletedSagaEvent(_state.RequestInfo, _state.ToPeer, pts,
+                        item.MessageIds.Count, offset, item.MessageIds, _state.Pinned, _state.OwnerUserId));
                 }
                 else
                 {
-                    Emit(new UpdateParticipantMessagePinnedCompletedSagaEvent(item.UserId, toPeer, item.Pts,
+                    Emit(new UpdateParticipantMessagePinnedCompletedSagaEvent(item.UserId, toPeer, pts,
                         item.MessageIds.Count, item.MessageIds, _state.Pinned));
                 }
-
-                //if (!serviceMessageHasSent&& _state is { Pinned: true, PmOneSide: false })
-                //{
-                //    // if pinned=true messageIds.Count==1
-                //    ReplyToMsgItem? replyToMsgItem = null;
-                //    if (_state.ToPeer.PeerType != PeerType.Channel)
-                //    {
-                //        if (_state.UpdatedItems.TryGetValue(_state.ToPeer.PeerId, out var pinnedItem))
-                //        {
-                //            replyToMsgItem = new(pinnedItem.UserId, pinnedItem.MessageIds.First());
-                //        }
-                //    }
-
-                //    await SendServiceMessageToTargetPeerAsync(item.MessageIds.First(), replyToMsgItem);
-                //    serviceMessageHasSent = true;
-                //}
             }
 
             if (_state is { Pinned: true, PmOneSide: false })
             {
                 // if pinned=true messageIds.Count==1
                 ReplyToMsgItem? replyToMsgItem = null;
-                var userIdOrChannelId = _state.RequestInfo.UserId;
+                var userIdOrChannelId = _state.EffectiveUserId;
 
                 if (_state.ToPeer.PeerType != PeerType.Channel)
                 {
@@ -205,12 +197,10 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
                     userIdOrChannelId = _state.ToPeer.PeerId;
                 }
 
-                if (_state.UpdatedItems.TryGetValue(userIdOrChannelId, out var item))
+                // No pin service message in Saved Messages
+                var isSavedMessages = _state.ToPeer.PeerType != PeerType.Channel && _state.ToPeer.PeerId == _state.EffectiveUserId;
+                if (!isSavedMessages && _state.UpdatedItems.TryGetValue(userIdOrChannelId, out var item))
                 {
-                    if (_state.ToPeer.PeerId == _state.RequestInfo.UserId && item.UserId == _state.RequestInfo.UserId)
-                    {
-                        return;
-                    }
                     await SendServiceMessageToTargetPeerAsync(item.MessageIds.First(), replyToMsgItem, post);
                 }
             }
@@ -229,7 +219,7 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
 
     private async Task SendServiceMessageToTargetPeerAsync(int replyToMsgId, ReplyToMsgItem? replyToMsgItem, bool post)
     {
-        var ownerPeerId = _state.RequestInfo.UserId;
+        var ownerPeerId = _state.EffectiveUserId;
         if (_state.ToPeer.PeerType == PeerType.Channel)
         {
             ownerPeerId = _state.ToPeer.PeerId;
@@ -245,8 +235,8 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
 
         var messageItem = new MessageItem(_state.ToPeer with { PeerId = ownerPeerId },
             _state.ToPeer,
-            new Peer(PeerType.User, _state.RequestInfo.UserId),
-            _state.RequestInfo.UserId,
+            new Peer(PeerType.User, _state.EffectiveUserId),
+            _state.EffectiveUserId,
             outMessageId,
             string.Empty,
             DateTime.UtcNow.ToTimestamp(),
@@ -262,7 +252,8 @@ public class UpdateMessagePinnedSaga : MyInMemoryAggregateSaga<UpdateMessagePinn
             },
             MessageActionType: MessageActionType.PinMessage,
             Post: post,
-            ReplyToMsgItems: replyToMsgItems
+            ReplyToMsgItems: replyToMsgItems,
+            Silent: _state.Silent
         );
         var command = new StartSendMessageCommand(TempId.New,
             _state.RequestInfo with { RequestId = Guid.NewGuid() },
@@ -298,7 +289,8 @@ public class UpdateMessagePinnedCompletedSagaEvent(
     int ptsCount,
     int offset,
     List<int> messageIds,
-    bool pinned)
+    bool pinned,
+    long? ownerUserId = null)
     : AggregateEvent<UpdateMessagePinnedSaga, UpdateMessagePinnedSagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
@@ -308,4 +300,5 @@ public class UpdateMessagePinnedCompletedSagaEvent(
     public int Offset { get; } = offset;
     public List<int> MessageIds { get; } = messageIds;
     public bool Pinned { get; } = pinned;
+    public long? OwnerUserId { get; } = ownerUserId;
 }

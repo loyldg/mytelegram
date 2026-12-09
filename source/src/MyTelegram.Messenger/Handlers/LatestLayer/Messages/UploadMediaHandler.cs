@@ -31,7 +31,7 @@ internal sealed class UploadMediaHandler(IMediaHelper mediaHelper) : RpcResultOb
 {
     protected override async Task<IMessageMedia> HandleCoreAsync(IRequestInput input, RequestUploadMedia obj)
     {
-        var media = await mediaHelper.SaveMediaAsync(obj.Media);
+        var media = await mediaHelper.SaveMediaAsync(input, obj.Media);
         if (media == null)
         {
             RpcErrors.RpcErrors400.MediaInvalid.ThrowRpcError();

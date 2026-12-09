@@ -1,6 +1,7 @@
 ﻿namespace MyTelegram.Domain.Sagas;
 
 public class ClearHistorySaga : MyInMemoryAggregateSaga<ClearHistorySaga, ClearHistorySagaId, ClearHistorySagaLocator>,
+    IDurableSaga,
     ISagaIsStartedBy<DialogAggregate, DialogId, HistoryClearedEvent>,
     //ISagaHandles<MessageAggregate, MessageId, MessageDeletedEvent>,
     ISagaHandles<MessageAggregate, MessageId, OtherPartyMessageDeletedEvent>,
@@ -20,15 +21,6 @@ public class ClearHistorySaga : MyInMemoryAggregateSaga<ClearHistorySaga, ClearH
         CompleteAsync();
     }
 
-    //public async Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, MessageDeletedEvent> domainEvent,
-    //    ISagaContext sagaContext,
-    //    CancellationToken cancellationToken)
-    //{
-    //    await IncrementPtsAsync(domainEvent.AggregateEvent.OwnerPeerId, domainEvent.AggregateEvent.MessageId)
-    // ;
-    //    DeleteMessagesForOtherParty(domainEvent.AggregateEvent);
-    //}
-
     public async Task HandleAsync(
         IDomainEvent<MessageAggregate, MessageId, OtherPartyMessageDeletedEvent> domainEvent,
         ISagaContext sagaContext,
@@ -42,6 +34,7 @@ public class ClearHistorySaga : MyInMemoryAggregateSaga<ClearHistorySaga, ClearH
         ISagaContext sagaContext,
         CancellationToken cancellationToken)
     {
+        // Obsolete: messages.deleteHistory is handled by DeleteMessagesSaga4, the saga is kept for stored events
         return CompleteAsync(cancellationToken);
     }
 

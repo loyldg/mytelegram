@@ -43,34 +43,48 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class SendMultiMediaHandler(IMessageAppService messageAppService, IMediaHelper mediaHelper, //IRequestCacheAppService requestCacheAppService,
- IPeerHelper peerHelper, IRandomHelper randomHelper) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSendMultiMedia, MyTelegram.Schema.IUpdates>
+public sealed class SendMultiMediaHandler(IMessageAppService messageAppService, IMediaHelper mediaHelper,
+ IPeerHelper peerHelper, IRandomHelper randomHelper, IUserAppService userAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSendMultiMedia, MyTelegram.Schema.IUpdates>
 {
-    //private readonly IRequestCacheAppService _requestCacheAppService;
-    //_requestCacheAppService = requestCacheAppService;
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestSendMultiMedia obj)
     {
+        if (obj.MultiMedia.Count > 10)
+        {
+            RpcErrors.RpcErrors400.MultiMediaTooLong.ThrowRpcError();
+        }
+
+        var senderUserId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var toPeer = peerHelper.GetPeer(obj.Peer, senderUserId);
+        if (input.ConnectedBotData == null && obj.QuickReplyShortcut != null &&
+            toPeer.PeerType != PeerType.Self && (toPeer.PeerType != PeerType.User || toPeer.PeerId != senderUserId))
+        {
+            RpcErrors.RpcErrors400.PeerIdInvalid.ThrowRpcError();
+        }
+        if (obj.MultiMedia.Any(p => !string.IsNullOrEmpty(p.Message) || p.Entities?.Count > 0))
+        {
+            var senderUserReadModel = await userAppService.GetAsync(senderUserId);
+            foreach (var inputSingleMedia in obj.MultiMedia)
+            {
+                MessageContentValidator.ValidateCaption(inputSingleMedia.Message, inputSingleMedia.Entities, false);
+            }
+        }
         var groupId = randomHelper.NextInt64();
         var groupItemCount = obj.MultiMedia.Count;
         var requestInfo = input.ToRequestInfo();
-        int? replyToMsgId = null;
         int? topMsgId = null;
         if (obj.ReplyTo is TInputReplyToMessage replyToMessage)
         {
-            replyToMsgId = replyToMessage.ReplyToMsgId;
             topMsgId = replyToMessage.TopMsgId;
         }
 
-        var sendAs = peerHelper.GetPeer(obj.SendAs, input.UserId);
+        var sendAs = peerHelper.GetPeer(obj.SendAs, senderUserId);
         var inputs = new List<SendMessageInput>();
         foreach (var inputSingleMedia in obj.MultiMedia)
         {
-            var media = await mediaHelper.SaveMediaAsync(inputSingleMedia.Media);
-            var sendMessageInput = new SendMessageInput(requestInfo, input.UserId, peerHelper.GetPeer(obj.Peer, input.UserId), inputSingleMedia.Message, inputSingleMedia.RandomId, clearDraft: obj.ClearDraft, entities: inputSingleMedia.Entities, media: media, //replyToMsgId: replyToMsgId,
- inputReplyTo: obj.ReplyTo, sendMessageType: SendMessageType.Media, messageType: mediaHelper.GeMessageType(media), groupId: groupId, groupItemCount: groupItemCount, topMsgId: topMsgId, sendAs: sendAs, effect: obj.Effect, inputQuickReplyShortcut: obj.QuickReplyShortcut, isSendGroupedMessage: true, silent: obj.Silent, scheduleDate: obj.ScheduleDate, invertMedia: obj.InvertMedia);
+            var media = await mediaHelper.SaveMediaAsync(input, inputSingleMedia.Media);
+            var sendMessageInput = new SendMessageInput(requestInfo, senderUserId, peerHelper.GetPeer(obj.Peer, senderUserId), inputSingleMedia.Message, inputSingleMedia.RandomId, ClearDraft: obj.ClearDraft, Entities: inputSingleMedia.Entities, Media: media, //replyToMsgId: replyToMsgId,
+ InputReplyTo: obj.ReplyTo, SendMessageType: SendMessageType.Media, MessageType: mediaHelper.GeMessageType(media), GroupId: groupId, GroupItemCount: groupItemCount, TopMsgId: topMsgId, SendAs: sendAs, IsSendGroupedMessage: true, Silent: obj.Silent, InvertMedia: obj.InvertMedia, NoForwards: obj.Noforwards);
             inputs.Add(sendMessageInput);
-            //await _messageAppService.SendMessageAsync(sendMessageInput);
-            //_requestCacheAppService.AddRequest(input.ReqMsgId, input.AuthKeyId, input.RequestSessionId, input.SeqNumber);
         }
 
         await messageAppService.SendMessageAsync(inputs);

@@ -24,7 +24,7 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class SetTypingHandler(IPeerHelper peerHelper, IObjectMessageSender messageSender, IBlockCacheAppService blockCacheAppService, IChannelAppService channelAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSetTyping, IBool>
+internal sealed class SetTypingHandler(IPeerHelper peerHelper, IObjectMessageSender messageSender, IChannelAppService channelAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSetTyping, IBool>
 {
     protected override async Task<IBool> HandleCoreAsync(IRequestInput input, RequestSetTyping obj)
     {
@@ -43,10 +43,6 @@ internal sealed class SetTypingHandler(IPeerHelper peerHelper, IObjectMessageSen
                     Action = obj.Action,
                     UserId = userId
                 };
-                if (await blockCacheAppService.IsBlockedAsync(peer.PeerId, userId))
-                {
-                    return new TBoolTrue();
-                }
 
                 break;
             case PeerType.Chat:

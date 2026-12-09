@@ -1,4 +1,4 @@
-namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
+﻿namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <summary>
 /// Send a media
 /// Possible errors
@@ -117,47 +117,36 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class SendMediaHandler(IMediaHelper mediaHelper, IMessageAppService messageAppService, IPeerHelper peerHelper, IRandomHelper randomHelper, ICommandBus commandBus, IPrivacyAppService privacyAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSendMedia, MyTelegram.Schema.IUpdates>
+public sealed class SendMediaHandler(IMediaHelper mediaHelper,
+    IMessageAppService messageAppService,
+    IChannelAppService channelAppService,
+    IPeerHelper peerHelper, IRandomHelper randomHelper, ICommandBus commandBus,
+    IUserAppService userAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestSendMedia, MyTelegram.Schema.IUpdates>
 {
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestSendMedia obj)
     {
-        var needCheckAudioMessagePrivacy = false;
-        switch (obj.Media)
+        var senderUserId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var toPeer = peerHelper.GetPeer(obj.Peer, senderUserId);
+        if (input.ConnectedBotData == null && obj.QuickReplyShortcut != null &&
+            toPeer.PeerType != PeerType.Self && (toPeer.PeerType != PeerType.User || toPeer.PeerId != senderUserId))
         {
-            case Schema.TInputMediaUploadedDocument inputMediaUploadedDocument:
-                if (inputMediaUploadedDocument.Attributes.Any(p => p is TDocumentAttributeAudio))
-                {
-                    needCheckAudioMessagePrivacy = true;
-                }
-
-                break;
-                //case Schema.Layer197.TInputMediaUploadedDocument inputMediaUploadedDocumentLayer197:
-                //    if (inputMediaUploadedDocumentLayer197.Attributes.Any(p => p is TDocumentAttributeAudio))
-                //    {
-                //        needCheckAudioMessagePrivacy = true;
-                //    }
-                //    break;
+            RpcErrors.RpcErrors400.PeerIdInvalid.ThrowRpcError();
+        }
+        if (!string.IsNullOrEmpty(obj.Message) || obj.Entities?.Count > 0)
+        {
+            MessageContentValidator.ValidateCaption(obj.Message, obj.Entities);
         }
 
-        if (needCheckAudioMessagePrivacy && obj.Peer is TInputPeerUser inputPeerUser)
-        {
-            await privacyAppService.ApplyPrivacyAsync(input.UserId, inputPeerUser.UserId, (_) =>
-            {
-                //ThrowHelper.ThrowUserFriendlyException(RpcErrorMessages.ChatSendVoicesForbidden);
-                RpcErrors.RpcErrors403.ChatSendVoicesForbidden.ThrowRpcError();
-            }, [PrivacyType.VoiceMessages]);
-        }
-
-        var toPeer = peerHelper.GetPeer(obj.Peer, input.UserId);
         long? pollId = null;
+        CreatePollCommand2? createPollCommand = null;
         if (obj.Media is TInputMediaPoll inputMediaPoll)
         {
             pollId = randomHelper.NextInt64();
             inputMediaPoll.Poll.Id = pollId.Value;
-            await CreatePollAsync(input.UserId, toPeer, inputMediaPoll);
+            createPollCommand = await CreatePollCommandAsync(input, senderUserId, toPeer, inputMediaPoll);
         }
 
-        var media = await mediaHelper.SaveMediaAsync(obj.Media);
+        var media = await mediaHelper.SaveMediaAsync(input, obj.Media);
         int? replyToMsgId = null;
         int? topMsgId = null;
         if (obj.ReplyTo is TInputReplyToMessage replyToMessage)
@@ -166,13 +155,17 @@ internal sealed class SendMediaHandler(IMediaHelper mediaHelper, IMessageAppServ
             topMsgId = replyToMessage.TopMsgId;
         }
 
-        var sendMessageInput = new SendMessageInput(input.ToRequestInfo(), input.UserId, peerHelper.GetPeer(obj.Peer, input.UserId), obj.Message, obj.RandomId, clearDraft: obj.ClearDraft, entities: obj.Entities, media: media, //replyToMsgId: replyToMsgId,
- inputReplyTo: obj.ReplyTo, sendMessageType: SendMessageType.Media, messageType: mediaHelper.GeMessageType(media), pollId: pollId, topMsgId: topMsgId, sendAs: peerHelper.GetPeer(obj.SendAs, input.UserId), effect: obj.Effect, inputQuickReplyShortcut: obj.QuickReplyShortcut, replyMarkup: obj.ReplyMarkup, silent: obj.Silent, scheduleDate: obj.ScheduleDate, invertMedia: obj.InvertMedia);
-        await messageAppService.SendMessageAsync([sendMessageInput]);
+        var sendMessageInput = new SendMessageInput(input.ToRequestInfo(), senderUserId, peerHelper.GetPeer(obj.Peer, senderUserId), obj.Message, obj.RandomId, ClearDraft: obj.ClearDraft, Entities: obj.Entities, Media: media, InputMedia: obj.Media, //replyToMsgId: replyToMsgId,
+ InputReplyTo: obj.ReplyTo, SendMessageType: SendMessageType.Media, MessageType: mediaHelper.GeMessageType(media), PollId: pollId, TopMsgId: topMsgId, SendAs: peerHelper.GetPeer(obj.SendAs, senderUserId), ReplyMarkup: obj.ReplyMarkup, Silent: obj.Silent, InvertMedia: obj.InvertMedia, NoForwards: obj.Noforwards);
+        // The poll is created only if the message passed all checks
+        await messageAppService.SendMessageAsync([sendMessageInput],
+            createPollCommand == null ? null : () => commandBus.PublishAsync(createPollCommand));
+   
+
         return null!;
     }
 
-    private async Task CreatePollAsync(long creatorUserId, Peer toPeer, TInputMediaPoll inputMediaPoll)
+    private async Task<CreatePollCommand2> CreatePollCommandAsync(IRequestInput input, long creatorUserId, Peer toPeer, TInputMediaPoll inputMediaPoll)
     {
         var poll = inputMediaPoll.Poll;
         var solutionEntities = inputMediaPoll.SolutionEntities;
@@ -181,7 +174,78 @@ internal sealed class SendMediaHandler(IMediaHelper mediaHelper, IMessageAppServ
             solutionEntities = [];
         }
 
-        var command = new CreatePollCommand(PollId.Create(poll.Id), toPeer, poll.Id, poll.MultipleChoice, poll.Quiz, inputMediaPoll.Poll.PublicVoters, poll.Question.Text, poll.Answers.Select((p, index) => new PollAnswer(p.Text.Text, index.ToString(), p.Text.Entities.ToBytes())).ToList(), inputMediaPoll.CorrectAnswers?.Select(p => p.ToString()).ToList(), inputMediaPoll.Solution, solutionEntities, poll.Question.Entities, creatorUserId);
-        await commandBus.PublishAsync(command);
+        TVector<IPollAnswer> answers = [];
+        var index = 0;
+        foreach (var pollAnswer in inputMediaPoll.Poll.Answers)
+        {
+            switch (pollAnswer)
+            {
+                case TInputPollAnswer inputPollAnswer:
+                    answers.Add(new TPollAnswer
+                    {
+                        Text = inputPollAnswer.Text,
+                        Option = $"{index}",
+                        Media = await mediaHelper.SaveMediaAsync(input, inputPollAnswer.Media)
+                    });
+                    break;
+                case TPollAnswer pollAnswer1:
+                    pollAnswer1.Option = $"{index}";
+                    answers.Add(pollAnswer1);
+                    break;
+            }
+
+            index++;
+        }
+
+        inputMediaPoll.Poll.Answers = answers;
+        // close_period is kept so the clients can show the countdown, close_date is the actual close time
+        if (inputMediaPoll.Poll.ClosePeriod > 0)
+        {
+            inputMediaPoll.Poll.CloseDate = CurrentDate + inputMediaPoll.Poll.ClosePeriod.Value;
+        }
+        else
+        {
+            inputMediaPoll.Poll.ClosePeriod = null;
+        }
+
+        var tPoll = inputMediaPoll.Poll is TPoll p ? p : null;
+        var openAnswers = tPoll?.OpenAnswers ?? false;
+        if (toPeer.PeerType == PeerType.Channel)
+        {
+            var channelReadModel = await channelAppService.GetAsync(toPeer.PeerId);
+            if (channelReadModel.Broadcast)
+            {
+                openAnswers = false;
+            }
+        }
+
+        var attachedMedia = await mediaHelper.SaveMediaAsync(input, inputMediaPoll.AttachedMedia);
+        var solutionMedia = await mediaHelper.SaveMediaAsync(input, inputMediaPoll.SolutionMedia);
+        var command = new CreatePollCommand2(PollId.Create(poll.Id),
+            toPeer,
+            poll.Id,
+            poll.MultipleChoice,
+            poll.Quiz,
+            inputMediaPoll.Poll.PublicVoters,
+            poll.Question.Text,
+            [],
+            inputMediaPoll.CorrectAnswers?.Select(p => p.ToString()).ToList(),
+            inputMediaPoll.Solution,
+            solutionEntities, poll.Question.Entities,
+            creatorUserId,
+            inputMediaPoll.Poll.CloseDate,
+            inputMediaPoll.Poll.ClosePeriod,
+            openAnswers,
+            tPoll?.RevotingDisabled ?? false,
+            tPoll?.ShuffleAnswers ?? false,
+            tPoll?.HideResultsUntilClose ?? false,
+            attachedMedia,
+            solutionMedia,
+            answers.ToList(),
+            tPoll?.SubscribersOnly ?? false,
+            tPoll?.CountriesIso2?.ToList()
+            );
+
+        return command;
     }
 }

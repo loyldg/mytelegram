@@ -4,37 +4,32 @@ internal sealed class SendVoteConverterService(IPollConverterService pollConvert
 {
     public IUpdates ToSelfUpdates(long userId, IPollReadModel pollReadModel, List<string> chosenOptions)
     {
-        var poll = pollConverterService.ToPoll(pollReadModel);
-        var pollResults = pollConverterService.ToPollResults(userId, pollReadModel, chosenOptions);
-
         var updateMessagePoll = new TUpdateMessagePoll
         {
-            Poll = poll,
+            Poll = pollConverterService.ToPoll(pollReadModel, userId),
             PollId = pollReadModel.PollId,
-            Results = pollResults
+            Results = pollConverterService.ToPollResults(userId, pollReadModel, chosenOptions)
         };
 
-        return new TUpdates
-        {
-            Updates = [updateMessagePoll],
-            Chats = [],
-            Users = [],
-            Date = DateTime.UtcNow.ToTimestamp()
-        };
+        return ToUpdates(updateMessagePoll);
     }
 
-    public IUpdates ToUpdates(long userId, IPollReadModel pollReadModel, List<string> chosenOptions)
+    public IUpdates ToUpdates(long userId, IPollReadModel pollReadModel, List<string> chosenOptions, bool includePoll = false)
     {
-        //var poll = pollConverterService.ToPoll(pollReadModel);
         var pollResults = pollConverterService.ToPollResults(userId, pollReadModel, chosenOptions);
         pollResults.Min = true;
-
         var updateMessagePoll = new TUpdateMessagePoll
         {
             PollId = pollReadModel.PollId,
+            Poll = includePoll ? pollConverterService.ToPoll(pollReadModel, userId) : null,
             Results = pollResults
         };
 
+        return ToUpdates(updateMessagePoll);
+    }
+
+    private static TUpdates ToUpdates(TUpdateMessagePoll updateMessagePoll)
+    {
         return new TUpdates
         {
             Updates = [updateMessagePoll],

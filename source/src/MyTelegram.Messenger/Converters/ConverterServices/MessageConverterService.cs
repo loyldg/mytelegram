@@ -4,21 +4,22 @@ using System.Text;
 namespace MyTelegram.Messenger.Converters.ConverterServices;
 
 public class MessageConverterService(
+    IDataEncryptionHelper dataEncryptionHelper,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> options,
     IMessageConverter messageConverter,
     IMessageServiceConverter messageServiceConverter,
     IMessageFwdHeaderConverter messageFwdHeaderConverter,
     IPollConverter pollConverter,
-    IDataEncryptionHelper2 dataEncryptionHelper2,
-    IOptionsMonitor<MyTelegramMessengerServerOptions> options
+    ILogger<MessageConverterService> logger
 ) : IMessageConverterService, ITransientDependency
 {
     private static Dictionary<int, byte[]> _keys = [];
+
     public IMessage ToMessage(
         long selfUserId,
         IMessageReadModel readModel,
         IPollReadModel? pollReadModel = null,
-        List<string>? chosenOptions = null,
-        List<IUserReactionReadModel>? userReactionReadModels = null
+        List<string>? chosenOptions = null
     )
     {
         IMessageMedia? media = null;
@@ -26,19 +27,20 @@ public class MessageConverterService(
         {
             media = new TMessageMediaPoll
             {
-                Poll = pollConverter.ToPoll(pollReadModel),
-                Results = pollConverter.ToPollResults(pollReadModel, chosenOptions),
+                Poll = pollConverter.ToPoll(pollReadModel, selfUserId),
+                Results = pollConverter
+                    .ToPollResults(pollReadModel, chosenOptions, selfUserId),
+                AttachedMedia = pollReadModel.AttachedMedia,
             };
         }
 
-        return ToMessage(selfUserId, readModel, media, userReactionReadModels);
+        return ToMessage(selfUserId, readModel, media);
     }
 
     private IMessage ToMessage(
         long selfUserId,
         IMessageReadModel readModel,
-        IMessageMedia? pollMedia = null,
-        IReadOnlyCollection<IUserReactionReadModel>? userReactionReadModels = null
+        IMessageMedia? pollMedia = null
     )
     {
         var fromId = new Peer(PeerType.User, readModel.SenderPeerId).ToPeer();
@@ -52,12 +54,12 @@ public class MessageConverterService(
                         if (
                             readModel.Post
                             || readModel.MessageActionType == MessageActionType.ChannelCreate
-                            || readModel.MessageActionType == MessageActionType.SetMessagesTtl
                         )
                         {
                             fromId = null;
                         }
                     }
+
                     if (readModel.SendAs != null)
                     {
                         fromId = readModel.SendAs.ToPeer();
@@ -72,16 +74,20 @@ public class MessageConverterService(
                         m.MediaUnread = true;
                     }
 
+                    if (readModel.MessageActionType == MessageActionType.ChannelCreatorChanged)
+                    {
+                        m.FromId = null;
+                    }
+
                     return m;
                 }
 
             default:
                 {
                     var m = messageConverter.ToMessage(readModel);
-                    var media = readModel.Media2 ?? readModel.Media.ToTObject<IMessageMedia>();
-                    m.Media = media;
                     m.Out = readModel.SenderPeerId == selfUserId;
                     m.FromId = fromId;
+
                     if (readModel.FwdHeader != null)
                     {
                         m.FwdFrom = messageFwdHeaderConverter.ToMessageFwdHeader(readModel.FwdHeader);
@@ -110,11 +116,6 @@ public class MessageConverterService(
                     if (m.QuickReplyShortcutId.HasValue)
                     {
                         m.Date = 0;
-                    }
-
-                    if (m.Out)
-                    {
-                        m.FromScheduled = readModel.FromScheduled;
                     }
 
                     if (pollMedia != null)
@@ -147,8 +148,7 @@ public class MessageConverterService(
         long selfUserId,
         IReadOnlyCollection<IMessageReadModel> messageReadModels,
         IReadOnlyCollection<IPollReadModel>? pollReadModels,
-        IReadOnlyCollection<IPollAnswerVoterReadModel>? pollAnswerVoterReadModels,
-        IReadOnlyCollection<IUserReactionReadModel>? userReactionReadModels
+        IReadOnlyCollection<IPollAnswerVoterReadModel>? pollAnswerVoterReadModels
     )
     {
         var messages = new List<IMessage>();
@@ -173,8 +173,9 @@ public class MessageConverterService(
                 {
                     media = new TMessageMediaPoll
                     {
-                        Poll = pollConverter.ToPoll(poll),
-                        Results = pollConverter.ToPollResults(poll, chosenOptions),
+                        Poll = pollConverter.ToPoll(poll, selfUserId),
+                        Results = pollConverter.ToPollResults(poll, chosenOptions, selfUserId),
+                        AttachedMedia = poll.AttachedMedia,
                     };
                 }
             }
@@ -188,7 +189,6 @@ public class MessageConverterService(
     public IMessage ToMessage(
         long selfUserId,
         MessageItem item,
-        List<long>? userReactionIds = null,
         bool mentioned = false
     )
     {
@@ -209,7 +209,6 @@ public class MessageConverterService(
                         if (
                             item.Post
                             || item.MessageSubType == MessageSubType.CreateChannel
-                            || item.MessageSubType == MessageSubType.SetHistoryTtl
                         )
                         {
                             fromId = null;
@@ -217,7 +216,6 @@ public class MessageConverterService(
                     }
 
                     var m = messageServiceConverter.ToMessage(item);
-
                     m.Out = isOut;
                     m.Mentioned = mentioned;
                     m.MediaUnread = mentioned;
@@ -227,15 +225,17 @@ public class MessageConverterService(
                         m.FromId = item.SendAs.ToPeer();
                     }
 
+                    if (item.MessageActionType == MessageActionType.ChannelCreatorChanged)
+                    {
+                        m.FromId = null;
+                    }
+
                     return m;
                 }
 
             default:
                 {
-                    var media = item.Media;
                     var m = messageConverter.ToMessage(item);
-
-                    m.Media = media;
                     m.Out = isOut;
                     m.Mentioned = mentioned;
                     m.MediaUnread = mentioned;
@@ -256,7 +256,6 @@ public class MessageConverterService(
                         m.Replies = ToMessageReplies(item.Post, item.Reply);
                         if (m.Replies != null && item.FwdHeader?.SavedFromPeer != null) // forward from linked channel
                         {
-                            //m.FromId = _peerHelper.ToPeer(PeerType.Channel, item.FwdHeader.SavedFromPeer.PeerId);
                             m.FromId = item.FwdHeader.SavedFromPeer.ToPeer();
                             m.Out = false;
                         }
@@ -290,6 +289,50 @@ public class MessageConverterService(
 
                     return m;
                 }
+        }
+    }
+
+    public string DecryptMessage(long ownerPeerId, int messageId, ReadOnlyMemory<byte>? encryptedData)
+    {
+        if (encryptedData == null || encryptedData.Value.IsEmpty)
+        {
+            return string.Empty;
+        }
+        //var key=op
+
+        InitKeys();
+
+        var encryptedSpan = encryptedData.Value.Span;
+        var keyId = BinaryPrimitives.ReadInt32LittleEndian(encryptedSpan);
+
+        if (!_keys.TryGetValue(keyId, out var masterKey))
+        {
+            return string.Empty;
+        }
+        var tempBytes = ArrayPool<byte>.Shared.Rent(encryptedSpan.Length);
+        try
+        {
+            var span = tempBytes.AsSpan(0, encryptedSpan.Length);
+            var count = dataEncryptionHelper.Decrypt(masterKey, ownerPeerId, encryptedSpan.Slice(4), span);
+            return Encoding.UTF8.GetString(span.Slice(0, count));
+        }
+        catch (Exception ex)
+        {
+            logger.MessageDecryptionFailed(ex, ownerPeerId, messageId);
+            return string.Empty;
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(tempBytes);
+        }
+    }
+
+    private void InitKeys()
+    {
+        if (_keys.Count == 0)
+        {
+            _keys = options.CurrentValue.EncryptionConfig.MessageKeys.ToDictionary(k => k.Id,
+                v => Encoding.UTF8.GetBytes(v.Key));
         }
     }
 
@@ -327,45 +370,5 @@ public class MessageConverterService(
         }
 
         return messageReplies;
-    }
-
-    private void InitKeys()
-    {
-        if (_keys.Count == 0)
-        {
-            _keys = options.CurrentValue.EncryptionConfig.MessageKeys.ToDictionary(k => k.Id,
-                v => Encoding.UTF8.GetBytes(v.Key));
-        }
-    }
-
-    public string DecryptMessage(long ownerPeerId, int messageId, ReadOnlyMemory<byte>? encryptedData)
-    {
-        return dataEncryptionHelper2.DecryptMessage(ownerPeerId, encryptedData);
-        //if (encryptedData == null || encryptedData.Value.IsEmpty)
-        //{
-        //    return string.Empty;
-        //}
-        ////var key=op
-
-        //InitKeys();
-
-        //var encryptedSpan = encryptedData.Value.Span;
-        //var keyId = BinaryPrimitives.ReadInt32LittleEndian(encryptedSpan);
-
-        //if (!_keys.TryGetValue(keyId, out var masterKey))
-        //{
-        //    return string.Empty;
-        //}
-        //var tempBytes = ArrayPool<byte>.Shared.Rent(encryptedSpan.Length);
-        //try
-        //{
-        //    var span = tempBytes.AsSpan(0, encryptedSpan.Length);
-        //    var count = dataEncryptionHelper.Decrypt(masterKey, ownerPeerId, encryptedSpan.Slice(4), span);
-        //    return Encoding.UTF8.GetString(span.Slice(0, count));
-        //}
-        //finally
-        //{
-        //    ArrayPool<byte>.Shared.Return(tempBytes);
-        //}
     }
 }

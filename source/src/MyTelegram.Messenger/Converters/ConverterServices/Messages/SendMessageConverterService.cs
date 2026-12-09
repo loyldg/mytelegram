@@ -26,32 +26,8 @@ internal sealed class SendMessageConverterService(
                 Updates = [.. updateNewMessages]
             };
 
-            if (data.MessageItem.MessageActionType == MessageActionType.SetMessagesTtl &&
-                data.MessageItem.MessageAction is TMessageActionSetMessagesTTL messageActionSetMessagesTtl)
-            {
-                updates.Updates.Insert(0, new TUpdatePeerHistoryTTL
-                {
-                    Peer = data.MessageItem.ToPeer.ToPeer(),
-                    TtlPeriod = messageActionSetMessagesTtl.Period == 0 ? null : messageActionSetMessagesTtl.Period
-                });
-            }
-
             return updates;
         }
-
-        // TODO:
-        /*if (item.MessageSubType == MessageSubType.DeleteChatUser)
-           {
-               var action = (TMessageActionChatDeleteUser)messageAction;
-               if (action.UserId == item.OwnerPeer.PeerId)
-               {
-                   r.Chats = new TVector<IChat>(new TChatForbidden
-                   {
-                       Id = item.ToPeer.PeerId,
-                       Title = aggregateEvent.ChatTitle
-                   });
-               }
-           }*/
 
         switch (item.ToPeer.PeerType)
         {
@@ -200,26 +176,30 @@ internal sealed class SendMessageConverterService(
                         Pts = item.Pts,
                         StillUnreadCount = 0
                     };
-                    IUpdate updateNewChannelMessage = new TUpdateNewChannelMessage
-                    {
-                        Pts = item.Pts,
-                        PtsCount = 1,
-                        Message = messageConverterService
-                            .ToMessage(aggregateEvent.RequestInfo.UserId, aggregateEvent.MessageItem)
-                    };
+                    var updateList = new List<IUpdate> { updateReadChannelInbox };
                     if (item.MessageSubType == MessageSubType.ClearHistory)
                     {
-                        updateNewChannelMessage = new TUpdateEditChannelMessage
+                        updateList.Add(new TUpdateEditChannelMessage
                         {
                             Pts = item.Pts,
                             PtsCount = 1,
-                            Message = messageConverterService.ToMessage(aggregateEvent.RequestInfo.UserId, aggregateEvent.MessageItem)
-                        };
+                            Message = messageConverterService.ToMessage(aggregateEvent.RequestInfo.UserId, item)
+                        });
+                    }
+                    else
+                    {
+                        // Grouped or forwarded messages sent by one request are all sent to the other devices
+                        updateList.AddRange(aggregateEvent.MessageItems.Select(p => (IUpdate)new TUpdateNewChannelMessage
+                        {
+                            Pts = p.Pts,
+                            PtsCount = 1,
+                            Message = messageConverterService.ToMessage(aggregateEvent.RequestInfo.UserId, p)
+                        }));
                     }
 
                     var updates = new TUpdates
                     {
-                        Updates = new TVector<IUpdate>(updateReadChannelInbox, updateNewChannelMessage),
+                        Updates = [.. updateList],
                         Users = [],
                         Chats = [],
                         Date = item.Date,
@@ -249,7 +229,7 @@ internal sealed class SendMessageConverterService(
                 new TUpdateEditMessage
                 {
                     Message = messageConverterService
-                        .ToMessage(aggregateEvent.RequestInfo.UserId, aggregateEvent.MessageItem),
+                        .ToMessage(aggregateEvent.RequestInfo.UserId, item),
                     Pts = item.Pts,
                     PtsCount = 1
                 }
@@ -305,7 +285,7 @@ internal sealed class SendMessageConverterService(
             Pts = item.Pts,
             PtsCount = 1,
             Message = messageConverterService
-                .ToMessage(aggregateEvent.RequestInfo.UserId, aggregateEvent.MessageItem)
+                .ToMessage(aggregateEvent.RequestInfo.UserId, item)
         };
 
         if (item.MessageSubType == MessageSubType.ClearHistory)
@@ -314,7 +294,7 @@ internal sealed class SendMessageConverterService(
             {
                 Pts = item.Pts,
                 PtsCount = 1,
-                Message = messageConverterService.ToMessage(aggregateEvent.RequestInfo.UserId, aggregateEvent.MessageItem)
+                Message = messageConverterService.ToMessage(0, item)
             };
         }
 
@@ -337,8 +317,6 @@ internal sealed class SendMessageConverterService(
             Id = p.MessageId,
             RandomId = p.RandomId
         }).ToList();
-        var item = aggregateEvent.MessageItem;
-        // selfUser==-1 means the updates is for channel member except sender
         const int selfUserId = -1;
         foreach (var m in aggregateEvent.MessageItems)
         {

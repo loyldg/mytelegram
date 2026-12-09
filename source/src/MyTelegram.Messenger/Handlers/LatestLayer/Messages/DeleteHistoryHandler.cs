@@ -17,22 +17,39 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class DeleteHistoryHandler(ICommandBus commandBus, //IRandomHelper randomHelper,
- IPeerHelper peerHelper, IQueryProcessor queryProcessor, IPtsHelper ptsHelper ) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestDeleteHistory, MyTelegram.Schema.Messages.IAffectedHistory>
+public sealed class DeleteHistoryHandler(ICommandBus commandBus, //IRandomHelper randomHelper,
+ IPeerHelper peerHelper, IQueryProcessor queryProcessor, IPtsHelper ptsHelper) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestDeleteHistory, MyTelegram.Schema.Messages.IAffectedHistory>
 {
     protected override async Task<IAffectedHistory> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Messages.RequestDeleteHistory obj)
     {
         var peer = peerHelper.GetPeer(obj.Peer, input.UserId);
-        var pageSize = MyTelegramConsts.ClearHistoryDefaultPageSize;
-        var maxId = obj.MaxId;
-        if (maxId > 0)
+        var hasDateRange = obj.MinDate > 0 || obj.MaxDate > 0;
+        var isPrivatePeer = peer.PeerType is PeerType.User or PeerType.Self;
+        if (!isPrivatePeer)
         {
-            maxId = maxId + 1;
+            if (hasDateRange)
+            {
+                RpcErrors.RpcErrors400.ChatRevokeDateUnsupported.ThrowRpcError();
+            }
+
+            // The history of channels is deleted with channels.deleteHistory
+            if (peer.PeerType != PeerType.Chat)
+            {
+                RpcErrors.RpcErrors400.PeerIdInvalid.ThrowRpcError();
+            }
         }
 
-        var messageItemsToBeDeleted = await queryProcessor.ProcessAsync(new GetMessageItemListToBeDeletedQuery2(input.UserId, peer.PeerId, maxId, pageSize, obj.Revoke));
+        var pageSize = MyTelegramConsts.ClearHistoryDefaultPageSize;
+        var messageItemsToBeDeleted = await queryProcessor.ProcessAsync(new GetMessageItemListToBeDeletedQuery2(input.UserId, peer.PeerId, obj.MaxId, pageSize, obj.Revoke, obj.MinDate, obj.MaxDate));
+        // Without just_clear the dialog is removed once no message is left in it
+        var removeDialog = !obj.JustClear && !hasDateRange && isPrivatePeer;
         if (messageItemsToBeDeleted.Count == 0)
         {
+            if (removeDialog)
+            {
+                await commandBus.PublishAsync(new DeleteDialogCommand(DialogId.Create(input.UserId, peer)));
+            }
+
             var cachedPts = ptsHelper.GetCachedPts(input.UserId);
             return new TAffectedHistory
             {
@@ -42,8 +59,13 @@ internal sealed class DeleteHistoryHandler(ICommandBus commandBus, //IRandomHelp
             };
         }
 
-        var command = new StartDeleteHistoryCommand(TempId.New, input.ToRequestInfo(), messageItemsToBeDeleted, obj.Revoke, obj.Revoke, false);
+        // The own messages are returned newest first, a page that is not full is the last one
+        var isLastPage = messageItemsToBeDeleted.Count(p => p.OwnerUserId == input.UserId) < pageSize;
+        var dialogTopMessageItems = await messageItemsToBeDeleted.GetDialogTopMessageItemsAsync(queryProcessor,
+            _ => removeDialog && isLastPage);
+        var command = new StartDeleteHistoryCommand(TempId.New, input.ToRequestInfo(), messageItemsToBeDeleted,
+            obj.Revoke, obj.Revoke, dialogTopMessageItems: dialogTopMessageItems, isLastPage: isLastPage);
         await commandBus.PublishAsync(command);
-        return null !;
+        return null!;
     }
 }

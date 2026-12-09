@@ -1,4 +1,4 @@
-// ReSharper disable All
+﻿// ReSharper disable All
 using GetSimpleMessageListQuery = MyTelegram.Queries.GetSimpleMessageListQuery;
 
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
@@ -24,7 +24,11 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class UpdatePinnedMessageHandler(ICommandBus commandBus, IPeerHelper peerHelper, IChannelAppService channelAppService, IQueryProcessor queryProcessor, IChannelAdminRightsChecker channelAdminRightsChecker) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestUpdatePinnedMessage, MyTelegram.Schema.IUpdates>
+public sealed class UpdatePinnedMessageHandler(
+    ICommandBus commandBus,
+    IPeerHelper peerHelper,
+    IQueryProcessor queryProcessor,
+    IChannelAccessGuard channelAccessGuard) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestUpdatePinnedMessage, MyTelegram.Schema.IUpdates>
 {
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestUpdatePinnedMessage obj)
     {
@@ -32,30 +36,19 @@ internal sealed class UpdatePinnedMessageHandler(ICommandBus commandBus, IPeerHe
         var peer = peerHelper.GetPeer(obj.Peer, userId);
         if (peer.PeerType == PeerType.Channel)
         {
-            var channelReadModel = await channelAppService.GetAsync(peer.PeerId);
-            // Broadcast channels require the edit messages right, supergroups require the pin messages right
-            var isAdminWithPinRight = await channelAdminRightsChecker.HasChatAdminRightAsync(peer.PeerId, userId,
-                rights => channelReadModel.Broadcast ? rights.EditMessages : rights.PinMessages);
-            if (!isAdminWithPinRight)
-            {
-                // Supergroup members can pin messages if the default rights allow it
-                var canMemberPin = !channelReadModel.Broadcast &&
-                                   !(channelReadModel.DefaultBannedRights?.PinMessages ?? true) &&
-                                   await channelAppService.IsChannelMemberAsync(userId, peer.PeerId);
-                if (!canMemberPin)
-                {
-                    RpcErrors.RpcErrors400.ChatAdminRequired.ThrowRpcError();
-                }
-            }
+            await channelAccessGuard.EnsureCanPinMessagesAsync(userId, peer.PeerId);
         }
 
-        var messageItems = await queryProcessor.ProcessAsync(new GetSimpleMessageListQuery(userId, peer, [obj.Id], null, !obj.PmOneside, MyTelegramConsts.UnPinAllMessagesDefaultPageSize));
+        // When unpinning, only the copies of other participants that are still pinned are touched
+        var messageItems = await queryProcessor.ProcessAsync(new GetSimpleMessageListQuery(userId, peer, [obj.Id], null,
+            !obj.PmOneside, MyTelegramConsts.UnPinAllMessagesDefaultPageSize,
+            OtherParticipantPinned: obj.Unpin ? true : null));
         if (messageItems.Count == 0)
         {
             RpcErrors.RpcErrors400.MessageIdInvalid.ThrowRpcError();
         }
 
-        var command = new StartUpdatePinnedMessagesCommand(TempId.New, input.ToRequestInfo(), messageItems, peer, !obj.Unpin, obj.PmOneside);
+        var command = new StartUpdatePinnedMessagesCommand(TempId.New, input.ToRequestInfo(), messageItems, peer, !obj.Unpin, obj.PmOneside, userId, obj.Silent);
         await commandBus.PublishAsync(command);
         return null!;
     }

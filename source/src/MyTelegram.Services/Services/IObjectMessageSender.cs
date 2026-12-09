@@ -10,7 +10,6 @@ public interface IObjectMessageSender
         long? onlySendToThisAuthKeyId = null,
         int pts = 0,
         int? qts = null,
-        long globalSeqNo = 0,
         PushData? pushData = null,
         List<long>? excludeUserIds = null) where TData : IObject;
 
@@ -18,8 +17,7 @@ public interface IObjectMessageSender
     Task PushSessionMessageToAuthKeyIdAsync<TData>(long authKeyId,
         TData data,
         int pts = 0,
-        int? qts = null,
-        long globalSeqNo = 0
+        int? qts = null
     ) where TData : IObject;
 
     Task SendFileDataToPeerAsync<TData>(RequestInfo requestInfo,

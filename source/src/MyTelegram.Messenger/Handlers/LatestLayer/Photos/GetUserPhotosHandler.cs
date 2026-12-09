@@ -1,5 +1,4 @@
 using MyTelegram.Schema.Photos;
-using IPhoto = MyTelegram.Schema.IPhoto;
 
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Photos;
 /// <summary>
@@ -14,19 +13,12 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Photos;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class GetUserPhotosHandler(IQueryProcessor queryProcessor, IUserConverterService userConverterService, IUserAppService userAppService, ILayeredService<IPhotoConverter> photoLayeredService, IPrivacyAppService privacyAppService, IPeerHelper peerHelper) : RpcResultObjectHandler<Schema.Photos.RequestGetUserPhotos, Schema.Photos.IPhotos>
+internal sealed class GetUserPhotosHandler(IQueryProcessor queryProcessor, IUserConverterService userConverterService, IUserAppService userAppService, ILayeredService<IPhotoConverter> photoLayeredService, IPeerHelper peerHelper) : RpcResultObjectHandler<Schema.Photos.RequestGetUserPhotos, Schema.Photos.IPhotos>
 {
     protected override async Task<Schema.Photos.IPhotos> HandleCoreAsync(IRequestInput input, Schema.Photos.RequestGetUserPhotos obj)
     {
         var peer = peerHelper.GetPeer(obj.UserId, input.UserId);
         bool shouldReturnEmptyProfilePhotos = false;
-        if (peer.PeerId != input.UserId)
-        {
-            await privacyAppService.ApplyPrivacyAsync(input.UserId, peer.PeerId, _ =>
-            {
-                shouldReturnEmptyProfilePhotos = true;
-            }, [PrivacyType.ProfilePhoto]);
-        }
 
         var limit = obj.Limit;
         if (limit < 0 || limit > 100)

@@ -18,6 +18,7 @@ public class PostChannelIdUpdatedSagaEvent(long channelId, int messageId, long p
 }
 
 public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMessageSagaId, SendMessageSagaLocator>,
+    IDurableSaga,
     //ISagaIsStartedBy<MessageAggregate, MessageId, OutboxMessageCreatedEvent>,
     ISagaIsStartedBy<TempAggregate, TempId, SendMessageStartedEvent>,
     ISagaHandles<MessageAggregate, MessageId, OutboxMessageCreatedEvent>,
@@ -25,10 +26,12 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
     ISagaHandles<MessageAggregate, MessageId, ReplyChannelMessageCompletedEvent>
 {
     private readonly IIdGenerator _idGenerator;
+    private readonly ILogger<SendMessageSaga> _logger;
     private readonly SendMessageSagaState _state = new();
-    public SendMessageSaga(SendMessageSagaId id, IEventStore eventStore, IIdGenerator idGenerator) : base(id, eventStore)
+    public SendMessageSaga(SendMessageSagaId id, IEventStore eventStore, IIdGenerator idGenerator, ILogger<SendMessageSaga> logger) : base(id, eventStore)
     {
         _idGenerator = idGenerator;
+        _logger = logger;
         Register(_state);
     }
 
@@ -48,6 +51,17 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
         bool isSendGroupedMessages
         )
     {
+        // Allocate one contiguous pts block per owner peer for batch sends (albums / bulk forwards)
+        var nextPtsByOwner = new Dictionary<long, int>();
+        foreach (var group in sendMessageItems
+                     .Where(p => p.MessageItem.Pts == 0)
+                     .GroupBy(p => p.MessageItem.OwnerPeer.PeerId))
+        {
+            var count = group.Count();
+            var maxPts = await _idGenerator.NextIdAsync(IdType.Pts, group.Key, count);
+            nextPtsByOwner[group.Key] = maxPts - count + 1;
+        }
+
         var newItems = new List<SendMessageItem>();
         foreach (var sendMessageItem in sendMessageItems)
         {
@@ -62,16 +76,13 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
                 {
                     idType = IdType.ScheduleMessageId;
                 }
-                else if (messageItem.QuickReplyItem != null)
-                {
-                    idType = IdType.QuickReplyMessageId;
-                }
+
                 messageId = await _idGenerator.NextIdAsync(idType, messageItem.OwnerPeer.PeerId);
             }
 
             if (messageItem.Pts == 0)
             {
-                var pts = await _idGenerator.NextIdAsync(IdType.Pts, messageItem.OwnerPeer.PeerId);
+                var pts = nextPtsByOwner[messageItem.OwnerPeer.PeerId]++;
 
                 messageItem = messageItem with { Pts = pts, MessageId = messageId };
                 var newItem = sendMessageItem with { MessageItem = messageItem };
@@ -98,8 +109,7 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             var messageItem = item.MessageItem;
             var command = new CreateOutboxMessageCommand(
                 MessageId.Create(messageItem.OwnerPeer.PeerId,
-                    messageItem.MessageId,
-                    messageItem.QuickReplyItem != null
+                    messageItem.MessageId
                 ),
                 requestInfo,
                 messageItem with { InboxMessageEncryptedData = null },
@@ -164,7 +174,9 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             domainEvent.AggregateEvent.RequestInfo,
             domainEvent.AggregateEvent.InboxMessageItem.MessageId,
             domainEvent.AggregateEvent.InboxMessageItem.OwnerPeer.PeerId,
-            domainEvent.AggregateEvent.InboxMessageItem.ToPeer);
+            domainEvent.AggregateEvent.InboxMessageItem.ToPeer,
+            domainEvent.AggregateEvent.InboxMessageItem.Date
+            );
         Publish(command);
 
         return HandleReceiveInboxMessageCompletedAsync(item, domainEvent.AggregateEvent.SenderMessageId);
@@ -205,7 +217,7 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
 
         var command = new AddInboxItemsToOutboxMessageCommand(
             MessageId.Create(inboxMessageItem.SenderPeer.PeerId,
-                senderMessageId, inboxMessageItem.QuickReplyItem != null),
+                senderMessageId),
             //_state.RequestInfo,
             inboxItems ?? []
         );
@@ -251,7 +263,8 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             outboxMessageItem.MessageId,
             pts,
             defaultHistoryTtl,
-            false
+            false,
+            outboxMessageItem.Date
         );
         Publish(command);
 
@@ -264,8 +277,9 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
                 ForwardBroadcastMessageToLinkedChannel(outboxMessageItem);
             }
 
-            // handle reply discussion message
-            if (!HandleReplyDiscussionMessage(outboxMessageItem))
+            // handle reply discussion message.
+            // The saga is completed only after all messages were created, it is removed from memory shortly after completion
+            if (!HandleReplyDiscussionMessage(outboxMessageItem) && _state.IsSendOutboxMessageCompleted)
             {
                 await CompleteAsync();
             }
@@ -280,12 +294,15 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             switch (outboxMessageItem.InputReplyTo)
             {
                 case TInputReplyToMessage inputReplyToMessage:
-                    ReplyToMessage(outboxMessageItem, inputReplyToMessage.ReplyToMsgId);
+                    // Replies are counted on the root of the thread (the post of a comment section)
+                    ReplyToMessage(outboxMessageItem, outboxMessageItem.TopMsgId ?? inputReplyToMessage.ReplyToMsgId);
                     return true;
                 case TInputReplyToStory inputReplyToStory:
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException();
+                    _logger.UnsupportedChannelMessageReplyTo(outboxMessageItem.InputReplyTo.GetType().Name,
+                        outboxMessageItem.ToPeer.PeerId, outboxMessageItem.MessageId);
+                    break;
             }
         }
 
@@ -300,7 +317,7 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
         var fromPeer = outboxMessageItem.ToPeer;
         var toPeer = new Peer(PeerType.Channel, outboxMessageItem.LinkedChannelId!.Value);
         var command = new StartForwardMessagesCommand(TempId.New,
-            _state.RequestInfo,
+            _state.RequestInfo with { RequestId = Guid.NewGuid() },
             false,
             false,
             false,
@@ -311,10 +328,12 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             toPeer,
             [outboxMessageItem.MessageId],
             [Random.Shared.NextInt64()],
-            null,
-            outboxMessageItem.SendAs,
+            outboxMessageItem.SendAs is { PeerType: PeerType.Channel } ? outboxMessageItem.SendAs : null,
             true,
-            false
+            false,
+            null,
+            null,
+            null
         );
         Publish(command);
     }
@@ -323,7 +342,7 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
     {
         // long ownerPeerId, int messageId, int repliesPts, int maxMessageId
         // ReplyToMessage(outboxMessageItem.ToPeer.PeerId, inputReplyToMessage.ReplyToMsgId, outboxMessageItem.Pts, outboxMessageItem.MessageId);
-        var replierPeer = outboxMessageItem.SendAs ?? _state.RequestInfo.UserId.ToUserPeer();
+        var replierPeer = outboxMessageItem.SendAs ?? outboxMessageItem.SenderPeer;
         var command = new ReplyToMessageCommand(MessageId.Create(outboxMessageItem.ToPeer.PeerId, replyToMessageId),
             _state.RequestInfo, replierPeer, outboxMessageItem.Pts, outboxMessageItem.MessageId);
         Publish(command);
@@ -341,21 +360,36 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
     }
     private async Task CreateInboxMessageForUserAsync(MessageItem outboxMessageItem, long inboxOwnerUserId)
     {
+        if (outboxMessageItem.OwnerPeer.PeerId == outboxMessageItem.ToPeer.PeerId)
+        {
+            return;
+        }
+
         var outMessageItem = outboxMessageItem;
         var toPeer = outMessageItem.ToPeer.PeerType == PeerType.Chat ? outMessageItem.ToPeer : outMessageItem.OwnerPeer;
 
         var replyTo = outMessageItem.InputReplyTo;
         var replyToMsgItems = outboxMessageItem.ReplyToMsgItems?.ToDictionary(k => k.UserId, v => v.MessageId) ?? new();
-        if (replyToMsgItems.TryGetValue(inboxOwnerUserId, out var replyToMsgId))
+        // Story replies keep the original story id for every receiver.
+        // The reply header is shared with the outbox message, a copy is changed for the receiver
+        if (replyTo is TInputReplyToMessage inputReplyToMessage &&
+            replyToMsgItems.TryGetValue(inboxOwnerUserId, out var replyToMsgId))
         {
-            switch (replyTo)
+            replyTo = CopyWithReplyToMsgId(inputReplyToMessage, replyToMsgId);
+        }
+
+        // Private chat topics: the message belongs to the copy of the topic in the box of the receiver
+        var topMsgId = outMessageItem.TopMsgId;
+        if (outMessageItem.TopMsgItems != null)
+        {
+            topMsgId = outMessageItem.TopMsgItems.FirstOrDefault(p => p.UserId == inboxOwnerUserId)?.MessageId;
+            if (replyTo is TInputReplyToMessage { TopMsgId: not null } replyToTopic)
             {
-                case TInputReplyToMessage inputReplyToMessage:
-                    inputReplyToMessage.ReplyToMsgId = replyToMsgId;
-                    break;
-                case TInputReplyToStory inputReplyToStory:
-                    inputReplyToStory.StoryId = replyToMsgId;
-                    break;
+                // A message sent to the topic without replying to another message replies to the topic itself
+                var isReplyToTopic = outMessageItem.InputReplyTo is TInputReplyToMessage outboxReplyTo &&
+                                     outboxReplyTo.ReplyToMsgId == outMessageItem.TopMsgId;
+                var inboxReplyToMsgId = isReplyToTopic && topMsgId.HasValue ? topMsgId.Value : replyToTopic.ReplyToMsgId;
+                replyTo = CopyWithReplyToMsgId(replyToTopic, inboxReplyToMsgId, topMsgId);
             }
         }
 
@@ -374,6 +408,8 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
             MessageId = inboxMessageId,
             IsOut = false,
             InputReplyTo = replyTo,
+            TopMsgId = topMsgId,
+            TopMsgItems = null,
             Pts = pts,
             EncryptedData = encryptedData
         };
@@ -387,11 +423,29 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
         if (domainEvent.AggregateEvent.PostChannelId.HasValue && domainEvent.AggregateEvent.PostMessageId.HasValue)
         {
             Emit(new ReplyBroadcastChannelCompletedSagaEvent(domainEvent.AggregateEvent.PostChannelId.Value, domainEvent.AggregateEvent.PostMessageId.Value, domainEvent.AggregateEvent.Reply));
-            Emit(new PostChannelIdUpdatedSagaEvent(_state.FirstMessageItem.MessageItem.OwnerPeer.PeerId, _state.FirstMessageItem.MessageItem.MessageId, domainEvent.AggregateEvent.PostChannelId.Value, domainEvent.AggregateEvent.PostMessageId.Value));
+            //Emit(new PostChannelIdUpdatedSagaEvent(_state.FirstMessageItem.MessageItem.OwnerPeer.PeerId, _state.FirstMessageItem.MessageItem.MessageId, domainEvent.AggregateEvent.PostChannelId.Value, domainEvent.AggregateEvent.PostMessageId.Value));
         }
 
-        return CompleteAsync(cancellationToken);
+        // Grouped replies: the reply of the last message arrives after all messages were created
+        return _state.IsSendOutboxMessageCompleted ? CompleteAsync(cancellationToken) : Task.CompletedTask;
     }
 
+    private static TInputReplyToMessage CopyWithReplyToMsgId(TInputReplyToMessage inputReplyToMessage, int replyToMsgId,
+        int? topMsgId = null)
+    {
+        return new TInputReplyToMessage
+        {
+            ReplyToMsgId = replyToMsgId,
+            TopMsgId = topMsgId ?? inputReplyToMessage.TopMsgId,
+            ReplyToPeerId = inputReplyToMessage.ReplyToPeerId,
+            QuoteText = inputReplyToMessage.QuoteText,
+            QuoteEntities = inputReplyToMessage.QuoteEntities,
+            QuoteOffset = inputReplyToMessage.QuoteOffset,
+            MonoforumPeerId = inputReplyToMessage.MonoforumPeerId,
+            TodoItemId = inputReplyToMessage.TodoItemId,
+            PollOption = inputReplyToMessage.PollOption,
+            QuoteRich = inputReplyToMessage.QuoteRich
+        };
+    }
 
 }

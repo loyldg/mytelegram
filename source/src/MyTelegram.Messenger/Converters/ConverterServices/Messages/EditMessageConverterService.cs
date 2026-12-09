@@ -5,13 +5,31 @@ internal sealed class EditMessageConverterService(IMessageConverterService messa
 {
     public IUpdates ToEditMessageUpdates(InboxMessageEditCompletedSagaEvent data)
     {
-        var update = new TUpdateEditMessage
-        {
-            Message = messageConverterService.ToMessage(0, data.NewMessageItem),
-            Pts = data.NewMessageItem.Pts,
-            PtsCount = 1
-        };
+        return ToEditMessageUpdates(0, data.NewMessageItem);
+    }
 
+    private IUpdates ToEditMessageUpdates(long selfUserId, MessageItem item)
+    {
+        var message = messageConverterService.ToMessage(selfUserId, item);
+        IUpdate update;
+        if (item.ToPeer.PeerType == PeerType.Channel)
+        {
+            update = new TUpdateEditChannelMessage
+            {
+                Pts = item.Pts,
+                PtsCount = 1,
+                Message = messageConverterService.ToMessage(selfUserId, item)
+            };
+        }
+        else
+        {
+            update = new TUpdateEditMessage
+            {
+                Message = message,
+                Pts = item.Pts,
+                PtsCount = 1
+            };
+        }
         return new TUpdates
         {
             Updates = new TVector<IUpdate>(update),
@@ -61,7 +79,7 @@ internal sealed class EditMessageConverterService(IMessageConverterService messa
         {
             Updates = new TVector<IUpdate>(new TUpdateQuickReplyMessage
             {
-                Message = messageConverterService.ToMessage(data.RequestInfo.UserId, data.NewMessageItem)
+                Message = messageConverterService.ToMessage(data.NewMessageItem.OwnerPeer.PeerId, data.NewMessageItem)
             }),
             Users = [],
             Chats = [],

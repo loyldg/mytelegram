@@ -1,6 +1,7 @@
 ﻿namespace MyTelegram.Domain.Sagas;
 
 public class EditMessageSaga : MyInMemoryAggregateSaga<EditMessageSaga, EditMessageSagaId, EditMessageSagaLocator>,
+    IDurableSaga,
 ISagaIsStartedBy<MessageAggregate, MessageId, OutboxMessageEditedEventV2>,
         ISagaHandles<MessageAggregate, MessageId, InboxMessageEditedEventV2>
 {
@@ -20,7 +21,12 @@ ISagaIsStartedBy<MessageAggregate, MessageId, OutboxMessageEditedEventV2>,
         Emit(new EditInboxMessageStartedSagaEvent(
             domainEvent.AggregateEvent.OldMessageItem,
             domainEvent.AggregateEvent.NewMessageItem));
-        await HandleEditInboxCompletedAsync(domainEvent.AggregateEvent.OldMessageItem.OwnerPeer.PeerId);
+        // The recipient deleted its copy or a newer edit was applied already, nothing is pushed and no pts is used
+        if (!domainEvent.AggregateEvent.IsSkipped)
+        {
+            await HandleEditInboxCompletedAsync(domainEvent.AggregateEvent.OldMessageItem.OwnerPeer.PeerId);
+        }
+
         await HandleEditCompletedAsync();
     }
 
@@ -44,9 +50,10 @@ ISagaIsStartedBy<MessageAggregate, MessageId, OutboxMessageEditedEventV2>,
     {
         var newItem = aggregateEvent.NewMessageItem;
 
-        if (aggregateEvent.OldMessageItem.InboxItems?.Count > 0)
+        // The same list as the one counted by the saga state, see EditMessageState.InboxCount
+        if (newItem.InboxItems?.Count > 0)
         {
-            foreach (var inboxItem in aggregateEvent.OldMessageItem.InboxItems)
+            foreach (var inboxItem in newItem.InboxItems)
             {
                 var command = new EditInboxMessageCommand(
                     MessageId.Create(inboxItem.InboxOwnerPeerId, inboxItem.InboxMessageId),
@@ -55,12 +62,19 @@ ISagaIsStartedBy<MessageAggregate, MessageId, OutboxMessageEditedEventV2>,
                     newItem.Message,
                     newItem.EditDate ?? DateTime.UtcNow.ToTimestamp(),
                     newItem.Entities,
-                    newItem.Media,
+                    // The inbox message mirrors the outbox message, a removed media is removed from it too
+                    newItem.Media ?? new TMessageMediaEmpty(),
                     newItem.ReplyMarkup,
                     newItem.InvertMedia,
                     newItem.Hashtags,
-                    newItem.InboxMessageEncryptedData
+                    newItem.MessageAction,
+                    newItem.InboxMessageEncryptedData,
+                    editHide: newItem.EditHide,
+                    messageType: newItem.MessageType,
+                    mentionedUserIds: newItem.MentionedUserIds,
+                    sourceEditVersion: newItem.EditVersion
                 );
+
                 Publish(command);
             }
         }

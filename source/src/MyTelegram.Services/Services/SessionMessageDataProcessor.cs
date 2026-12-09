@@ -1,6 +1,7 @@
 ﻿namespace MyTelegram.Services.Services;
 
-public class SessionMessageDataProcessor(IEventBus eventBus) : IDataProcessor<ISessionMessage>
+public class SessionMessageDataProcessor(IEventBus eventBus, IGZipHelper gZipHelper,
+    ILogger<SessionMessageDataProcessor> logger) : IDataProcessor<ISessionMessage>
 {
     //private static readonly IGZipHelper gZipHelper = new GZipHelper();
 
@@ -15,30 +16,11 @@ public class SessionMessageDataProcessor(IEventBus eventBus) : IDataProcessor<IS
                     if (dataResultResponseReceivedEvent.DataObject is TRpcResult rpcResult)
                     {
                         using var writer = new ArrayPoolBufferWriter<byte>();
-                        dataResultResponseReceivedEvent.DataObject.Serialize(writer);
-
-                        //if (writer.WrittenCount > 500)
-                        //{
-                        //    //await eventBus.PublishAsync(newData);
-                        //    using var writer2 = new ArrayPoolBufferWriter<byte>();
-                        //    rpcResult.Result.Serialize(writer2);
-                        //    using var writer3 = new ArrayPoolBufferWriter<byte>();
-                        //    gZipHelper.Compress(writer2.WrittenSpan, writer3);
-                        //    rpcResult.Result = new TGzipPacked
-                        //    {
-                        //        PackedData = writer3.WrittenMemory
-                        //    };
-                        //    using var writer4 = new ArrayPoolBufferWriter<byte>();
-                        //    rpcResult.Serialize(writer4);
-
-                        //    await eventBus.PublishAsync(dataResultResponseReceivedEvent with
-                        //    {
-                        //        DataObject = null,
-                        //        Data = writer4.WrittenMemory
-                        //    });
-
-                        //}
-                        //else
+                        if (!TrySerializeRpcResult(rpcResult, writer))
+                        {
+                            await PublishInternalErrorAsync(dataResultResponseReceivedEvent, rpcResult.ReqMsgId);
+                            break;
+                        }
                         {
                             await eventBus.PublishAsync(dataResultResponseReceivedEvent with
                             {
@@ -46,21 +28,13 @@ public class SessionMessageDataProcessor(IEventBus eventBus) : IDataProcessor<IS
                                 Data = writer.WrittenMemory
                             });
                         }
-                        //if (writer.WrittenCount < 280 && writer.WrittenCount > 270)
-                        //{
-                        //    logger.LogInformation("rpcResult ReqMsgId:{ReqMsgId} :{@Data}",
-                        //        dataResultResponseReceivedEvent.ReqMsgId, dataResultResponseReceivedEvent.DataObject);
-                        //    writer.WrittenSpan.Dump($"[1]ReqMsgId:{dataResultResponseReceivedEvent.ReqMsgId}");
-                        //    using var writer2 = new ArrayPoolBufferWriter<byte>();
-                        //    dataResultResponseReceivedEvent.DataObject.Serialize(writer2);
-                        //    writer2.WrittenSpan.Dump($"[2]ReqMsgId:{dataResultResponseReceivedEvent.ReqMsgId}");
-                        //}
                     }
                     else
                     {
                         if (dataResultResponseReceivedEvent.DataObject != null)
                         {
-                            using var writer = new ArrayPoolBufferWriter<byte>();
+                            var expectedLength = Math.Max(dataResultResponseReceivedEvent.DataObject.GetLength(), 256);
+                            using var writer = new ArrayPoolBufferWriter<byte>(expectedLength);
                             dataResultResponseReceivedEvent.DataObject.Serialize(writer);
                             await eventBus.PublishAsync(dataResultResponseReceivedEvent with
                             {
@@ -95,5 +69,44 @@ public class SessionMessageDataProcessor(IEventBus eventBus) : IDataProcessor<IS
         {
             data.MemoryOwner?.Dispose();
         }
+    }
+
+    private bool TrySerializeRpcResult(TRpcResult rpcResult, ArrayPoolBufferWriter<byte> writer)
+    {
+        try
+        {
+            rpcResult.Serialize(writer);
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // A result that can not be serialized (for example a required string that is null) must not leave the
+            // client waiting for an answer that never comes
+            logger.RpcResultSerializationFailed(ex, rpcResult.ReqMsgId, rpcResult.Result?.GetType().Name);
+
+            return false;
+        }
+    }
+
+    private async Task PublishInternalErrorAsync(DataResultResponseReceivedEvent response, long reqMsgId)
+    {
+        using var writer = new ArrayPoolBufferWriter<byte>();
+        new TRpcResult
+        {
+            ReqMsgId = reqMsgId,
+            Result = new TRpcError
+            {
+                ErrorCode = MyTelegramConsts.InternalErrorCode,
+                ErrorMessage = MyTelegramConsts.InternalErrorMessage
+            }
+        }.Serialize(writer);
+
+        // Awaited so the writer is not returned to the pool while the event is published
+        await eventBus.PublishAsync(response with
+        {
+            DataObject = null,
+            Data = writer.WrittenMemory
+        });
     }
 }

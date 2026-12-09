@@ -3,16 +3,13 @@
 public class GetMessageOutput(
     IReadOnlyCollection<IChannelReadModel> channelList,
     IReadOnlyCollection<IChannelMemberReadModel> channelMemberList,
-    IReadOnlyCollection<IChatReadModel> chatList,
     IReadOnlyCollection<IContactReadModel> contactList,
     IReadOnlyCollection<long> joinedChannelIdList,
     IReadOnlyCollection<IMessageReadModel> messageList,
-    IReadOnlyCollection<IPrivacyReadModel> privacyList,
     IReadOnlyCollection<IUserReadModel> userList,
     IReadOnlyCollection<IPhotoReadModel> photoList,
     IReadOnlyCollection<IPollReadModel>? pollList,
     IReadOnlyCollection<IPollAnswerVoterReadModel>? chosenPollOptions,
-    IReadOnlyCollection<IUserReactionReadModel> userReactionList,
     bool hasMoreData,
     bool isSearchGlobal,
     int pts,
@@ -36,9 +33,6 @@ public class GetMessageOutput(
         [],
         [],
         [],
-        [],
-        [],
-        [],
         false, false, 0, 0, 0,
         null
         )
@@ -48,15 +42,12 @@ public class GetMessageOutput(
     public IReadOnlyCollection<IChannelReadModel> ChannelList { get; internal set; } = channelList;
     public IReadOnlyCollection<IPhotoReadModel> PhotoList { get; internal set; } = photoList;
     public IReadOnlyCollection<IChannelMemberReadModel> ChannelMemberList { get; init; } = channelMemberList;
-    public IReadOnlyCollection<IChatReadModel> ChatList { get; init; } = chatList;
     public IReadOnlyCollection<IContactReadModel> ContactList { get; init; } = contactList;
     public IReadOnlyCollection<long> JoinedChannelIdList { get; init; } = joinedChannelIdList;
     public IReadOnlyCollection<IMessageReadModel> MessageList { get; set; } = messageList;
-    public IReadOnlyCollection<IPrivacyReadModel> PrivacyList { get; init; } = privacyList;
     public IReadOnlyCollection<IUserReadModel> UserList { get; init; } = userList;
     public IReadOnlyCollection<IPollReadModel>? PollList { get; init; } = pollList;
     public IReadOnlyCollection<IPollAnswerVoterReadModel>? ChosenPollOptions { get; init; } = chosenPollOptions;
-    public IReadOnlyCollection<IUserReactionReadModel> UserReactionList { get; } = userReactionList;
     public bool HasMoreData { get; init; } = hasMoreData;
     public bool IsSearchGlobal { get; init; } = isSearchGlobal;
     public int Pts { get; init; } = pts;

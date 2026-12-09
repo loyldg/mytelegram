@@ -15,7 +15,6 @@ public record MessageItem
     MessageSubType MessageSubType = MessageSubType.Normal,
     IInputReplyTo? InputReplyTo = null,
     IMessageAction? MessageAction = null,
-    //string? MessageActionData = null,
     MessageActionType MessageActionType = MessageActionType.None,
     TVector<IMessageEntity>? Entities = null,
     IMessageMedia? Media = null,
@@ -36,11 +35,8 @@ public record MessageItem
     long? PostChannelId = null,
     int? PostMessageId = null,
     //bool IsQuickReply = false,
-    QuickReplyItem? QuickReplyItem = null,
     Guid? BatchId = null,
     long? Effect = null,
-    List<ReactionCount>? Reactions = null,
-    List<MessagePeerReaction>? RecentReactions = null,
     int? EditDate = null,
     IReadOnlyCollection<InboxItem>? InboxItems = null,
     int Pts = 0,
@@ -56,7 +52,16 @@ public record MessageItem
     List<string>? Hashtags = null,
     List<long>? MentionedUserIds = null,
     ReadOnlyMemory<byte>? EncryptedData = null,
-    ReadOnlyMemory<byte>? InboxMessageEncryptedData = null
-//int? DefaultHistoryTtl = null,
-//int? Ttl = null
+    ReadOnlyMemory<byte>? InboxMessageEncryptedData = null,
+    // Sent by a bot with noforwards: the message can not be forwarded or saved
+    bool NoForwards = false,
+    bool HasUrl = false,
+    // Increased by every edit of the outbox message, the copies (inbox messages, the discussion group copy of a channel post)
+    // keep the version they were updated to, so an edit that arrives late does not overwrite a newer one
+    int EditVersion = 0,
+    //int? DefaultHistoryTtl = null,
+    //int? Ttl = null
+    // Private chat topics (bot threaded mode): every box has its own topic id, the id of its copy of the
+    // messageActionTopicCreate message. These are the topic ids of TopMsgId in the boxes of the receivers
+    List<ReplyToMsgItem>? TopMsgItems = null
 );

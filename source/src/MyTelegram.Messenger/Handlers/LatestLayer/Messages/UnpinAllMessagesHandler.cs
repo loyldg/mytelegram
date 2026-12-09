@@ -1,4 +1,4 @@
-namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
+﻿namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <summary>
 /// <a href="https://corefork.telegram.org/api/pin">Unpin</a> all pinned messages
 /// Possible errors
@@ -12,23 +12,28 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class UnpinAllMessagesHandler(ICommandBus commandBus, IChannelAppService channelAppService, IPeerHelper peerHelper, IChannelAdminRightsChecker channelAdminRightsChecker, IPtsHelper ptsHelper, IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestUnpinAllMessages, MyTelegram.Schema.Messages.IAffectedHistory>
+public sealed class UnpinAllMessagesHandler(
+    ICommandBus commandBus,
+    IPeerHelper peerHelper,
+    IChannelAccessGuard channelAccessGuard,
+    IPtsHelper ptsHelper,
+    IQueryProcessor queryProcessor) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestUnpinAllMessages, MyTelegram.Schema.Messages.IAffectedHistory>
 {
     protected override async Task<MyTelegram.Schema.Messages.IAffectedHistory> HandleCoreAsync(IRequestInput input, MyTelegram.Schema.Messages.RequestUnpinAllMessages obj)
     {
-        var peer = peerHelper.GetPeer(obj.Peer);
-        var ownerPeerId = input.UserId;
+        var userId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var peer = peerHelper.GetPeer(obj.Peer, userId);
+        var ownerPeerId = userId;
         if (peer.PeerType == PeerType.Channel)
         {
-            var channelReadModel = await channelAppService.GetAsync(peer.PeerId);
-            // Broadcast channels require the edit messages right, supergroups require the pin messages right
-            await channelAdminRightsChecker.CheckAdminRightAsync(peer.PeerId, input.UserId,
-                rights => channelReadModel.Broadcast ? rights.EditMessages : rights.PinMessages,
-                RpcErrors.RpcErrors400.ChatAdminRequired);
+            await channelAccessGuard.EnsureCanPinMessagesAsync(userId, peer.PeerId);
             ownerPeerId = peer.PeerId;
         }
 
-        var messageItems = await queryProcessor.ProcessAsync(new GetSimpleMessageListQuery(ownerPeerId, peer, null, true, true, MyTelegramConsts.UnPinAllMessagesDefaultPageSize));
+        var savedPeerId = obj.SavedPeerId == null ? (long?)null : peerHelper.GetPeer(obj.SavedPeerId, userId)?.PeerId;
+        const int limit = MyTelegramConsts.UnPinAllMessagesDefaultPageSize;
+        var messageItems = await queryProcessor.ProcessAsync(new GetSimpleMessageListQuery(userId, peer, null, true, true,
+            limit, obj.TopMsgId, savedPeerId, OtherParticipantPinned: true));
         if (messageItems.Count == 0)
         {
             return new TAffectedHistory
@@ -39,7 +44,9 @@ internal sealed class UnpinAllMessagesHandler(ICommandBus commandBus, IChannelAp
             };
         }
 
-        var command = new StartUnpinAllMessagesCommand(TempId.New, input.ToRequestInfo(), messageItems, peer);
+        // The query is limited by the messages of the owner, a full page means there may be more pinned messages
+        var hasMore = messageItems.Count(p => p.OwnerPeerId == ownerPeerId) >= limit;
+        var command = new StartUnpinAllMessagesCommand(TempId.New, input.ToRequestInfo(), messageItems, peer, hasMore, userId);
         await commandBus.PublishAsync(command);
         return null!;
     }

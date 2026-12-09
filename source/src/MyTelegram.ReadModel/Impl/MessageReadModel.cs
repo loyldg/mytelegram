@@ -40,7 +40,6 @@ public class MessageReadModel : ReadModelBase, IMessageReadModel,
     public IMessageAction? MessageAction { get; private set; }
     public MessageActionType MessageActionType { get; private set; }
     public MessageType MessageType { get; private set; }
-    public List<MessageReactor>? TopReactors { get; private set; }
     public int MessageId { get; private set; }
     public bool Out { get; private set; }
     public long OwnerPeerId { get; private set; }
@@ -72,20 +71,8 @@ public class MessageReadModel : ReadModelBase, IMessageReadModel,
     public MessageReply? Reply { get; private set; }
     public long? PostChannelId { get; private set; }
     public int? PostMessageId { get; private set; }
-    public bool IsQuickReplyMessage { get; private set; }
-    public int? ShortcutId { get; private set; }
-    public QuickReplyItem? QuickReplyItem { get; private set; }
     public Guid BatchId { get; private set; }
 
-    public long? Effect { get; private set; }
-
-    public bool FromScheduled { get; private set; }
-
-    public int? ScheduleDate { get; private set; }
-    public int? TtlPeriod { get; private set; }
-    public List<ReactionCount>? Reactions { get; private set; }
-    public List<MessagePeerReaction>? RecentReactions2 { get; private set; }
-    public List<Reaction>? RecentReactions { get; private set; }
     public bool CanSeeList { get; private set; }
 
     public int? ExpirationTime { get; private set; }
@@ -93,7 +80,6 @@ public class MessageReadModel : ReadModelBase, IMessageReadModel,
     public bool PublicPosts { get; private set; }
     public List<string> Hashtags { get; private set; } = [];
     public List<long>? MentionedUserIds { get; private set; }
-    public long? TodoId { get; private set; }
     public ReadOnlyMemory<byte>? EncryptedData { get; private set; }
 
     public Task ApplyAsync(IReadModelContext context,
@@ -152,12 +138,8 @@ public class MessageReadModel : ReadModelBase, IMessageReadModel,
             BatchId = messageItem.BatchId.Value;
         }
 
-        Effect = messageItem.Effect;
         MessageAction = messageItem.MessageAction;
         Pts = messageItem.Pts;
-        FromScheduled = messageItem.ScheduleDate.HasValue;
-        ScheduleDate = messageItem.ScheduleDate;
-        TtlPeriod = messageItem.TtlPeriod;
         if (messageItem.TtlPeriod.HasValue && messageItem.TtlPeriod != 0)
         {
             ExpirationTime = messageItem.Date + messageItem.TtlPeriod.Value;
@@ -207,12 +189,8 @@ public class MessageReadModel : ReadModelBase, IMessageReadModel,
         {
             BatchId = messageItem.BatchId.Value;
         }
-        Effect = messageItem.Effect;
         MessageAction = messageItem.MessageAction;
         Pts = messageItem.Pts;
-        FromScheduled = messageItem.ScheduleDate.HasValue;
-        ScheduleDate = messageItem.ScheduleDate;
-        TtlPeriod = messageItem.TtlPeriod;
         if (messageItem.TtlPeriod.HasValue && messageItem.TtlPeriod != 0)
         {
             ExpirationTime = messageItem.Date + messageItem.TtlPeriod.Value;

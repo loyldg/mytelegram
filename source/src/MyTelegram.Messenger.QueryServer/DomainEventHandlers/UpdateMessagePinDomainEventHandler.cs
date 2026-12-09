@@ -1,4 +1,6 @@
-﻿using MyTelegram.Services.Extensions;
+﻿using MyTelegram.Messenger.Services.Impl;
+using MyTelegram.Messenger.Services.Interfaces;
+using MyTelegram.Services.Extensions;
 
 namespace MyTelegram.Messenger.QueryServer.DomainEventHandlers;
 
@@ -6,8 +8,8 @@ public class UpdateMessagePinDomainEventHandler(
     IObjectMessageSender objectMessageSender,
     ICommandBus commandBus,
     IIdGenerator idGenerator,
-    IAckCacheService ackCacheService) : DomainEventHandlerBase(objectMessageSender, commandBus,
-        idGenerator, ackCacheService),
+    IUpdateLogWriter updateLogWriter) : DomainEventHandlerBase(objectMessageSender, commandBus,
+        idGenerator, updateLogWriter),
     ISubscribeAsynchronousTo<UpdateMessagePinnedSaga, UpdateMessagePinnedSagaId, UpdateMessagePinnedCompletedSagaEvent>,
     ISubscribeAsynchronousTo<UpdateMessagePinnedSaga, UpdateMessagePinnedSagaId,
         UpdateParticipantMessagePinnedCompletedSagaEvent>,
@@ -18,25 +20,31 @@ public class UpdateMessagePinDomainEventHandler(
         IDomainEvent<UnpinAllMessagesSaga, UnpinAllMessagesSagaId, UnpinAllMessagesCompletedSagaEvent> domainEvent,
         CancellationToken cancellationToken)
     {
+        var updates = CreateUpdates(domainEvent.AggregateEvent.Pts, domainEvent.AggregateEvent.PtsCount,
+            domainEvent.AggregateEvent.MessageIds, domainEvent.AggregateEvent.ToPeer, false);
+
+        var ownerUserId = domainEvent.AggregateEvent.OwnerUserId ?? domainEvent.AggregateEvent.RequestInfo.UserId;
+        var toPeer = domainEvent.AggregateEvent.ToPeer;
+        if (toPeer.PeerType == PeerType.User)
+        {
+            toPeer = toPeer with { PeerId = ownerUserId };
+        }
+
+        updates = await SavePushUpdatesAsync(toPeer.PeerId, updates, domainEvent.AggregateEvent.Pts);
+        var finalPts = UpdateLogEntryFactory.GetMaxPts(toPeer.PeerId, updates) ?? domainEvent.AggregateEvent.Pts;
         var r = new TAffectedHistory
         {
-            Pts = domainEvent.AggregateEvent.Pts,
+            Pts = finalPts,
             PtsCount = domainEvent.AggregateEvent.PtsCount,
             Offset = domainEvent.AggregateEvent.Offset
         };
         await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, r, pts: r.Pts);
 
-        var updates = CreateUpdates(domainEvent.AggregateEvent.Pts, domainEvent.AggregateEvent.PtsCount,
-            domainEvent.AggregateEvent.MessageIds, domainEvent.AggregateEvent.ToPeer, false);
-
-        var toPeer = domainEvent.AggregateEvent.ToPeer;
-        if (toPeer.PeerType == PeerType.User)
-        {
-            toPeer = toPeer with { PeerId = domainEvent.AggregateEvent.RequestInfo.UserId };
-        }
-
         await PushUpdatesToPeerAsync(toPeer, updates,
-            domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId, pts: domainEvent.AggregateEvent.Pts);
+            ownerUserId == domainEvent.AggregateEvent.RequestInfo.UserId
+                ? domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId
+                : null,
+            pts: finalPts, skipSaveUpdates: true);
     }
 
     public Task HandleAsync(
@@ -62,24 +70,31 @@ public class UpdateMessagePinDomainEventHandler(
             domainEvent.AggregateEvent.ToPeer,
             domainEvent.AggregateEvent.Pinned
         );
-        var updates = new TUpdates
+        IUpdates updates = new TUpdates
         {
             Updates = new TVector<IUpdate>(update),
             Chats = new TVector<IChat>(),
             Users = new TVector<IUser>(),
             Date = DateTime.UtcNow.ToTimestamp()
         };
-        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates);
 
+        var ownerUserId = domainEvent.AggregateEvent.OwnerUserId ?? domainEvent.AggregateEvent.RequestInfo.UserId;
         var toPeer = domainEvent.AggregateEvent.ToPeer;
         if (toPeer.PeerType == PeerType.User)
         {
-            toPeer = toPeer with { PeerId = domainEvent.AggregateEvent.RequestInfo.UserId };
+            toPeer = toPeer with { PeerId = ownerUserId };
         }
 
+        updates = await SavePushUpdatesAsync(toPeer.PeerId, updates, domainEvent.AggregateEvent.Pts);
+        var finalPts = UpdateLogEntryFactory.GetMaxPts(toPeer.PeerId, updates) ?? domainEvent.AggregateEvent.Pts;
+        await SendRpcMessageToClientAsync(domainEvent.AggregateEvent.RequestInfo, updates, pts: finalPts);
+
         await PushUpdatesToPeerAsync(toPeer, updates,
-            domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId,
-            pts: domainEvent.AggregateEvent.Pts);
+            ownerUserId == domainEvent.AggregateEvent.RequestInfo.UserId
+                ? domainEvent.AggregateEvent.RequestInfo.PermAuthKeyId
+                : null,
+            pts: finalPts,
+            skipSaveUpdates: true);
     }
 
     public Task HandleAsync(

@@ -64,26 +64,90 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class ForwardMessagesHandler(ICommandBus commandBus, IPeerHelper peerHelper, IChannelAppService channelAppService, IMessageAppService messageAppService, IQueryProcessor queryProcessor, ISlowModeAppService slowModeAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestForwardMessages, MyTelegram.Schema.IUpdates>
+public sealed class ForwardMessagesHandler(ICommandBus commandBus, IPeerHelper peerHelper,
+    IChannelAppService channelAppService, IMessageAppService messageAppService, IUserAppService userAppService, IQueryProcessor queryProcessor, ISlowModeAppService slowModeAppService,
+    ISentRandomIdAppService sentRandomIdAppService) : RpcResultObjectHandler<MyTelegram.Schema.Messages.RequestForwardMessages, MyTelegram.Schema.IUpdates>
 {
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestForwardMessages obj)
     {
+        if (obj.Id.Count == 0)
+        {
+            RpcErrors.RpcErrors400.MessageIdsEmpty.ThrowRpcError();
+        }
+
+        // Every message needs its own random_id, it maps the new message to the message the client is sending
+        if (obj.RandomId.Count != obj.Id.Count || obj.RandomId.Distinct().Count() != obj.RandomId.Count)
+        {
+            RpcErrors.RpcErrors400.RandomIdInvalid.ThrowRpcError();
+        }
+
         var fromPeer = peerHelper.GetPeer(obj.FromPeer, input.UserId);
         var toPeer = peerHelper.GetPeer(obj.ToPeer, input.UserId);
         var sendAs = peerHelper.GetPeer(obj.SendAs);
-        messageAppService.CheckBotPermission(input.UserId, toPeer);
         var post = false;
+        string? postAuthor = null;
         var fromNames = new Dictionary<long, string>();
+
+        if (fromPeer.PeerType == PeerType.Channel)
+        {
+            await channelAppService.CheckPrivateChannelAccessAsync(input.UserId, fromPeer.PeerId);
+        }
+
+        List<MessageItem>? ephemeralSourceItems = null;
+        var sourceMessages = await GetSourceMessagesAsync(input.UserId, fromPeer, obj.Id);
+        var sourceContents = sourceMessages
+            .Select(p => ToForwardedContent(!string.IsNullOrEmpty(p.Message) || p.EncryptedData is { Length: > 0 },
+                p.Media2, obj.DropMediaCaptions))
+            .ToList();
+
+        switch (fromPeer.PeerType)
+        {
+            case PeerType.User:
+
+                break;
+            case PeerType.Channel:
+                var fromChannelReadModel = await channelAppService.GetAsync(fromPeer.PeerId);
+                if (fromChannelReadModel.NoForwards)
+                {
+                    RpcErrors.RpcErrors406.ChatForwardsRestricted.ThrowRpcError();
+                }
+
+                // Ephemeral messages were checked against their receiver above, they are sent by bots
+                if (obj.FromEphemeral)
+                {
+                    break;
+                }
+
+                if (!fromChannelReadModel!.Broadcast)
+                {
+                    var userIds = await queryProcessor.ProcessAsync(new GetMessageSenderUserIdListQuery(fromChannelReadModel.ChannelId, obj.Id.ToList()));
+
+                    if (userIds.Count > 0)
+                    {
+                        var userReadModels = await userAppService.GetListAsync(userIds);
+                        foreach (var user in userReadModels)
+                        {
+                            fromNames.TryAdd(user.UserId, $"{user.FirstName} {user.LastName}");
+                        }
+                    }
+                }
+
+                break;
+        }
+
+        ForwardTarget? forwardTarget = null;
         if (toPeer.PeerType == PeerType.Channel)
         {
             await messageAppService.CheckSendAsAsync(input.UserId, toPeer, sendAs);
             var channelReadModel = await channelAppService.GetAsync(toPeer.PeerId);
+
             post = channelReadModel!.Broadcast;
-            if (channelReadModel.Broadcast || channelReadModel.LinkedChatId != null && sendAs == null)
+            // A send_as passed by the client was validated above and is not replaced by the default one
+            if ((channelReadModel.Broadcast || channelReadModel.LinkedChatId != null) && sendAs == null)
             {
                 if (await messageAppService.CanSendAsPeerAsync(channelReadModel.ChannelId, input.UserId))
                 {
-                    var defaultSendAs = await queryProcessor.ProcessAsync(new GetUserConfigByKeyQuery(input.UserId, ((int)UserConfigType.SendAsPeer).ToString()));
+                    var defaultSendAs = await queryProcessor.ProcessAsync(new GetUserConfigByKeyQuery(input.UserId, $"{input.UserId}_{toPeer.PeerId}_{UserConfigType.SendAsPeer}"));
                     if (defaultSendAs != null)
                     {
                         if (long.TryParse(defaultSendAs.Value, out var sendAsPeerId))
@@ -100,45 +164,78 @@ internal sealed class ForwardMessagesHandler(ICommandBus commandBus, IPeerHelper
                 }
             }
 
-            if (channelReadModel.CreatorId != input.UserId)
+            // Forwarded posts are signed by the rules of the target channel, like sent posts
+            if (channelReadModel.Broadcast)
             {
-                var admin = channelReadModel.AdminList.FirstOrDefault(p => p.UserId == input.UserId);
-                if (post)
-                {
-                    if (admin == null || !admin.AdminRights.PostMessages)
-                    {
-                        RpcErrors.RpcErrors403.ChatWriteForbidden.ThrowRpcError();
-                    }
-                }
-                // Admins are not affected by default banned rights
-                else if (admin == null)
-                {
-                    var bannedDefaultRights = channelReadModel.DefaultBannedRights ?? ChatBannedRights.CreateDefaultBannedRights();
-                    if (bannedDefaultRights.SendMessages)
-                    {
-                        RpcErrors.RpcErrors403.ChatWriteForbidden.ThrowRpcError();
-                    }
-                }
+                (postAuthor, sendAs) = await messageAppService.GetChannelPostAuthorAsync(channelReadModel, input.UserId, sendAs);
             }
         }
 
-        //var ownerPeerId = input.UserId;
-        //if (fromPeer.PeerType == PeerType.Channel)
-        //{
-        //    ownerPeerId = fromPeer.PeerId;
-        //}
+        // The same rules as sending the messages directly: blocked users, privacy, banned rights of the chat and the member
+        await messageAppService.CheckForwardMessagesCanBeSentAsync(input.ToRequestInfo(), toPeer, sourceContents);
 
-        // Check slow mode before charging paid messages
-        var shouldSaveSlowModeSendDate = toPeer.PeerType == PeerType.Channel && obj.ScheduleDate == null &&
-                                         await slowModeAppService.CheckSlowModeAsync(toPeer.PeerId, input.UserId, obj.Id.Count, false);
+        // A resent request must not forward (and charge) the messages again
+        var randomIdList = obj.RandomId.ToList();
+        await sentRandomIdAppService.CheckRandomIdsAsync(input.UserId, randomIdList);
 
-
-        var command = new StartForwardMessagesCommand(TempId.New, input.ToRequestInfo(), obj.Silent, obj.Background, obj.WithMyScore, obj.DropAuthor, obj.DropMediaCaptions, obj.Noforwards, fromPeer, toPeer, obj.Id.ToList(), obj.RandomId.ToList(), obj.ScheduleDate, sendAs, false, post);
-        await commandBus.PublishAsync(command);
-        if (shouldSaveSlowModeSendDate)
+        var isSlowModeSendDateReserved = false;
+        try
         {
-            await slowModeAppService.SaveLastSendDateAsync(toPeer.PeerId, input.UserId, CurrentDate);
+            // Check and reserve slow mode before charging paid messages so concurrent forwards cannot bypass it
+            if (toPeer.PeerType == PeerType.Channel &&
+                await slowModeAppService.CheckSlowModeAsync(toPeer.PeerId, input.UserId, obj.Id.Count, false))
+            {
+                await slowModeAppService.SaveLastSendDateAsync(toPeer.PeerId, input.UserId, CurrentDate);
+                isSlowModeSendDateReserved = true;
+            }
+
+            // Only bots can protect the forwarded messages
+            var noForwards = obj.Noforwards;
+            var command = new StartForwardMessagesCommand(TempId.New, input.ToRequestInfo(), obj.Silent, obj.Background, obj.WithMyScore, obj.DropAuthor, obj.DropMediaCaptions, noForwards, fromPeer, toPeer, obj.Id.ToList(), randomIdList, sendAs, false, post, fromNames, obj.ReplyTo, forwardTarget: forwardTarget, videoTimestamp: obj.VideoTimestamp, sourceMessageItems: ephemeralSourceItems, postAuthor: postAuthor);
+            await commandBus.PublishAsync(command);
         }
+        catch
+        {
+            if (isSlowModeSendDateReserved)
+            {
+                await slowModeAppService.RemoveLastSendDateAsync(toPeer.PeerId, input.UserId);
+            }
+
+            await sentRandomIdAppService.ReleaseRandomIdsAsync(input.UserId, randomIdList);
+            throw;
+        }
+
+        await sentRandomIdAppService.SaveRandomIdsAsync(input.UserId, randomIdList);
         return null!;
+    }
+
+    /// <summary>
+    /// Gets the source messages, throws MESSAGE_ID_INVALID if one of them does not exist.
+    /// </summary>
+    private async Task<IReadOnlyCollection<IMessageReadModel>> GetSourceMessagesAsync(long selfUserId, Peer fromPeer,
+        IList<int> messageIds)
+    {
+        var ownerPeerId = fromPeer.PeerType == PeerType.Channel ? fromPeer.PeerId : selfUserId;
+        var distinctMessageIds = messageIds.Distinct().ToList();
+        var messages = await queryProcessor.ProcessAsync(new GetMessagesByIdListQuery(
+            distinctMessageIds.Select(p => MessageId.Create(ownerPeerId, p).Value).ToList()));
+        if (messages.Count != distinctMessageIds.Count)
+        {
+            RpcErrors.RpcErrors400.MessageIdInvalid.ThrowRpcError();
+        }
+
+        return messages;
+    }
+
+    private static ForwardedMessageContent ToForwardedContent(bool hasText, IMessageMedia? media,
+        bool dropMediaCaptions)
+    {
+        // The caption of a media message is not sent when captions are dropped
+        if (dropMediaCaptions && media != null && media is not TMessageMediaWebPage)
+        {
+            hasText = false;
+        }
+
+        return new ForwardedMessageContent(hasText, media);
     }
 }

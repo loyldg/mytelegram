@@ -10,6 +10,7 @@ public class MessageReplyCreatedSagaEvent(long postChannelId, int postMessageId,
 }
 
 public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, ForwardMessageSagaId, ForwardMessageSagaLocator>,
+        IDurableSaga,
         ISagaIsStartedBy<TempAggregate, TempId, ForwardMessagesStartedEvent>,
         ISagaHandles<MessageAggregate, MessageId, MessageForwardedEvent>
 {
@@ -30,20 +31,37 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
         ISagaContext sagaContext,
         CancellationToken cancellationToken)
     {
-        var outMessageId = await SendMessageToTargetPeerAsync(domainEvent.AggregateEvent);
-        Emit(new ForwardSingleMessageSuccessSagaEvent());
-
-        if (_state.ForwardFromLinkedChannel)
+        var index = GetSourceMessageIndex(domainEvent.AggregateEvent);
+        if (index < 0)
         {
-            Emit(new MessageReplyCreatedSagaEvent(domainEvent.AggregateEvent.OriginalMessageItem.ToPeer.PeerId, domainEvent.AggregateEvent.OriginalMessageItem.MessageId, _state.ToPeer.PeerId, outMessageId));
+            return;
         }
+
+        var messageItem = CreateForwardedMessageItem(domainEvent.AggregateEvent.OriginalMessageItem,
+            domainEvent.AggregateEvent.RandomId, index);
+        Emit(new ForwardSingleMessageSuccessSagaEvent(new SendMessageItem(messageItem), index));
 
         await HandleForwardCompletedAsync();
     }
 
-
-    public Task HandleAsync(IDomainEvent<TempAggregate, TempId, ForwardMessagesStartedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
+    private int GetSourceMessageIndex(MessageForwardedEvent aggregateEvent)
     {
+        for (var i = 0; i < _state.RandomIdList.Count; i++)
+        {
+            if (_state.RandomIdList[i] == aggregateEvent.RandomId &&
+                _state.IdList[i] == aggregateEvent.OriginalMessageItem.MessageId)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+
+    public async Task HandleAsync(IDomainEvent<TempAggregate, TempId, ForwardMessagesStartedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
+    {
+        var sourceMessageItems = domainEvent.AggregateEvent.SourceMessageItems;
         Emit(new ForwardMessageSagaStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo,
             domainEvent.AggregateEvent.FromPeer,
             domainEvent.AggregateEvent.ToPeer,
@@ -51,14 +69,32 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
             domainEvent.AggregateEvent.RandomIds,
             domainEvent.AggregateEvent.ForwardFromLinkedChannel,
             domainEvent.AggregateEvent.Post,
-            domainEvent.AggregateEvent.TtlPeriod,
             domainEvent.AggregateEvent.FromNames,
             domainEvent.AggregateEvent.SendAs,
+            domainEvent.AggregateEvent.ReplyTo,
             domainEvent.AggregateEvent.DropAuthor,
-            domainEvent.AggregateEvent.DropMediaCaptions
+            domainEvent.AggregateEvent.DropMediaCaptions,
+            domainEvent.AggregateEvent.ForwardTarget,
+            domainEvent.AggregateEvent.Silent,
+            domainEvent.AggregateEvent.NoForwards,
+            domainEvent.AggregateEvent.VideoTimestamp,
+            domainEvent.AggregateEvent.PostAuthor
         ));
-        ForwardMessage(domainEvent.AggregateEvent);
-        return Task.CompletedTask;
+
+        if (sourceMessageItems == null)
+        {
+            ForwardMessage(domainEvent.AggregateEvent);
+            return;
+        }
+
+        // The source messages (e.g. ephemeral messages) were read by the request handler
+        for (var i = 0; i < sourceMessageItems.Count; i++)
+        {
+            var messageItem = CreateForwardedMessageItem(sourceMessageItems[i], _state.RandomIdList[i], i);
+            Emit(new ForwardSingleMessageSuccessSagaEvent(new SendMessageItem(messageItem), i));
+        }
+
+        await HandleForwardCompletedAsync();
     }
 
     private void ForwardMessage(ForwardMessagesStartedEvent aggregateEvent)
@@ -78,19 +114,79 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
         }
     }
 
-    private Task HandleForwardCompletedAsync()
+    private async Task HandleForwardCompletedAsync()
     {
-        if (_state.IsCompleted)
+        if (!_state.IsCompleted)
         {
-            return CompleteAsync();
+            return;
         }
 
-        return Task.CompletedTask;
+        var items = await AllocateMessageIdsAsync();
+
+        {
+            // All messages are sent together, so the rpc result contains the updateMessageID of every random_id
+            var command = new StartSendMessageCommand(TempId.New, _state.RequestInfo with
+            {
+                RequestId = Guid.NewGuid(),
+                ReqMsgId = _state.ForwardFromLinkedChannel ? 0 : _state.RequestInfo.ReqMsgId
+            },
+                items,
+                isSendGroupedMessages: items.Count > 1);
+            Publish(command);
+
+            if (_state.ForwardFromLinkedChannel)
+            {
+                foreach (var messageItem in items.Select(p => p.MessageItem))
+                {
+                    Emit(new MessageReplyCreatedSagaEvent(messageItem.PostChannelId!.Value,
+                        messageItem.PostMessageId!.Value, _state.ToPeer.PeerId, messageItem.MessageId));
+                }
+            }
+        }
+
+        await CompleteAsync();
     }
 
-    private async Task<int> SendMessageToTargetPeerAsync(MessageForwardedEvent aggregateEvent)
+    /// <summary>
+    /// Allocates the message ids in the order of the source message ids in the request,
+    /// and gives the messages of each forwarded album a new common group id.
+    /// </summary>
+    private async Task<List<SendMessageItem>> AllocateMessageIdsAsync()
     {
-        var item = aggregateEvent.OriginalMessageItem;
+        var idType = IdType.MessageId;
+        var newGroupIds = new Dictionary<long, long>();
+        var items = new List<SendMessageItem>(_state.ForwardedItems.Count);
+        foreach (var sendMessageItem in _state.ForwardedItems.Values)
+        {
+            var messageItem = sendMessageItem.MessageItem;
+            var messageId = messageItem.MessageId;
+            if (messageId == 0)
+            {
+                messageId = await _idGenerator.NextIdAsync(idType, messageItem.OwnerPeer.PeerId);
+            }
+
+            long? groupId = null;
+            if (messageItem.GroupId.HasValue)
+            {
+                if (!newGroupIds.TryGetValue(messageItem.GroupId.Value, out var newGroupId))
+                {
+                    newGroupId = Random.Shared.NextInt64();
+                    newGroupIds[messageItem.GroupId.Value] = newGroupId;
+                }
+
+                groupId = newGroupId;
+            }
+
+            messageItem = messageItem with { MessageId = messageId, GroupId = groupId };
+
+            items.Add(sendMessageItem with { MessageItem = messageItem });
+        }
+
+        return items;
+    }
+
+    private MessageItem CreateForwardedMessageItem(MessageItem item, long randomId, int index)
+    {
         var isForwardToSavedMessages = _state.ToPeer.PeerId == _state.RequestInfo.UserId;
         long? postChannelId = null;
         int? postMessageId = null;
@@ -173,14 +269,32 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
                     break;
             }
 
+            // Forwarding an already forwarded message keeps its original source (e.g. forwarding from Saved Messages)
+            if (item.FwdHeader != null && !item.IsForwardFromChannelPost)
+            {
+                fwd.FromId = item.FwdHeader.FromId;
+                fwd.FromName = item.FwdHeader.FromName;
+                fwd.Date = item.FwdHeader.Date;
+                fwd.ChannelPost = item.FwdHeader.ChannelPost;
+                fwd.PostAuthor = item.FwdHeader.PostAuthor;
+            }
+
             if (isForwardToSavedMessages)
             {
-                fwd.SavedOut = item.SenderUserId == aggregateEvent.RequestInfo.UserId;
+                fwd.SavedOut = item.SenderUserId == _state.RequestInfo.UserId;
                 fwd.SavedFromMsgId = item.MessageId;
                 fwd.SavedFromPeer = _state.FromPeer;
 
-                sendAs = aggregateEvent.OriginalMessageItem.SendAs;
-                savedPeerId = _state.FromPeer;
+                sendAs = item.SendAs;
+                // Messages are grouped by their original dialog
+
+                // Messages of a private chat with a user who hides forwards go to the anonymous saved dialog
+                if (_state.FromPeer.PeerType == PeerType.User && !string.IsNullOrEmpty(fromName))
+                {
+                    fwd.SavedFromPeer = null;
+                    fwd.SavedFromMsgId = null;
+                    savedPeerId = MyTelegramConsts.AnonymousUserId.ToUserPeer();
+                }
             }
             else
             {
@@ -190,45 +304,57 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
             if (!string.IsNullOrEmpty(fwd.FromName))
             {
                 fwd.FromId = null;
-                savedPeerId = MyTelegramConsts.AnonymousUserId.ToUserPeer();
             }
         }
 
-        var selfUserId = _state.RequestInfo.UserId;
-        var ownerPeerId = _state.ToPeer.PeerType == PeerType.Channel
-            ? _state.ToPeer.PeerId
-            : selfUserId;
         var senderPeer = new Peer(PeerType.User, _state.RequestInfo.UserId);
         if (_state.ForwardFromLinkedChannel)
         {
             senderPeer = item.ToPeer;
         }
-        var outMessageId = await _idGenerator.NextIdAsync(IdType.MessageId, ownerPeerId);
+        // A suggested post uses the id allocated when publishing started, so a retried publish cannot create a second post
+        // The other messages get their ids when all messages are ready, in the order of the request
+        var outMessageId = 0;
 
         var ownerPeer = _state.ToPeer.PeerType == PeerType.Channel
             ? _state.ToPeer
             : senderPeer;
         var toPeer = _state.ToPeer;
+        IInputReplyTo? replyTo = null;
         string message = item.Message;
+
+        var forwardTarget = _state.ForwardTarget;
 
         if (_state.DropAuthor)
         {
             fwd = null;
+            if (isForwardToSavedMessages)
+            {
+                // Dropping the author turns the forward into a direct message in our own saved dialog
+                savedPeerId = _state.RequestInfo.UserId.ToUserPeer();
+            }
         }
 
-        if (_state.DropMediaCaptions)
+        var entities = item.Entities;
+        var invertMedia = item.InvertMedia;
+        var sourceEncryptedData = item.EncryptedData;
+        // Only the captions of media are dropped, text messages (including link previews) are kept
+        if (_state.DropMediaCaptions && item.Media != null && item.Media is not TMessageMediaWebPage)
         {
             message = string.Empty;
+            entities = null;
+            invertMedia = false;
+            sourceEncryptedData = null;
         }
 
         Memory<byte>? encryptedMessageData = null;
         Memory<byte>? encryptedInboxMessageData = null;
-        if (item.EncryptedData?.Length > 0)
+        if (sourceEncryptedData?.Length > 0)
         {
             // 4:keyId 12:nonce 16:tag messageKey:32 8:salt
-            var length = item.EncryptedData.Value.Length + 72;
+            var length = sourceEncryptedData.Value.Length + 72;
             encryptedMessageData = new byte[length];
-            var decryptedMessage = _dataEncryptionHelper2.DecryptMessage(item.OwnerPeer.PeerId, item.EncryptedData.Value);
+            var decryptedMessage = _dataEncryptionHelper2.DecryptMessage(item.OwnerPeer.PeerId, sourceEncryptedData.Value);
             var count = _dataEncryptionHelper2.Encrypt(ownerPeer.PeerId, decryptedMessage, encryptedMessageData.Value.Span);
             encryptedMessageData = encryptedMessageData.Value[..count];
 
@@ -259,22 +385,42 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
             }
         }
 
+        var media = item.Media;
+        // A forwarded dice keeps its value, a dice forwarded without the author is a new roll
+        if (_state.DropAuthor && media is TMessageMediaDice { GameOutcome: null } messageMediaDice)
+        {
+            media = new TMessageMediaDice
+            {
+                Emoticon = messageMediaDice.Emoticon,
+                Value = GetRandomDiceValue(messageMediaDice.Emoticon)
+            };
+        }
+
+        if (_state.VideoTimestamp.HasValue && media is TMessageMediaDocument { Video: true } messageMediaDocument)
+        {
+            media = WithVideoTimestamp(messageMediaDocument, _state.VideoTimestamp.Value);
+        }
+
+
         var messageItem = new MessageItem(
             ownerPeer,
             toPeer,
             senderPeer,
-            aggregateEvent.OriginalMessageItem.SenderUserId,
+              // A forwarded suggested post is a new offer made by the forwarder, not by the author of the original message
+              item.SenderUserId,
             outMessageId,
             message,
             DateTime.UtcNow.ToTimestamp(),
-            aggregateEvent.RandomId,
+            randomId,
             isOut,
             SendMessageType.Text,
             MessageType.Text,
-            MessageSubType.ForwardMessage,
+             // Messages forwarded to a quick reply shortcut are added to the shortcut like messages sent to it
+             MessageSubType.ForwardMessage,
+            MessageActionType: MessageActionType.None,
             //InputReplyTo: item.InputReplyTo,
-            Entities: item.Entities,
-            Media: item.Media,
+            Entities: entities,
+            Media: media,
             FwdHeader: fwd,
             Views: item.Views,
             PollId: item.PollId,
@@ -285,34 +431,55 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
             PostMessageId: postMessageId,
             Post: _state.Post,
             SendAs: sendAs,
-            TtlPeriod: _state.TtlPeriod,
             Pinned: _state.ForwardFromLinkedChannel,
-            Silent: aggregateEvent.OriginalMessageItem.Silent,
+            Silent: _state.Silent,
             SavedPeerId: savedPeerId,
-            PostAuthor: aggregateEvent.OriginalMessageItem.PostAuthor,
-             EncryptedData: encryptedMessageData,
-            InboxMessageEncryptedData: encryptedInboxMessageData
+            // The copy of a post in the discussion group keeps its signature, the other forwards are signed
+            // by the rules of the target channel (the author of the source message is in fwd_from.post_author)
+            PostAuthor: _state.ForwardFromLinkedChannel ? item.PostAuthor : _state.PostAuthor,
+            InputReplyTo: replyTo,
+            EncryptedData: encryptedMessageData,
+            InboxMessageEncryptedData: encryptedInboxMessageData,
+            TopMsgId: forwardTarget?.TopMsgId,
+            // Replaced with a new group id when all messages are ready
+            GroupId: item.GroupId,
+            InvertMedia: invertMedia,
+            NoForwards: _state.NoForwards
         );
 
-        var reqMsgId = _state.ForwardFromLinkedChannel ? 0 : _state.RequestInfo.ReqMsgId;
+        return messageItem;
+    }
 
-        // Only the first message uses reqMsgId to reply to the client's RPC request
-        // Other messages are sent to the client via online push
-        // If reqMsgId==0, a push message will be sent to the target peer
-        if (_state.ForwardCount > 0)
+    /// <summary>
+    /// Copies the media, the media of the source message is not changed.
+    /// </summary>
+    private static TMessageMediaDocument WithVideoTimestamp(TMessageMediaDocument media, int videoTimestamp) =>
+        new()
         {
-            reqMsgId = 0;
+            Nopremium = media.Nopremium,
+            Spoiler = media.Spoiler,
+            Video = media.Video,
+            Round = media.Round,
+            Voice = media.Voice,
+            Document = media.Document,
+            AltDocuments = media.AltDocuments,
+            VideoCover = media.VideoCover,
+            VideoTimestamp = videoTimestamp,
+            TtlSeconds = media.TtlSeconds
+        };
+
+    private static int GetRandomDiceValue(string emoticon)
+    {
+        switch (emoticon)
+        {
+            case "🎰": // Slot machine: 1-64
+                return Random.Shared.Next(1, 65);
+            case "⚽":
+            case "⚽️":
+            case "🏀":
+                return Random.Shared.Next(1, 6);
+            default: // 1-6
+                return Random.Shared.Next(1, 7);
         }
-
-        var command = new StartSendMessageCommand(TempId.New, aggregateEvent.RequestInfo with
-        {
-            RequestId = Guid.NewGuid(),
-            ReqMsgId = reqMsgId
-        },
-            [new SendMessageItem(messageItem)]);
-
-        Publish(command);
-
-        return outMessageId;
     }
 }

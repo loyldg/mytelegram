@@ -22,6 +22,9 @@ public class
     public IReadOnlyCollection<SimpleMessageItem> MessageItems { get; private set; } = default!;
 
     public Peer ToPeer { get; private set; } = default!;
+    public bool HasMore { get; private set; }
+    public long? OwnerUserId { get; private set; }
+    public long EffectiveUserId => OwnerUserId ?? RequestInfo.UserId;
 
     // key=ownerPeerId
     public Dictionary<long, UnPinnedItem> UnPinnedItems { get; set; } = new();
@@ -34,6 +37,8 @@ public class
         ToPeer = aggregateEvent.ToPeer;
         TotalCount = aggregateEvent.MessageItems.Count;
         MessageItems = aggregateEvent.MessageItems;
+        HasMore = aggregateEvent.HasMore;
+        OwnerUserId = aggregateEvent.OwnerUserId;
     }
 
     public void Apply(MessageUnpinnedSagaEvent aggregateEvent)
@@ -69,12 +74,16 @@ public class
 public class UnpinAllMessagesStartedSagaEvent(
     RequestInfo requestInfo,
     IReadOnlyCollection<SimpleMessageItem> messageItems,
-    Peer toPeer)
+    Peer toPeer,
+    bool hasMore = false,
+    long? ownerUserId = null)
     : AggregateEvent<UnpinAllMessagesSaga, UnpinAllMessagesSagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
     public IReadOnlyCollection<SimpleMessageItem> MessageItems { get; } = messageItems;
     public Peer ToPeer { get; } = toPeer;
+    public bool HasMore { get; } = hasMore;
+    public long? OwnerUserId { get; } = ownerUserId;
 }
 
 public class MessageUnpinnedSagaEvent(long ownerPeerId, int messageId, int pts) : AggregateEvent<UnpinAllMessagesSaga, UnpinAllMessagesSagaId>
@@ -99,7 +108,8 @@ public class UnpinAllMessagesSaga : MyInMemoryAggregateSaga<UnpinAllMessagesSaga
 
     public Task HandleAsync(IDomainEvent<TempAggregate, TempId, UnpinAllMessagesStartedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        Emit(new UnpinAllMessagesStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.MessageItems, domainEvent.AggregateEvent.ToPeer));
+        Emit(new UnpinAllMessagesStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo, domainEvent.AggregateEvent.MessageItems, domainEvent.AggregateEvent.ToPeer,
+            domainEvent.AggregateEvent.HasMore, domainEvent.AggregateEvent.OwnerUserId));
 
         foreach (var item in domainEvent.AggregateEvent.MessageItems)
         {
@@ -111,42 +121,42 @@ public class UnpinAllMessagesSaga : MyInMemoryAggregateSaga<UnpinAllMessagesSaga
         return Task.CompletedTask;
     }
 
-    public async Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, MessageUnpinnedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
+    public Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, MessageUnpinnedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        var pts = await _idGenerator.NextIdAsync(IdType.Pts, domainEvent.AggregateEvent.OwnerPeerId, cancellationToken: cancellationToken);
-        Emit(new MessageUnpinnedSagaEvent(domainEvent.AggregateEvent.OwnerPeerId, domainEvent.AggregateEvent.MessageId, pts));
+        Emit(new MessageUnpinnedSagaEvent(domainEvent.AggregateEvent.OwnerPeerId, domainEvent.AggregateEvent.MessageId, 0));
 
-        await HandleUnpinnedMessagesCompletedAsync();
+        return HandleUnpinnedMessagesCompletedAsync(cancellationToken);
     }
 
-    private Task HandleUnpinnedMessagesCompletedAsync()
+    private async Task HandleUnpinnedMessagesCompletedAsync(CancellationToken cancellationToken)
     {
         if (_state.UnPinnedCount == _state.TotalCount)
         {
             var toPeer = _state.ToPeer;
             if (toPeer.PeerType == PeerType.User)
             {
-                toPeer = new Peer(PeerType.User, _state.RequestInfo.UserId);
+                toPeer = new Peer(PeerType.User, _state.EffectiveUserId);
             }
+            // Allocate one contiguous pts block per box once all messages are unpinned
             foreach (var kv in _state.UnPinnedItems)
             {
                 var item = kv.Value;
-                if (_state.ToPeer.PeerType == PeerType.Channel || item.UserId == _state.RequestInfo.UserId)
+                var pts = await _idGenerator.NextIdAsync(IdType.Pts, item.UserId, item.MessageIds.Count, cancellationToken);
+                if (_state.ToPeer.PeerType == PeerType.Channel || item.UserId == _state.EffectiveUserId)
                 {
-                    var offset = _state.MessageItems.Max(p => p.MessageId);
+                    // A positive offset tells the client to call messages.unpinAllMessages again, only set it when the page was full
+                    var offset = _state.HasMore ? item.MessageIds.Max() : 0;
 
-                    Emit(new UnpinAllMessagesCompletedSagaEvent(_state.RequestInfo, _state.ToPeer, item.Pts, item.MessageIds.Count, offset, item.MessageIds));
+                    Emit(new UnpinAllMessagesCompletedSagaEvent(_state.RequestInfo, _state.ToPeer, pts, item.MessageIds.Count, offset, item.MessageIds, _state.OwnerUserId));
                 }
                 else
                 {
-                    Emit(new UnpinAllParticipantMessagesCompletedSagaEvent(item.UserId, toPeer, item.Pts, item.MessageIds.Count, item.MessageIds));
+                    Emit(new UnpinAllParticipantMessagesCompletedSagaEvent(item.UserId, toPeer, pts, item.MessageIds.Count, item.MessageIds));
                 }
             }
 
-            return CompleteAsync();
+            await CompleteAsync(cancellationToken);
         }
-
-        return Task.CompletedTask;
     }
 }
 
@@ -160,9 +170,10 @@ public class UnpinAllParticipantMessagesCompletedSagaEvent(long ownerPeerId, Pee
     public List<int> MessageIds { get; } = messageIds;
 }
 
-public class UnpinAllMessagesCompletedSagaEvent(RequestInfo requestInfo, Peer toPeer, int pts, int ptsCount, int offset, List<int> messageIds)
+public class UnpinAllMessagesCompletedSagaEvent(RequestInfo requestInfo, Peer toPeer, int pts, int ptsCount, int offset, List<int> messageIds, long? ownerUserId = null)
     : AggregateEvent<UnpinAllMessagesSaga, UnpinAllMessagesSagaId>
 {
+    public long? OwnerUserId { get; } = ownerUserId;
     public RequestInfo RequestInfo { get; } = requestInfo;
     public Peer ToPeer { get; } = toPeer;
     public int Pts { get; } = pts;

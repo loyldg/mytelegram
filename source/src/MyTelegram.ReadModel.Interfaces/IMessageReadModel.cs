@@ -1,6 +1,6 @@
 ﻿namespace MyTelegram.ReadModel.Interfaces;
 
-public interface IMessageReadModel : IReadModel, IReactionItem
+public interface IMessageReadModel : IReadModel
 {
     int Date { get; }
     int? EditDate { get; }
@@ -32,32 +32,20 @@ public interface IMessageReadModel : IReadModel, IReactionItem
     bool Silent { get; }
     long ToPeerId { get; }
     PeerType ToPeerType { get; }
-
-    Peer? SavedPeerId { get; }
     int? Views { get; }
     long? LinkedChannelId { get; }
     int Replies { get; }
     long? PollId { get; }
-    byte[]? ReplyMarkup { get; }
-    IReplyMarkup? ReplyMarkup2 { get; }
-    //IInputReplyTo? ReplyTo { get; }
     Peer? SendAs { get; }
     MessageReply? Reply { get; }
     long? PostChannelId { get; }
     int? PostMessageId { get; }
-    bool IsQuickReplyMessage { get; }
-    int? ShortcutId { get; }
-    QuickReplyItem? QuickReplyItem { get; }
     Guid BatchId { get; }
-    long? Effect { get; }
-    bool FromScheduled { get; }
-    int? ScheduleDate { get; }
-    int? TtlPeriod { get; }
-    int? ExpirationTime { get; }
     bool InvertMedia { get; }
     bool PublicPosts { get; }
     List<string> Hashtags { get; }
     List<long>? MentionedUserIds { get; }
-    long? TodoId { get; }
     ReadOnlyMemory<byte>? EncryptedData { get; }
+    int MessageId { get; }
+    IInputReplyTo? ReplyTo { get; }
 }

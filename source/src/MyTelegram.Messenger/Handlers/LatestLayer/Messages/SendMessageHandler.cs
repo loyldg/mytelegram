@@ -1,3 +1,5 @@
+﻿using TWebPage = MyTelegram.Schema.TWebPage;
+
 namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <summary>
 /// Sends a message to a chat
@@ -81,70 +83,63 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✔] [Anonymous ✖]
 /// </remarks>
-internal sealed class SendMessageHandler(IMessageAppService messageAppService, IPeerHelper peerHelper, IChannelAppService channelAppService, IOptions<MyTelegramMessengerServerOptions> options, IQueryProcessor queryProcessor) : RpcResultObjectHandler<RequestSendMessage, IUpdates>
+public sealed class SendMessageHandler(IMessageAppService messageAppService, IPeerHelper peerHelper,
+     IUserAppService userAppService,
+     IMediaHelper mediaHelper) : RpcResultObjectHandler<RequestSendMessage, IUpdates>
 {
+    // /command or /command@bot_username at the start of the message
+    private static readonly Regex BotCommandRegex = new(@"^/[a-zA-Z0-9_]{1,64}(@[a-zA-Z0-9_]{3,32})?(?=\s|$)", RegexOptions.Compiled);
+
     protected override async Task<IUpdates> HandleCoreAsync(IRequestInput input, RequestSendMessage obj)
     {
-        var media = await ProcessUrlsInMessageAsync(obj);
-        if (obj.Message.StartsWith("/"))
+        // A rich message carries its content in rich_message, the text may be empty
+        MessageContentValidator.ValidateMessage(obj.Message, obj.Entities, allowEmpty: obj.RichMessage != null);
+        if (input.ConnectedBotData != null)
         {
-            obj.Entities ??= [];
-            obj.Entities.Add(new TMessageEntityBotCommand { Length = obj.Message.Length, Offset = 0 });
-        }
-
-        int? topMsgId = null;
-        var sendAs = peerHelper.GetPeer(obj.SendAs, input.UserId);
-        var sendMessageInput = new SendMessageInput(input.ToRequestInfo(), input.UserId, peerHelper.GetPeer(obj.Peer, input.UserId), obj.Message, obj.RandomId, obj.Entities, obj.ReplyTo, obj.ClearDraft, media: media, replyMarkup: obj.ReplyMarkup, topMsgId: topMsgId, sendAs: sendAs, effect: obj.Effect, inputQuickReplyShortcut: obj.QuickReplyShortcut, silent: obj.Silent, scheduleDate: obj.ScheduleDate, invertMedia: obj.InvertMedia);
-        await messageAppService.SendMessageAsync([sendMessageInput]);
-        return null!;
-    }
-
-    private async Task<TMessageMediaWebPage?> ProcessUrlsInMessageAsync(RequestSendMessage obj)
-    {
-        var pattern = @"(?:^|\s)(https?://[^\s]+)(?=\s|$)";
-        var pattern2 = @$"{options.Value.JoinChatDomain}/\+([\S]{{16}})";
-        var matches = Regex.Matches(obj.Message, pattern);
-        var isInviteUrlAdded = false;
-        TMessageMediaWebPage? media = null;
-        foreach (Match match in matches)
-        {
-            obj.Entities ??= [];
-            var url = match.Groups[1].Value;
-            var m2 = Regex.Match(url, pattern2);
-            if (m2.Success && !isInviteUrlAdded)
+            if (obj.QuickReplyShortcut != null)
             {
-                var link = m2.Groups[1].Value;
-                if (link.StartsWith('/'))
-                {
-                    link = link[1..];
-                }
-                var chatInvite = await queryProcessor.ProcessAsync(new GetChatInviteByLinkQuery(link));
-                if (chatInvite != null)
-                {
-                    var channelReadModel = await channelAppService.GetAsync(chatInvite.PeerId);
-                    // Super group/Public channel
-                    if (!channelReadModel.Broadcast || (channelReadModel.Broadcast && !string.IsNullOrEmpty(channelReadModel.UserName)))
-                    {
-                        media = new TMessageMediaWebPage
-                        {
-                            Webpage = new Schema.TWebPage
-                            {
-                                Id = Random.Shared.NextInt64(),
-                                Url = $"{options.Value.JoinChatDomain}/+{link}",
-                                DisplayUrl = $"{options.Value.JoinChatDomain}/+{link}",
-                                Type = channelReadModel.Broadcast ? "telegram_channel" : "telegram_megagroup",
-                                SiteName = "MyTelegram",
-                                Title = channelReadModel.Title,
-                                Description = $"Join this group on MyTelegram.",
-                            }
-                        };
-                    }
+                RpcErrors.RpcErrors400.QuickRepliesBotNotAllowed.ThrowRpcError();
+            }
 
-                    isInviteUrlAdded = true;
-                }
+            if (obj.ScheduleDate.HasValue)
+            {
+                RpcErrors.RpcErrors400.ScheduleDateInvalid.ThrowRpcError();
+            }
+
+            if (obj.SendAs != null)
+            {
+                RpcErrors.RpcErrors400.SendAsPeerInvalid.ThrowRpcError();
             }
         }
 
-        return media;
+        var botCommandMatch = BotCommandRegex.Match(obj.Message);
+        if (botCommandMatch.Success)
+        {
+            obj.Entities ??= [];
+            obj.Entities.Add(new TMessageEntityBotCommand { Length = botCommandMatch.Length, Offset = 0 });
+        }
+
+        int? replyToMsgId = null;
+        int? topMsgId = null;
+        if (obj.ReplyTo is TInputReplyToMessage replyToMessage)
+        {
+            replyToMsgId = replyToMessage.ReplyToMsgId;
+            topMsgId = replyToMessage.TopMsgId;
+        }
+
+        var senderUserId = input.ConnectedBotData?.UserId ?? input.UserId;
+        var toPeer = peerHelper.GetPeer(obj.Peer, senderUserId);
+        if (input.ConnectedBotData == null && obj.QuickReplyShortcut != null &&
+            toPeer.PeerType != PeerType.Self && (toPeer.PeerType != PeerType.User || toPeer.PeerId != senderUserId))
+        {
+            RpcErrors.RpcErrors400.PeerIdInvalid.ThrowRpcError();
+        }
+        var sendAs = peerHelper.GetPeer(obj.SendAs, senderUserId);
+        var sendMessageInput = new SendMessageInput(input.ToRequestInfo(), senderUserId, toPeer, obj.Message, obj.RandomId, obj.Entities,
+ obj.ReplyTo, obj.ClearDraft, ReplyMarkup: obj.ReplyMarkup, TopMsgId: topMsgId, SendAs: sendAs, Silent: obj.Silent, InvertMedia: obj.InvertMedia, NoForwards: obj.Noforwards
+        );
+        await messageAppService.SendMessageAsync([sendMessageInput]);
+
+        return null!;
     }
 }

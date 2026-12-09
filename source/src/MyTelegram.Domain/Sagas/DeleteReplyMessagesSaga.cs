@@ -14,12 +14,15 @@ public class DeleteReplyMessagesSagaLocator : DefaultSagaLocator<DeleteReplyMess
 public class DeleteReplyMessagesSagaState : AggregateState<DeleteReplyMessagesSaga, DeleteReplyMessagesSagaId,
     DeleteReplyMessagesSagaState>,
     IApply<DeleteReplyMessagesSagaStartedSagaEvent>,
+    IApply<ReplyMessageDeletedSagaEvent>,
     IApply<DeleteReplyMessagePtsIncrementedSagaEvent>,
     IApply<DeleteReplyMessagesCompletedSagaEvent>
 {
     public long ChannelId { get; private set; }
     public int Pts { get; set; }
     public List<int> MessageIds { get; set; } = new();
+    public List<int> ProcessedMessageIds { get; private set; } = new();
+    public List<int> DeletedMessageIds { get; private set; } = new();
     public int TotalCount { get; private set; }
     public int DeletedCount { get; private set; }
     public int NewTopMessageId { get; private set; }
@@ -31,13 +34,23 @@ public class DeleteReplyMessagesSagaState : AggregateState<DeleteReplyMessagesSa
         NewTopMessageId = aggregateEvent.NewTopMessageId;
     }
 
+    public void Apply(ReplyMessageDeletedSagaEvent aggregateEvent)
+    {
+        ProcessedMessageIds.Add(aggregateEvent.MessageId);
+        if (!aggregateEvent.IsAlreadyDeleted)
+        {
+            DeletedMessageIds.Add(aggregateEvent.MessageId);
+        }
+
+        DeletedCount++;
+    }
+
     public void Apply(DeleteReplyMessagePtsIncrementedSagaEvent aggregateEvent)
     {
         if (Pts < aggregateEvent.Pts)
         {
             Pts = aggregateEvent.Pts;
         }
-        DeletedCount++;
     }
 
     public void Apply(DeleteReplyMessagesCompletedSagaEvent aggregateEvent)
@@ -80,26 +93,34 @@ public class DeleteReplyMessagesSaga : MyInMemoryAggregateSaga<DeleteReplyMessag
 
     public async Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, ChannelMessageDeletedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        await IncrementPtsAsync(domainEvent.AggregateEvent.ChannelId);
+        // Events are delivered at least once, a repeated one must not be counted again
+        if (_state.ProcessedMessageIds.Contains(domainEvent.AggregateEvent.MessageId))
+        {
+            return;
+        }
 
-        HandleDeleteCompleted();
+        Emit(new ReplyMessageDeletedSagaEvent(domainEvent.AggregateEvent.ChannelId, domainEvent.AggregateEvent.MessageId,
+            domainEvent.AggregateEvent.IsAlreadyDeleted));
+
+        await HandleDeleteCompletedAsync(cancellationToken);
     }
 
 
-    private void HandleDeleteCompleted()
+    private async Task HandleDeleteCompletedAsync(CancellationToken cancellationToken)
     {
         if (_state.TotalCount == _state.DeletedCount)
         {
-            Emit(new DeleteReplyMessagesCompletedSagaEvent(_state.ChannelId, _state.Pts, _state.TotalCount, _state.MessageIds, _state.NewTopMessageId));
+            // One pts range for all deleted messages, the update has pts_count = deleted count.
+            // Messages that were already deleted consume no pts, pts 0 is replied with the current pts
+            if (_state.DeletedMessageIds.Count > 0)
+            {
+                var pts = await _idGenerator.NextIdAsync(IdType.Pts, _state.ChannelId, _state.DeletedMessageIds.Count, cancellationToken);
+                Emit(new DeleteReplyMessagePtsIncrementedSagaEvent(_state.ChannelId, pts));
+            }
+            Emit(new DeleteReplyMessagesCompletedSagaEvent(_state.ChannelId, _state.Pts, _state.DeletedMessageIds.Count, _state.DeletedMessageIds, _state.NewTopMessageId));
 
-            CompleteAsync();
+            await CompleteAsync(cancellationToken);
         }
-    }
-
-    private async Task IncrementPtsAsync(long peerId)
-    {
-        var pts = await _idGenerator.NextIdAsync(IdType.Pts, peerId);
-        Emit(new DeleteReplyMessagePtsIncrementedSagaEvent(peerId, pts));
     }
 
 }
@@ -119,6 +140,13 @@ public class DeleteReplyMessagePtsIncrementedSagaEvent(long channelId, int pts) 
 {
     public long ChannelId { get; } = channelId;
     public int Pts { get; } = pts;
+}
+
+public class ReplyMessageDeletedSagaEvent(long channelId, int messageId, bool isAlreadyDeleted = false) : AggregateEvent<DeleteReplyMessagesSaga, DeleteReplyMessagesSagaId>
+{
+    public long ChannelId { get; } = channelId;
+    public int MessageId { get; } = messageId;
+    public bool IsAlreadyDeleted { get; } = isAlreadyDeleted;
 }
 
 public class
@@ -147,6 +175,7 @@ public class
 public class DeleteChannelMessagesSagaState : AggregateState<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId,
     DeleteChannelMessagesSagaState>,
     IApply<DeleteChannelMessagesSagaStartedSagaEvent>,
+    IApply<ChannelMessageDeletedSagaEvent>,
     IApply<DeleteChannelMessagePtsIncrementedSagaEvent>,
     IApply<DeleteChannelMessagesCompletedSagaEvent>,
     IApply<DeleteChannelHistoryCompletedSagaEvent>
@@ -155,9 +184,13 @@ public class DeleteChannelMessagesSagaState : AggregateState<DeleteChannelMessag
     public long ChannelId { get; private set; }
     public int Pts { get; set; }
     public List<int> MessageIds { get; set; } = new();
+    public List<int> ProcessedMessageIds { get; private set; } = new();
+    public List<int> DeletedMessageIds { get; private set; } = new();
     public int TotalCount { get; private set; }
     public int DeletedCount { get; private set; }
     public bool IsDeleteHistory { get; private set; }
+    public bool IsLastPage { get; private set; }
+    public bool IsDeleteHistoryForEveryone { get; private set; }
 
     public long? DiscussionGroupChannelId { get; private set; }
     public List<int>? RepliesMessageIds { get; private set; }
@@ -172,15 +205,27 @@ public class DeleteChannelMessagesSagaState : AggregateState<DeleteChannelMessag
         MessageIds = aggregateEvent.MessageIds;
         TotalCount = aggregateEvent.MessageIds.Count;
         IsDeleteHistory = aggregateEvent.IsDeleteHistory;
+        IsLastPage = aggregateEvent.IsLastPage;
+        IsDeleteHistoryForEveryone = aggregateEvent.IsDeleteHistoryForEveryone;
         DiscussionGroupChannelId = aggregateEvent.DiscussionGroupChannelId;
         RepliesMessageIds = aggregateEvent.RepliesMessageIds?.ToList() ?? null;
         NewTopMessageId = aggregateEvent.NewTopMessageId;
         NewTopMessageIdForDiscussionGroup = aggregateEvent.NewTopMessageIdForDiscussionGroup;
     }
 
+    public void Apply(ChannelMessageDeletedSagaEvent aggregateEvent)
+    {
+        ProcessedMessageIds.Add(aggregateEvent.MessageId);
+        if (!aggregateEvent.IsAlreadyDeleted)
+        {
+            DeletedMessageIds.Add(aggregateEvent.MessageId);
+        }
+
+        DeletedCount++;
+    }
+
     public void Apply(DeleteChannelMessagePtsIncrementedSagaEvent aggregateEvent)
     {
-        DeletedCount++;
         if (Pts < aggregateEvent.Pts)
         {
             Pts = aggregateEvent.Pts;
@@ -200,6 +245,7 @@ public class DeleteChannelMessagesSagaState : AggregateState<DeleteChannelMessag
 
 public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId,
     DeleteChannelMessagesSagaLocator>,
+    IDurableSaga,
     ISagaIsStartedBy<TempAggregate, TempId, DeleteChannelMessagesStartedEvent>,
     ISagaIsStartedBy<TempAggregate, TempId, DeleteParticipantHistoryStartedEvent>,
     ISagaHandles<MessageAggregate, MessageId, ChannelMessageDeletedEvent>
@@ -236,8 +282,21 @@ public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMe
 
     public async Task HandleAsync(IDomainEvent<MessageAggregate, MessageId, ChannelMessageDeletedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
-        await IncrementPtsAsync(domainEvent.AggregateEvent.ChannelId);
-        if (domainEvent.AggregateEvent.IsForwardFromChannelPost &&
+        // Events are delivered at least once, a repeated one must not be counted again
+        if (_state.ProcessedMessageIds.Contains(domainEvent.AggregateEvent.MessageId))
+        {
+            return;
+        }
+
+        Emit(new ChannelMessageDeletedSagaEvent(domainEvent.AggregateEvent.ChannelId, domainEvent.AggregateEvent.MessageId,
+            domainEvent.AggregateEvent.IsAlreadyDeleted));
+        if (!domainEvent.AggregateEvent.IsAlreadyDeleted)
+        {
+            RemoveReplyFromThreadRoot(domainEvent.AggregateEvent);
+        }
+
+        if (!domainEvent.AggregateEvent.IsAlreadyDeleted &&
+            domainEvent.AggregateEvent.IsForwardFromChannelPost &&
             domainEvent.AggregateEvent.PostChannelId.HasValue &&
             domainEvent.AggregateEvent.PostMessageId.HasValue
             )
@@ -245,7 +304,21 @@ public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMe
             await HandleUpdateChannelPostMessageReplyAsync(domainEvent.AggregateEvent.PostChannelId.Value, domainEvent.AggregateEvent.PostMessageId.Value);
         }
 
-        HandleDeleteCompleted();
+        await HandleDeleteCompletedAsync(cancellationToken);
+    }
+
+    private void RemoveReplyFromThreadRoot(ChannelMessageDeletedEvent aggregateEvent)
+    {
+        var item = aggregateEvent.MessageItem;
+        var rootMessageId = item.TopMsgId ?? (item.InputReplyTo as TInputReplyToMessage)?.ReplyToMsgId;
+        if (rootMessageId is not > 0 || rootMessageId == item.MessageId || _state.MessageIds.Contains(rootMessageId.Value))
+        {
+            return;
+        }
+
+        var command = new RemoveReplyCommand(MessageId.Create(aggregateEvent.ChannelId, rootMessageId.Value),
+            _state.RequestInfo with { RequestId = Guid.NewGuid() }, item.MessageId);
+        Publish(command);
     }
 
     private async Task HandleUpdateChannelPostMessageReplyAsync(long postChannelId, int postChannelMessageId)
@@ -256,21 +329,31 @@ public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMe
         Publish(command);
     }
 
-    private void HandleDeleteCompleted()
+    private async Task HandleDeleteCompletedAsync(CancellationToken cancellationToken)
     {
         if (_state.TotalCount == _state.DeletedCount)
         {
+            // One pts range for all deleted messages, the update has pts_count = deleted count.
+            // Messages that were already deleted consume no pts, pts 0 is replied with the current pts
+            if (_state.DeletedMessageIds.Count > 0)
+            {
+                var pts = await _idGenerator.NextIdAsync(IdType.Pts, _state.ChannelId, _state.DeletedMessageIds.Count, cancellationToken);
+                Emit(new DeleteChannelMessagePtsIncrementedSagaEvent(_state.ChannelId, pts));
+            }
+
             if (_state.IsDeleteHistory)
             {
-                Emit(new DeleteChannelHistoryCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.Pts, _state.TotalCount, _state.MessageIds, _state.NewTopMessageId));
+                Emit(new DeleteChannelHistoryCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.Pts,
+                    _state.DeletedMessageIds.Count, _state.DeletedMessageIds, _state.NewTopMessageId, _state.IsLastPage,
+                    _state.IsDeleteHistoryForEveryone));
             }
             else
             {
-                Emit(new DeleteChannelMessagesCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.Pts, _state.TotalCount, _state.MessageIds, _state.NewTopMessageId));
+                Emit(new DeleteChannelMessagesCompletedSagaEvent(_state.RequestInfo, _state.ChannelId, _state.Pts, _state.DeletedMessageIds.Count, _state.DeletedMessageIds, _state.NewTopMessageId));
                 HandleDeleteReplyMessages();
             }
 
-            CompleteAsync();
+            await CompleteAsync(cancellationToken);
         }
     }
 
@@ -287,12 +370,6 @@ public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMe
         }
     }
 
-    private async Task IncrementPtsAsync(long peerId)
-    {
-        var pts = await _idGenerator.NextIdAsync(IdType.Pts, peerId);
-        Emit(new DeleteChannelMessagePtsIncrementedSagaEvent(peerId, pts));
-    }
-
     public Task HandleAsync(IDomainEvent<TempAggregate, TempId, DeleteParticipantHistoryStartedEvent> domainEvent, ISagaContext sagaContext, CancellationToken cancellationToken)
     {
         Emit(new DeleteChannelMessagesSagaStartedSagaEvent(domainEvent.AggregateEvent.RequestInfo,
@@ -300,7 +377,9 @@ public class DeleteChannelMessagesSaga : MyInMemoryAggregateSaga<DeleteChannelMe
             domainEvent.AggregateEvent.MessageIds,
             domainEvent.AggregateEvent.NewTopMessageId,
             null,
-            true, null, null));
+            true, null, null,
+            domainEvent.AggregateEvent.IsLastPage,
+            domainEvent.AggregateEvent.IsDeleteHistoryForEveryone));
         foreach (var messageId in domainEvent.AggregateEvent.MessageIds)
         {
             var command = new DeleteChannelMessageCommand(MessageId.Create(domainEvent.AggregateEvent.ChannelId, messageId),
@@ -323,8 +402,10 @@ public class DeleteChannelMessagesCompletedSagaEvent(RequestInfo requestInfo, lo
     public int NewTopMessageId { get; } = newTopMessageId;
 }
 
+/// <param name="isLastPage">No message is left to delete, the reply offset is 0.</param>
+/// <param name="isDeleteHistoryForEveryone">channels.deleteHistory with for_everyone, replied with updates instead of messages.affectedHistory.</param>
 public class DeleteChannelHistoryCompletedSagaEvent(RequestInfo requestInfo, long channelId, int pts, int ptsCount,
-        List<int> messageIds,int newTopMessageId)
+        List<int> messageIds, int newTopMessageId, bool isLastPage = false, bool isDeleteHistoryForEveryone = false)
     : RequestAggregateEvent2<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId>(requestInfo)
 {
     public long ChannelId { get; } = channelId;
@@ -332,6 +413,8 @@ public class DeleteChannelHistoryCompletedSagaEvent(RequestInfo requestInfo, lon
     public int PtsCount { get; } = ptsCount;
     public List<int> MessageIds { get; } = messageIds;
     public int NewTopMessageId { get; } = newTopMessageId;
+    public bool IsLastPage { get; } = isLastPage;
+    public bool IsDeleteHistoryForEveryone { get; } = isDeleteHistoryForEveryone;
 }
 
 public class DeleteChannelMessagePtsIncrementedSagaEvent(long channelId, int pts) : AggregateEvent<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId>
@@ -340,11 +423,19 @@ public class DeleteChannelMessagePtsIncrementedSagaEvent(long channelId, int pts
     public int Pts { get; } = pts;
 }
 
+public class ChannelMessageDeletedSagaEvent(long channelId, int messageId, bool isAlreadyDeleted = false) : AggregateEvent<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId>
+{
+    public long ChannelId { get; } = channelId;
+    public int MessageId { get; } = messageId;
+    public bool IsAlreadyDeleted { get; } = isAlreadyDeleted;
+}
+
 public class
     DeleteChannelMessagesSagaStartedSagaEvent(RequestInfo requestInfo, long channelId, List<int> messageIds,
         int newTopMessageId,
         int? newTopMessageIdForDiscussionGroup,
-        bool isDeleteHistory, long? discussionGroupChannelId, IReadOnlyCollection<int>? repliesMessageIds)
+        bool isDeleteHistory, long? discussionGroupChannelId, IReadOnlyCollection<int>? repliesMessageIds,
+        bool isLastPage = false, bool isDeleteHistoryForEveryone = false)
     : AggregateEvent<DeleteChannelMessagesSaga, DeleteChannelMessagesSagaId>
 {
     public RequestInfo RequestInfo { get; } = requestInfo;
@@ -355,4 +446,6 @@ public class
     public bool IsDeleteHistory { get; } = isDeleteHistory;
     public long? DiscussionGroupChannelId { get; } = discussionGroupChannelId;
     public IReadOnlyCollection<int>? RepliesMessageIds { get; } = repliesMessageIds;
+    public bool IsLastPage { get; } = isLastPage;
+    public bool IsDeleteHistoryForEveryone { get; } = isDeleteHistoryForEveryone;
 }

@@ -6,7 +6,7 @@ public class ShardedMessageQueueDataProcessorBackgroundService<TData>(IShardedMe
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("{TypeName} processor started", typeof(TData).Name);
+        logger.QueueProcessorStarted(typeof(TData).Name);
         return processor.ProcessAsync(stoppingToken);
     }
 }

@@ -12,7 +12,6 @@ public record LayeredPushMessageCreatedIntegrationEvent(
     long? OnlySendToThisAuthKeyId,
     int Pts,
     int? Qts,
-    long GlobalSeqNo,
     //LayeredData<byte[]>? LayeredData,
     PushData? PushData,
     List<long>? ExcludeUserIds
@@ -31,7 +30,6 @@ public record LayeredPushMessageCreatedIntegrationEvent<TExtraData>(
     long? OnlySendToThisAuthKeyId,
     int Pts,
     int? Qts,
-    long GlobalSeqNo,
     //LayeredData<byte[]>? LayeredData,
     TExtraData ExtraData,
     PushData? PushData,
@@ -46,6 +44,5 @@ public record LayeredPushMessageCreatedIntegrationEvent<TExtraData>(
         OnlySendToThisAuthKeyId,
         Pts,
         Qts,
-        GlobalSeqNo,
         //LayeredData,
         PushData, ExcludeUserIds);

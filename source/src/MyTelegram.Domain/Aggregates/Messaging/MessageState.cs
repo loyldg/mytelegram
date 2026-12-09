@@ -40,7 +40,6 @@ public class MessageState : AggregateState<MessageAggregate, MessageId, MessageS
     public bool Pinned { get; private set; }
     public bool PmOneSide { get; private set; }
     public int Pts { get; private set; }
-    public ConcurrentDictionary<long, ReactionCount> ReactionCounts { get; private set; } = new();
     public List<Reaction> RecentReactions { get; private set; } = new();
 
     public int SenderMessageId { get; private set; }
@@ -160,9 +159,10 @@ public class MessageState : AggregateState<MessageAggregate, MessageId, MessageS
         MessageItem = MessageItem with { Reply = aggregateEvent.Reply };
     }
 
-    //public void Apply(ReplyToMessageEvent aggregateEvent)
-    //{
-    //}
+    public void Apply(MessageReplyRemovedEvent aggregateEvent)
+    {
+        MessageItem = MessageItem with { Reply = aggregateEvent.Reply };
+    }
 
     //public void Apply(SelfMessageDeletedEvent aggregateEvent)
     //{
@@ -197,6 +197,12 @@ public class MessageState : AggregateState<MessageAggregate, MessageId, MessageS
 
     public void Apply(InboxMessageEditedEventV2 aggregateEvent)
     {
+        // A skipped edit changes nothing
+        if (aggregateEvent.IsSkipped)
+        {
+            return;
+        }
+
         EditDate = aggregateEvent.NewMessageItem.EditDate ?? 0;
         Edited = true;
 

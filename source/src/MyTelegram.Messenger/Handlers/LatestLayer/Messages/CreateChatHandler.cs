@@ -16,56 +16,38 @@ namespace MyTelegram.Messenger.Handlers.LatestLayer.Messages;
 /// <remarks>
 /// Access: [User ✔] [Bot ✖] [Anonymous ✖]
 /// </remarks>
-internal sealed class CreateChatHandler(ICommandBus commandBus, IIdGenerator idGenerator, IRandomHelper randomHelper, IQueryProcessor queryProcessor, IPeerHelper peerHelper, IPrivacyAppService privacyAppService) : RpcResultObjectHandler<Schema.Messages.RequestCreateChat, Schema.Messages.IInvitedUsers>
+public sealed class CreateChatHandler(ICommandBus commandBus, IIdGenerator idGenerator,
+    IRandomHelper randomHelper, IQueryProcessor queryProcessor, IPeerHelper peerHelper,
+    IOptionsMonitor<MyTelegramMessengerServerOptions> optionsMonitor) : RpcResultObjectHandler<RequestCreateChat, IObject>
 {
-    protected override async Task<Schema.Messages.IInvitedUsers> HandleCoreAsync(IRequestInput input, RequestCreateChat obj)
+    protected override async Task<IObject> HandleCoreAsync(IRequestInput input, RequestCreateChat obj)
     {
-        var ttl = obj.TtlPeriod;
-        var ttlFromDefaultSetting = false;
-        if (ttl == null || ttl == 0)
+        if (obj.Users.Count > 20)
         {
-            ttlFromDefaultSetting = ttl != null && ttl != 0;
+            return RpcErrors.RpcErrors400.UsersTooMuch.ToRpcError();
+        }
+        var createdChannelCount = await queryProcessor.ProcessAsync(new GetChannelCountByUserIdQuery(input.UserId));
+        if (createdChannelCount >= optionsMonitor.CurrentValue.MaxChannelCount)
+        {
+            RpcErrors.RpcErrors400.ChannelsTooMuch.ThrowRpcError();
         }
 
         var memberUserIds = new List<long>();
-        var botUserIds = new List<long>();
         foreach (var inputUser in obj.Users)
         {
             if (inputUser is TInputUser u)
             {
                 memberUserIds.Add(u.UserId);
-                if (peerHelper.IsBotUser(u.UserId))
-                {
-                    botUserIds.Add(u.UserId);
-                }
             }
         }
 
         memberUserIds = memberUserIds.Distinct().ToList();
         var channelId = await idGenerator.NextLongIdAsync(IdType.ChannelId);
+
         var accessHash = randomHelper.NextInt64();
         var date = DateTime.UtcNow.ToTimestamp();
-        var privacyRestrictedUserIdList = new List<long>();
-        await privacyAppService.ApplyPrivacyListAsync(input.UserId, memberUserIds, (_, restrictedUserId) => privacyRestrictedUserIdList.Add(restrictedUserId), new List<PrivacyType> { PrivacyType.ChatInvite });
-        memberUserIds.RemoveAll(privacyRestrictedUserIdList.Contains);
-        if (botUserIds.Count > 0)
-        {
-            var botReadModels = await queryProcessor.ProcessAsync(new GetBotListQuery(botUserIds));
-            var needRemoveUserIdsFromList = new List<long>();
-            foreach (var botReadModel in botReadModels)
-            {
-                if (!botReadModel.AllowJoinGroups)
-                {
-                    needRemoveUserIdsFromList.Add(botReadModel.UserId);
-                }
-            }
 
-            botUserIds.RemoveAll(needRemoveUserIdsFromList.Contains);
-            memberUserIds.RemoveAll(needRemoveUserIdsFromList.Contains);
-        }
-
-        var createChannelCommand = new CreateChannelCommand(ChannelId.Create(channelId), input.ToRequestInfo(), channelId, input.UserId, //obj.Broadcast,
- false, true, obj.Title, string.Empty, null, null, accessHash, date, randomHelper.NextInt64(), new TMessageActionChannelCreate { Title = obj.Title }, ttl, false, null, null, null, true, ttlFromDefaultSetting, memberUserIds, botUserIds);
+        var createChannelCommand = new CreateChannelCommand(ChannelId.Create(channelId), input.ToRequestInfo(), channelId, input.UserId, false, true, obj.Title, string.Empty, accessHash, date, randomHelper.NextInt64(), new TMessageActionChannelCreate { Title = obj.Title }, null, true, memberUserIds);
         await commandBus.PublishAsync(createChannelCommand);
         return null!;
     }

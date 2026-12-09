@@ -73,9 +73,14 @@ public class ShardedMessageQueueProcessor<TData> : IShardedMessageQueueProcessor
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(
-                        ex,
-                        "Process sharded queue failed.");
+                    if (ex.IsLogged())
+                    {
+                        _logger.QueuedItemProcessingFailedAlreadyLogged(typeof(TData).Name, null);
+                    }
+                    else
+                    {
+                        _logger.QueuedItemProcessingFailed(ex, typeof(TData).Name, null);
+                    }
                 }
             }
         }

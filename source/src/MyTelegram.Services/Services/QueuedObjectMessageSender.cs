@@ -8,15 +8,13 @@ public class QueuedObjectMessageSender(
     public Task PushSessionMessageToAuthKeyIdAsync<TData>(long authKeyId,
         TData data,
         int pts = 0,
-        int? qts = null,
-        long globalSeqNo = 0) where TData : IObject
+        int? qts = null) where TData : IObject
     {
         sessionMessageQueueProcessor.Enqueue(new LayeredAuthKeyIdMessageCreatedIntegrationEvent(
             authKeyId,
                 data.ToBytes(),
                 pts,
-                qts,
-                globalSeqNo),
+                qts),
             authKeyId);
 
         return Task.CompletedTask;
@@ -30,7 +28,6 @@ public class QueuedObjectMessageSender(
         long? onlySendToThisAuthKeyId = null,
         int pts = 0,
         int? qts = null,
-        long globalSeqNo = 0,
         PushData? pushData = null,
         List<long>? excludeUserIds = null
         ) where TData : IObject
@@ -44,7 +41,6 @@ public class QueuedObjectMessageSender(
                 onlySendToThisAuthKeyId,
                 pts,
                 qts,
-                globalSeqNo,
                 PushData: pushData,
                 excludeUserIds
             ),

@@ -83,7 +83,7 @@ internal sealed class EditMessageHandler(IMediaHelper mediaHelper, ICommandBus c
             }
             else
             {
-                media = await mediaHelper.SaveMediaAsync(obj.Media);
+                media = await mediaHelper.SaveMediaAsync(input, obj.Media);
             }
         }
 
@@ -144,7 +144,7 @@ internal sealed class EditMessageHandler(IMediaHelper mediaHelper, ICommandBus c
         }
 
         var hashtags = messageAppService.GetHashtags(obj.Message);
-        var command = new EditOutboxMessageCommand(MessageId.Create(ownerPeerId, obj.Id, obj.QuickReplyShortcutId.HasValue), input.ToRequestInfo(), obj.Id, message, CurrentDate, entities, media, obj.ReplyMarkup, obj.InvertMedia, hashtags, encryptedData, inboxMessageEncryptedData);
+        var command = new EditOutboxMessageCommand(MessageId.Create(ownerPeerId, obj.Id), input.ToRequestInfo(), obj.Id, message, CurrentDate, entities, media, obj.ReplyMarkup, obj.InvertMedia, hashtags, null, encryptedData, inboxMessageEncryptedData);
         await commandBus.PublishAsync(command);
         return null!;
     }

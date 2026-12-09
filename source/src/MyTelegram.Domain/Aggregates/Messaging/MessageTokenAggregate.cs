@@ -16,15 +16,25 @@ public class MessageTokenId(string value) : Identity<MessageTokenId>(value)
 
 public class MessageTokenState : AggregateState<MessageTokenAggregate, MessageTokenId, MessageTokenState>,
     IApply<MessageTokenCreatedEvent>,
-    IApply<MessageTokenDeletedEvent>
+    IApply<MessageTokenDeletedEvent>,
+    IApply<MessageTokenPinnedUpdatedEvent>
 {
+    public bool IsCreated { get; private set; }
+
     public void Apply(MessageTokenCreatedEvent aggregateEvent)
     {
+        IsCreated = true;
     }
 
     public void Apply(MessageTokenDeletedEvent aggregateEvent)
     {
+        IsCreated = false;
     }
+
+    public void Apply(MessageTokenPinnedUpdatedEvent aggregateEvent)
+    {
+    }
+
 }
 
 [EnableAutoGeneration]
@@ -50,7 +60,9 @@ public class MessageTokenAggregate : AggregateRoot<MessageTokenAggregate, Messag
         int date,
         bool publicPosts,
         List<string>? hashtags,
-        List<long> tokens)
+        List<long> tokens,
+        bool hasUrl = false,
+        MessageActionType messageActionType = MessageActionType.None)
     {
         Emit(new MessageTokenCreatedEvent(ownerPeerId, messageId,
             toPeerType,
@@ -64,12 +76,29 @@ public class MessageTokenAggregate : AggregateRoot<MessageTokenAggregate, Messag
             post,
             date,
             publicPosts,
-            hashtags,
-            tokens));
+            hashtags ?? [],
+            tokens,
+            hasUrl,
+            messageActionType
+            ));
     }
 
+    public void UpdateMessageTokenPinned(bool pinned)
+    {
+        if (!_state.IsCreated)
+        {
+            return;
+        }
+
+        Emit(new MessageTokenPinnedUpdatedEvent(pinned));
+    }
     public void DeleteMessageToken(/*long ownerPeerId, int messageId*/)
     {
+        if (!_state.IsCreated)
+        {
+            return;
+        }
+
         Emit(new MessageTokenDeletedEvent());
     }
 }

@@ -11,9 +11,9 @@ public interface IChannelMessageViewsAppService
     void IncrementViews(long selfUserId, long channelId, int messageId);
 
     Task<IList<IMessageViews>> GetMessageViewsAsync(long selfUserId,
-        long authKeyId,
-        long channelId,
-        List<int> messageIdList);
+        IChannelReadModel channelReadModel,
+        IList<int> messageIdList,
+        bool increment);
 
     void SaveViewsFilters();
     void LoadViewsFilters();
