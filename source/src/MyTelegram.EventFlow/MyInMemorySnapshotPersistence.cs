@@ -5,6 +5,7 @@ namespace MyTelegram.EventFlow;
 public class MyInMemorySnapshotPersistence(ILogger<MyInMemorySnapshotPersistence> logger)
     : IMyInMemorySnapshotPersistence
 {
+    private const long MaxCachedSnapshots = 100_000;
     private readonly ConcurrentDictionary<Type, ConcurrentDictionary<string, SnapshotContainer>> _snapshots = new();
     private long _totalCount;
 
@@ -28,26 +29,30 @@ public class MyInMemorySnapshotPersistence(ILogger<MyInMemorySnapshotPersistence
         CancellationToken cancellationToken)
     {
         var type = typeof(TAggregate);
-        if (_snapshots.TryGetValue(type, out var snapshotContainers))
+        var snapshotContainers = _snapshots.GetOrAdd(type, static _ => new ConcurrentDictionary<string, SnapshotContainer>());
+
+        if (!snapshotContainers.ContainsKey(identity.Value) && Volatile.Read(ref _totalCount) >= MaxCachedSnapshots)
         {
-            if (!snapshotContainers.TryRemove(identity.Value, out _))
+            EvictSome(snapshotContainers);
+        }
+
+        var isNew = false;
+        snapshotContainers.AddOrUpdate(
+            identity.Value,
+            _ =>
             {
-                Interlocked.Increment(ref _totalCount);
+                isNew = true;
+                return snapshotContainer;
+            },
+            (_, _) => snapshotContainer);
+
+        if (isNew)
+        {
+            var total = Interlocked.Increment(ref _totalCount);
+            if (total % 1000 == 0)
+            {
+                logger.SnapshotCacheStatistics(total);
             }
-
-            snapshotContainers.TryAdd(identity.Value, snapshotContainer);
-        }
-        else
-        {
-            var containers = new ConcurrentDictionary<string, SnapshotContainer>();
-            containers.TryAdd(identity.Value, snapshotContainer);
-            _snapshots.TryAdd(type, containers);
-            Interlocked.Increment(ref _totalCount);
-        }
-
-        if (_totalCount % 1000 == 0)
-        {
-            logger.LogInformation("Aggregate cache count: {Count}", _totalCount);
         }
 
         return Task.CompletedTask;
@@ -57,11 +62,29 @@ public class MyInMemorySnapshotPersistence(ILogger<MyInMemorySnapshotPersistence
         CancellationToken cancellationToken)
     {
         var type = typeof(TAggregate);
-        if (_snapshots.TryGetValue(type, out var snapshotContainers))
+        if (_snapshots.TryGetValue(type, out var snapshotContainers) &&
+            snapshotContainers.TryRemove(identity.Value, out _))
         {
-            snapshotContainers.TryRemove(identity.Value, out _);
+            Interlocked.Decrement(ref _totalCount);
         }
 
         return Task.CompletedTask;
+    }
+
+    private void EvictSome(ConcurrentDictionary<string, SnapshotContainer> target)
+    {
+        var toRemove = Math.Max(1, target.Count / 5);
+        var removed = 0;
+        foreach (var kv in target)
+        {
+            if (target.TryRemove(kv.Key, out _))
+            {
+                Interlocked.Decrement(ref _totalCount);
+                if (++removed >= toRemove)
+                {
+                    break;
+                }
+            }
+        }
     }
 }

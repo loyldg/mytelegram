@@ -4,23 +4,6 @@ public class AppCodeReadModel : Impl.AppCodeReadModel, IMongoDbReadModel
 {
 }
 
-//public class AuthKeyReadModel : Impl.AuthKeyReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class BlockedReadModel : Impl.BlockedReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class BotReadModel : Impl.BotReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class BotCallbackAnswerReadModel : Impl.BotCallbackAnswerReadModel, IMongoDbReadModel
-//{
-
-//}
-
 public class ChannelFullReadModel : Impl.ChannelFullReadModel, IMongoDbReadModel
 {
 }
@@ -57,22 +40,6 @@ public class DraftReadModel : Impl.DraftReadModel, IMongoDbReadModel
 {
 }
 
-//public class EncryptedChatReadModel : Impl.EncryptedChatReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class EncryptedMessageReadModel : Impl.EncryptedMessageReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class EncryptedPushUpdatesReadModel : Impl.EncryptedPushUpdatesReadModel, IMongoDbReadModel
-//{
-//}
-
-//public class FileReadModel : Impl.FileReadModel, IMongoDbReadModel
-//{
-//}
-
 public class ImportedContactReadModel : Impl.ImportedContactReadModel, IMongoDbReadModel
 {
 }
@@ -92,10 +59,6 @@ public class PeerNotifySettingsReadModel : Impl.PeerNotifySettingsReadModel, IMo
 //public class PrivacyReadModel : Impl.PrivacyReadModel, IMongoDbReadModel
 //{
 //}
-
-public class PtsForAuthKeyIdReadModel : Impl.PtsForAuthKeyIdReadModel, IMongoDbReadModel
-{
-}
 
 public class PtsReadModel : Impl.PtsReadModel, IMongoDbReadModel
 {
@@ -154,9 +117,9 @@ public class PollAnswerVoterReadModel : Impl.PollAnswerVoterReadModel, IMongoDbR
 //{
 //}
 
-public class AccessHashReadModel : Impl.AccessHashReadModel, IMongoDbReadModel
-{
-}
+//public class AccessHashReadModel : Impl.AccessHashReadModel, IMongoDbReadModel
+//{
+//}
 
 public class PeerSettingsReadModel : Impl.PeerSettingsReadModel, IMongoDbReadModel
 {

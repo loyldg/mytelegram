@@ -87,14 +87,26 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
             query = query.Match(finalFilter);
         }
 
-        var fieldDef = new ExpressionFieldDefinition<TReadModel, double>(valueSelector);
-        var renderedField = fieldDef.Render(new RenderArgs<TReadModel>(
+        var renderArgs = new RenderArgs<TReadModel>(
             collection.DocumentSerializer,
-            collection.Settings.SerializerRegistry));
+            collection.Settings.SerializerRegistry);
+        var fieldDef = new ExpressionFieldDefinition<TReadModel, double>(valueSelector);
+        var renderedField = fieldDef.Render(renderArgs);
+
+        BsonValue groupId = BsonNull.Value;
+        if (keySelector.Body is not ConstantExpression)
+        {
+            var keyFieldDef = new ExpressionFieldDefinition<TReadModel, TKey>(keySelector);
+            var renderedKeyField = keyFieldDef.Render(renderArgs);
+            if (!string.IsNullOrEmpty(renderedKeyField.FieldName))
+            {
+                groupId = "$" + renderedKeyField.FieldName;
+            }
+        }
 
         var groupStage = new BsonDocument
         {
-            { "_id", BsonNull.Value },
+            { "_id", groupId },
             { "Average", new BsonDocument("$avg", "$" + renderedField.FieldName) }
         };
 
@@ -102,7 +114,7 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
             .Group<BsonDocument>(groupStage)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return result == null ? 0d : result["Average"].ToDouble();
+        return result == null || !result.Contains("Average") || result["Average"].IsBsonNull ? 0d : result["Average"].ToDouble();
     }
 
     public Task<IReadOnlyCollection<TReadModel>> FindAsync(Expression<Func<TReadModel, bool>> filter, int skip = 0,
@@ -110,19 +122,15 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
         SortOptions<TReadModel>? sort = null,
         CancellationToken cancellationToken = default)
     {
-        var finalFilter = ApplySoftDeleteFilter(filter);
-
-        return FindAsync(finalFilter, p => p, skip, limit, sort, cancellationToken);
+        return FindAsync(filter, p => p, skip, limit, sort, cancellationToken);
     }
 
     public async Task<IReadOnlyCollection<TResult>> FindAsync<TResult>(Expression<Func<TReadModel, bool>> filter,
         Expression<Func<TReadModel, TResult>> createResult, int skip = 0,
         int limit = 0, SortOptions<TReadModel>? sort = null, CancellationToken cancellationToken = default)
     {
-        var finalFilter = ApplySoftDeleteFilter(filter);
-
         var findOptions = CreateFindOptions(createResult, skip, limit, sort);
-        var cursor = await FindCoreAsync(finalFilter, findOptions, cancellationToken);
+        var cursor = await FindCoreAsync(filter, findOptions, cancellationToken);
 
         return await cursor.ToListAsync(cancellationToken);
     }
@@ -130,9 +138,7 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
     public async Task<TReadModel?> FirstOrDefaultAsync(Expression<Func<TReadModel, bool>> filter,
         CancellationToken cancellationToken = default)
     {
-        var finalFilter = ApplySoftDeleteFilter(filter);
-
-        var cursor = await FindCoreAsync<TReadModel>(finalFilter, cancellationToken: cancellationToken);
+        var cursor = await FindCoreAsync<TReadModel>(filter, cancellationToken: cancellationToken);
         return await cursor.FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -142,9 +148,8 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
         CancellationToken cancellationToken = default)
     {
         var findOptions = CreateFindOptions(createResult, 0, 0, sort);
-        var finalFilter = ApplySoftDeleteFilter(filter);
 
-        var cursor = await FindCoreAsync(finalFilter, findOptions, cancellationToken);
+        var cursor = await FindCoreAsync(filter, findOptions, cancellationToken);
         return await cursor.FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -223,11 +228,7 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
         var readModelDescription = readModelDescriptionProvider.GetReadModelDescription<TReadModel>();
         var collection = GetDatabase().GetCollection<TReadModel>(readModelDescription.RootCollectionName.Value);
 
-        logger.LogTrace(
-            "Finding read model '{ReadModel}' with expression '{Filter}' from collection '{RootCollectionName}'",
-            typeof(TReadModel).PrettyPrint(),
-            finalFilter,
-            readModelDescription.RootCollectionName);
+        logger.FindingReadModels(typeof(TReadModel).PrettyPrint(), finalFilter, readModelDescription.RootCollectionName);
 
         return await collection.FindAsync(finalFilter, options, cancellationToken);
     }

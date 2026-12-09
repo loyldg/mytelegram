@@ -1,4 +1,6 @@
-﻿namespace MyTelegram.Domain.Sagas;
+﻿using System.Collections.Concurrent;
+
+namespace MyTelegram.Domain.Sagas;
 
 public class MyDispatchToSagas(
     ILogger<MyDispatchToSagas> logger,
@@ -11,6 +13,7 @@ public class MyDispatchToSagas(
     IInMemorySagaStore inMemorySagaStore)
     : IDispatchToSagas
 {
+    private static readonly ConcurrentDictionary<(Type AggregateType, Type IdentityType, Type EventType, Type SagaType), Type> SagaUpdaterTypeCache = new();
     public async Task ProcessAsync(
         IReadOnlyCollection<IDomainEvent> domainEvents,
         CancellationToken cancellationToken)
@@ -20,7 +23,7 @@ public class MyDispatchToSagas(
             await ProcessAsync(
                     domainEvent,
                     cancellationToken)
-                ;
+         ;
         }
     }
 
@@ -32,10 +35,8 @@ public class MyDispatchToSagas(
 
         if (logger.IsEnabled(LogLevel.Trace))
         {
-            logger.LogTrace(
-                "Saga types to process for domain event {DomainEventType}: {SagaTypes}",
-                domainEvent.EventType.PrettyPrint(),
-                sagaTypeDetails.Select(d => d.SagaType.PrettyPrint()));
+            logger.SagaTypesResolved(domainEvent.EventType,
+                string.Join(", ", sagaTypeDetails.Select(d => d.SagaType.PrettyPrint())));
         }
 
         foreach (var details in sagaTypeDetails)
@@ -45,9 +46,7 @@ public class MyDispatchToSagas(
 
             if (sagaId == null)
             {
-                logger.LogTrace(
-                    "Saga locator {SagaLocatorType} returned null",
-                    details.SagaLocatorType.PrettyPrint());
+                logger.SagaNotLocated(details.SagaLocatorType);
                 continue;
             }
 
@@ -63,10 +62,7 @@ public class MyDispatchToSagas(
     {
         try
         {
-            logger.LogTrace(
-                "Loading saga {SagaType} with ID {Id}",
-                details.SagaType.PrettyPrint(),
-                sagaId);
+            logger.SagaLoading(details.SagaType, sagaId);
 
             if (typeof(IInMemorySaga).IsAssignableFrom(details.SagaType))
             {
@@ -77,7 +73,7 @@ public class MyDispatchToSagas(
                         (s,
                             c) => UpdateSagaAsync(s, domainEvent, details, c),
                         cancellationToken)
-                    ;
+             ;
             }
             else
             {
@@ -88,28 +84,28 @@ public class MyDispatchToSagas(
                         (s,
                             c) => UpdateSagaAsync(s, domainEvent, details, c),
                         cancellationToken)
-                    ;
+             ;
             }
         }
         catch (Exception e)
         {
             // Search for a specific SagaErrorHandler<Saga> based on saga type
-            var specificSagaErrorHandler = sagaErrorHandlerFactory(details.SagaType);
+            ISagaErrorHandler specificSagaErrorHandler = sagaErrorHandlerFactory(details.SagaType);
 
-            var handled = specificSagaErrorHandler != null
-                ? await specificSagaErrorHandler.HandleAsync(sagaId, details, e, cancellationToken)
-                    .ConfigureAwait(false)
-                : await sagaErrorHandler.HandleAsync(sagaId, details, e, cancellationToken);
+            bool handled = specificSagaErrorHandler != null ?
+                await specificSagaErrorHandler.HandleAsync(sagaId, details, e, cancellationToken).ConfigureAwait(false) :
+                await sagaErrorHandler.HandleAsync(sagaId, details, e, cancellationToken);
 
             if (handled)
             {
                 return;
             }
 
-            logger.LogError(
-                "Failed to process domain event {DomainEventType} for saga {SagaType}",
-                domainEvent.EventType,
-                details.SagaType.PrettyPrint());
+            var requestInfo = (domainEvent.GetAggregateEvent() as IHasRequestInfo)?.RequestInfo;
+            logger.SagaDomainEventProcessingFailed(e, details.SagaType, sagaId.Value, domainEvent.EventType,
+                domainEvent.Metadata.EventId.Value, domainEvent.GetIdentity().Value, requestInfo?.UserId ?? 0,
+                requestInfo?.ReqMsgId ?? 0);
+            e.MarkAsLogged();
             throw;
         }
     }
@@ -122,27 +118,19 @@ public class MyDispatchToSagas(
     {
         if (saga.State == SagaState.Completed)
         {
-            logger.LogTrace(
-                "Saga {SagaType} is completed, skipping processing of {DomainEventType}",
-                details.SagaType.PrettyPrint(),
-                domainEvent.EventType.PrettyPrint());
+            logger.SagaCompletedSkipped(details.SagaType, domainEvent.EventType);
             return;
         }
 
         if (saga.State == SagaState.New && !details.IsStartedBy(domainEvent.EventType))
         {
-            logger.LogTrace(
-                "Saga {SagaType} isn't started yet and not started by {DomainEventType}, skipping",
-                details.SagaType.PrettyPrint(),
-                domainEvent.EventType.PrettyPrint());
+            logger.SagaNotStartedSkipped(details.SagaType, domainEvent.EventType);
             return;
         }
 
-        var sagaUpdaterType = typeof(ISagaUpdater<,,,>).MakeGenericType(
-            domainEvent.AggregateType,
-            domainEvent.IdentityType,
-            domainEvent.EventType,
-            details.SagaType);
+        var sagaUpdaterType = SagaUpdaterTypeCache.GetOrAdd(
+            (domainEvent.AggregateType, domainEvent.IdentityType, domainEvent.EventType, details.SagaType),
+            static key => typeof(ISagaUpdater<,,,>).MakeGenericType(key.AggregateType, key.IdentityType, key.EventType, key.SagaType));
         var sagaUpdater = (ISagaUpdater)serviceProvider.GetRequiredService(sagaUpdaterType);
 
         await sagaUpdateLog.BeforeUpdateAsync(
@@ -150,7 +138,7 @@ public class MyDispatchToSagas(
                 domainEvent,
                 details,
                 cancellationToken)
-            ;
+     ;
         try
         {
             await sagaUpdater.ProcessAsync(
@@ -158,13 +146,13 @@ public class MyDispatchToSagas(
                     domainEvent,
                     SagaContext.Empty,
                     cancellationToken)
-                ;
+         ;
             await sagaUpdateLog.UpdateSucceededAsync(
                     saga,
                     domainEvent,
                     details,
                     cancellationToken)
-                ;
+         ;
         }
         catch (Exception e)
         {

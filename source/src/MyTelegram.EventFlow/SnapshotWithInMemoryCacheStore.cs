@@ -17,16 +17,11 @@ public class SnapshotWithInMemoryCacheStore(
             ;
         if (cachedSnapshot != null)
         {
-            logger.LogTrace("Fetching snapshot for {AggregateType} with ID {Id} from memory",
-                typeof(TAggregate).PrettyPrint(),
-                identity);
+            logger.FetchingSnapshotFromMemory(typeof(TAggregate).PrettyPrint(), identity);
             return cachedSnapshot;
         }
 
-        logger.LogTrace(
-            "Fetching snapshot for {AggregateType} with ID {Id}",
-            typeof(TAggregate).PrettyPrint(),
-            identity);
+        logger.FetchingSnapshot(typeof(TAggregate).PrettyPrint(), identity);
         var committedSnapshot = await snapshotPersistence.GetSnapshotAsync(
                 typeof(TAggregate),
                 identity,
@@ -34,10 +29,7 @@ public class SnapshotWithInMemoryCacheStore(
             ;
         if (committedSnapshot == null)
         {
-            logger.LogTrace(
-                "No snapshot found for {AggregateType} with ID {Id}",
-                typeof(TAggregate).PrettyPrint(),
-                identity);
+            logger.SnapshotNotFound(typeof(TAggregate).PrettyPrint(), identity);
             return null;
         }
 
@@ -64,6 +56,11 @@ public class SnapshotWithInMemoryCacheStore(
                 typeof(TAggregate),
                 identity,
                 serializedSnapshot,
+                cancellationToken)
+            ;
+        await inMemorySnapshotPersistence.SetSnapshotAsync<TAggregate>(
+                identity,
+                snapshotContainer,
                 cancellationToken)
             ;
     }

@@ -11,6 +11,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Driver;
+using MyTelegram.EventFlow.Extensions;
 using MyTelegram.EventFlow.MongoDB.ReadStores;
 using MyTelegram.EventFlow.ReadStores;
 
@@ -38,6 +39,7 @@ public static class MyMongoDbOptionsExtensions
         services.TryAddSingleton<TMongoDbContext>();
         services.TryAddSingleton<IMongoDbContext, TMongoDbContext>();
         services.TryAddSingleton<IQueryOnlyReadModelDescriptionProvider, QueryOnlyReadModelDescriptionProvider>();
+        services.TryAddTransient(typeof(IQueryOnlyReadModelStore<>), typeof(MongoDbQueryOnlyReadModelStore<>));
 
         services.TryAddSingleton<IReadModelDescriptionProvider, ReadModelDescriptionProvider>();
         services.TryAddSingleton<IMongoDbEventSequenceStore, MongoDbEventSequenceStore>();
@@ -64,6 +66,7 @@ public static class MyMongoDbOptionsExtensions
 #pragma warning disable CS0618
         eventFlowOptions.UseReadStoreFor<TAggregate, TIdentity, IMyMongoDbReadModelStore<TReadModel>, TReadModel>();
 #pragma warning restore CS0618
+        eventFlowOptions.UseMySingleAggregateReadStoreManagers();
 
         return eventFlowOptions;
     }
@@ -104,8 +107,6 @@ public static class MyMongoDbOptionsExtensions
     {
         eventFlowOptions.ServiceCollection
             .AddTransient<IMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel, TDbContext>>()
-            .AddTransient<IMyMongoDbReadModelStore<TReadModel>,
-                MyMongoDbReadModelStore<TReadModel, TDbContext>>()
             .AddTransient<IMyMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel, TDbContext>>()
             .AddTransient<IQueryOnlyReadModelStore<TReadModel>, MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>>()
             ;
@@ -116,6 +117,7 @@ public static class MyMongoDbOptionsExtensions
         eventFlowOptions
             .UseReadStoreFor<TAggregate, TIdentity, IMongoDbReadModelStore<TReadModel>, TReadModel>();
 #pragma warning restore CS0618
+        eventFlowOptions.UseMySingleAggregateReadStoreManagers();
 
         return eventFlowOptions;
     }
@@ -126,7 +128,7 @@ public static class MyMongoDbOptionsExtensions
         where TMongoDbContext : class, IMongoDbContext
     {
         eventFlowOptions.ServiceCollection
-            .AddTransient<IMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel>>()
+            .AddTransient<IMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel, TMongoDbContext>>()
             .AddTransient<IMyMongoDbReadModelStore<TReadModel>,
                 MyMongoDbReadModelStore<TReadModel, TMongoDbContext>>()
             .AddTransient<IReadModelStore<TReadModel>>(f =>
@@ -134,6 +136,7 @@ public static class MyMongoDbOptionsExtensions
             ;
 
         eventFlowOptions.UseReadStoreFor<IMongoDbReadModelStore<TReadModel>, TReadModel>();
+        eventFlowOptions.UseMySingleAggregateReadStoreManagers();
 
         return eventFlowOptions;
     }
@@ -145,7 +148,7 @@ public static class MyMongoDbOptionsExtensions
         where TReadModelLocator : IReadModelLocator
     {
         eventFlowOptions.ServiceCollection
-            .AddTransient<IMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel>>()
+            .AddTransient<IMongoDbReadModelStore<TReadModel>, MyMongoDbReadModelStore<TReadModel, TMongoDbContext>>()
             .AddTransient<IMyMongoDbReadModelStore<TReadModel>,
                 MyMongoDbReadModelStore<TReadModel, TMongoDbContext>>()
             .AddTransient<IReadModelStore<TReadModel>>(f =>

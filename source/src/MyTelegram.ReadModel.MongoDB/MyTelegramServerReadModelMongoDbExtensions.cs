@@ -28,7 +28,7 @@ public static class MyTelegramServerReadModelMongoDbExtensions
         var objectSerializer = new ObjectSerializer(type => type.IsAssignableTo(baseType));
         //var guidSerializer = new GuidSerializer(GuidRepresentation.Standard);
 
-        BsonSerializer.RegisterSerializer(objectSerializer);
+        BsonSerializer.TryRegisterSerializer(objectSerializer);
         //BsonSerializer.RegisterSerializer(guidSerializer);
 
         var asm = baseType.Assembly;
@@ -68,7 +68,10 @@ public static class MyTelegramServerReadModelMongoDbExtensions
             {
                 cm.UnmapMember(memberMap2.MemberInfo);
             }
-            BsonClassMap.RegisterClassMap(cm);
+            if (!BsonClassMap.IsClassMapRegistered(type))
+            {
+                BsonClassMap.RegisterClassMap(cm);
+            }
         }
     }
 
@@ -105,7 +108,6 @@ public static class MyTelegramServerReadModelMongoDbExtensions
             .UseMongoDbReadModel<DialogFilterAggregate, DialogFilterId, DialogFilterReadModel>()
             .UseMongoDbReadModel<PollAggregate, PollId, PollReadModel>()
             .UseMongoDbReadModel<PollAnswerVoterReadModel, IPollAnswerVoterReadModelLocator>()
-            .UseMongoDbReadModel<AccessHashReadModel, IAccessHashReadModelLocator>()
             .UseMongoDbReadModel<PeerSettingsAggregate, PeerSettingsId, PeerSettingsReadModel>()
             .UseMongoDbReadModel<ChatAdminReadModel, IChatAdminReadModelLocator>()
             .UseMongoDbReadModel<ChatInviteImporterReadModel, IChatInviteImporterReadModelLocator>()
@@ -116,8 +118,6 @@ public static class MyTelegramServerReadModelMongoDbExtensions
 
             .UseMongoDbReadModel<ContactAggregate, ContactId, ContactReadModel>()
             .UseMongoDbReadModel<ImportedContactAggregate, ImportedContactId, ImportedContactReadModel>()
-            .UseMongoDbReadModel<PtsAggregate, PtsId, PtsReadModel>()
-            .UseMongoDbReadModel<PtsAggregate, PtsId, PtsForAuthKeyIdReadModel>()
             .UseMongoDbReadModel<LanguageAggregate, LanguageId, LanguageReadModel>()
             .UseMongoDbReadModel<LanguageTextAggregate, LanguageTextId, LanguageTextReadModel>()
             .UseMongoDbReadModel<JoinChannelAggregate, JoinChannelId, JoinChannelRequestReadModel>()

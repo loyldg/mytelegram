@@ -18,7 +18,6 @@ global using MyTelegram.Domain.Aggregates.Dialog;
 global using MyTelegram.Domain.Aggregates.Messaging;
 global using MyTelegram.Domain.Aggregates.Poll;
 global using MyTelegram.Domain.Aggregates.UserConfig;
-global using MyTelegram.Domain.Aggregates.Pts;
 global using MyTelegram.Domain.Aggregates.PushDevice;
 global using MyTelegram.Domain.Aggregates.UserName;
 global using MyTelegram.EventFlow.MongoDB;

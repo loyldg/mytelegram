@@ -38,11 +38,7 @@ public class MyEventStoreBase(
         }
 
         var aggregateType = typeof(TAggregate);
-        logger.LogTrace(
-            "Storing {UncommittedDomainEventsCount} events for aggregate {AggregateType} with ID {Id}",
-            uncommittedDomainEvents.Count,
-            aggregateType.PrettyPrint(),
-            id);
+        logger.StoringAggregateEvents(uncommittedDomainEvents.Count, aggregateType.PrettyPrint(), id);
 
         var persistence = GetEventPersistence<TAggregate>();
         if (persistence is IInMemoryEventPersistence myInMemoryEventPersistence)
@@ -50,6 +46,7 @@ public class MyEventStoreBase(
             return myInMemoryEventPersistence.CommitEvents<TAggregate, TIdentity>(id, uncommittedDomainEvents);
         }
 
+        var isEphemeralPersistence = persistence is INullEventPersistence;
         var batchId = Guid.NewGuid().ToString();
         var storeMetadata = new[]
         {
@@ -63,11 +60,19 @@ public class MyEventStoreBase(
                     .SelectMany(p => p.ProvideMetadata<TAggregate, TIdentity>(id, e.AggregateEvent, e.Metadata))
                     .Concat(e.Metadata)
                     .Concat(storeMetadata);
+                if (isEphemeralPersistence)
+                {
+                    // Aggregates backed by NullEventPersistence do not persist event streams, so (id, version) can repeat.
+                    md = md
+                        .Where(kv => kv.Key != MetadataKeys.EventId)
+                        .Append(new KeyValuePair<string, string>(MetadataKeys.EventId, global::EventFlow.Aggregates.EventId.New.Value));
+                }
+
                 return eventJsonSerializer.Serialize(e.AggregateEvent, md);
             })
             .ToList();
 
-        var committedDomainEvents = await GetEventPersistence<TAggregate>().CommitEventsAsync(
+        var committedDomainEvents = await persistence.CommitEventsAsync(
                 id,
                 serializedEvents,
                 cancellationToken)
@@ -260,6 +265,11 @@ public class MyEventStoreBase(
         if (typeof(ISkipAggregateEvents).IsAssignableFrom(typeof(TAggregate)))
         {
             return nullEventPersistence;
+        }
+
+        if (typeof(IDurableSaga).IsAssignableFrom(typeof(TAggregate)))
+        {
+            return eventPersistence;
         }
 
         if (typeof(IInMemoryAggregate).IsAssignableFrom(typeof(TAggregate)))

@@ -18,7 +18,7 @@ public sealed class MyDispatchToEventSubscribers(
 
     private sealed class SubscriberInformation
     {
-        public object[] Subscribers = default!;
+        public Type HandlerType = default!;
         public Func<object, IDomainEvent, CancellationToken, Task> HandleMethod = default!;
     }
 
@@ -84,22 +84,18 @@ public sealed class MyDispatchToEventSubscribers(
             domainEvent.GetType(),
             subscriberType);
 
-        var subscribers = subscriberInformation.Subscribers;
-
-        if (subscribers.Length == 0)
-        {
-            if (logger.IsEnabled(LogLevel.Debug))
-            {
-                logger.LogDebug("Didn't find any subscribers to {EventType}",
-                    domainEvent.EventType.PrettyPrint());
-            }
-            return;
-        }
-
+        var subscribers = serviceProvider.GetServices(subscriberInformation.HandlerType);
+        var hasSubscribers = false;
         List<Exception>? exceptions = null;
 
         foreach (var subscriber in subscribers)
         {
+            if (subscriber == null)
+            {
+                continue;
+            }
+
+            hasSubscribers = true;
             try
             {
                 await DispatchToSubscriberAsync(
@@ -117,11 +113,20 @@ public sealed class MyDispatchToEventSubscribers(
             }
         }
 
+        if (!hasSubscribers && logger.IsEnabled(LogLevel.Debug))
+        {
+            logger.NoSubscribersFound(domainEvent.EventType);
+            return;
+        }
+
         if (exceptions != null)
         {
-            throw new AggregateException(
+            var aggregateException = new AggregateException(
                 $"Dispatch of domain event {domainEvent.GetType().PrettyPrint()} failed",
                 exceptions);
+            // Every inner exception was logged by DispatchToSubscriberAsync
+            LoggedExceptionMarker.MarkAsLogged(aggregateException);
+            throw aggregateException;
         }
     }
 
@@ -154,6 +159,9 @@ public sealed class MyDispatchToEventSubscribers(
         }
         catch (Exception e) when (swallowException)
         {
+            logger.SubscriberDomainEventHandlingFailed(e, subscriber.GetType().Name, domainEvent.EventType,
+                domainEvent.Metadata.EventId.Value, domainEvent.GetIdentity().Value, true);
+
             await dispatchToSubscriberResilienceStrategy.HandleEventFailedAsync(
                     subscriber,
                     domainEvent,
@@ -164,6 +172,9 @@ public sealed class MyDispatchToEventSubscribers(
         }
         catch (Exception e)
         {
+            logger.SubscriberDomainEventHandlingFailed(e, subscriber.GetType().Name, domainEvent.EventType,
+                domainEvent.Metadata.EventId.Value, domainEvent.GetIdentity().Value, false);
+            LoggedExceptionMarker.MarkAsLogged(e);
             await dispatchToSubscriberResilienceStrategy.HandleEventFailedAsync(
                     subscriber,
                     domainEvent,
@@ -183,30 +194,17 @@ public sealed class MyDispatchToEventSubscribers(
             CacheKey.With(GetType(), domainEventType.GetCacheKey(), subscriberType.GetCacheKey()),
             _ =>
             {
-                //entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(12);
-
                 var arguments = domainEventType
                     .GetInterfaces()
                     .First(i => i.IsGenericType &&
                                 i.GetGenericTypeDefinition() == typeof(IDomainEvent<,,>))
                     .GetGenericArguments();
                 var handlerType = subscriberType.MakeGenericType(arguments[0], arguments[1], arguments[2]);
-                var services = serviceProvider.GetServices(handlerType);
-
-                var list = new List<object>();
-                foreach (var s in services)
-                {
-                    if (s != null)
-                    {
-                        list.Add(s);
-                    }
-                }
-
                 var invokeHandleAsync = ReflectionHelper.CompileMethodInvocation<Func<object, IDomainEvent, CancellationToken, Task>>(handlerType, "HandleAsync");
 
                 return new SubscriberInformation
                 {
-                    Subscribers = list.ToArray(),
+                    HandlerType = handlerType,
                     HandleMethod = invokeHandleAsync
                 };
             })!;

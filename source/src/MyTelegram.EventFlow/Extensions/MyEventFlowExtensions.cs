@@ -1,4 +1,7 @@
-﻿using EventFlow.Subscribers;
+﻿using EventFlow.Core.RetryStrategies;
+using EventFlow.ReadStores;
+using EventFlow.Subscribers;
+using MyTelegram.EventFlow.ReadStores;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using JsonSerializer = System.Text.Json.JsonSerializer;
@@ -18,8 +21,33 @@ public static class MyEventFlowExtensions
         services.AddSingleton<IMyInMemorySnapshotPersistence, MyInMemorySnapshotPersistence>();
         services.AddSingleton<IQueryFilterScope, QueryFilterScope>();
         services.AddSingleton<IDispatchToEventSubscribers, MyDispatchToEventSubscribers>();
+        services.AddTransient<IOptimisticConcurrencyRetryStrategy, MyOptimisticConcurrencyRetryStrategy>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Replaces EventFlow's default <see cref="SingleAggregateReadStoreManager{TAggregate,TIdentity,TReadModelStore,TReadModel}"/>
+    /// registrations with <see cref="MySingleAggregateReadStoreManager{TAggregate,TIdentity,TReadModelStore,TReadModel}"/>
+    /// without modifying the upstream EventFlow library.
+    /// </summary>
+    public static global::EventFlow.IEventFlowOptions UseMySingleAggregateReadStoreManagers(this global::EventFlow.IEventFlowOptions eventFlowOptions)
+    {
+        var services = eventFlowOptions.ServiceCollection;
+        for (var i = 0; i < services.Count; i++)
+        {
+            var descriptor = services[i];
+            if (descriptor.ServiceType == typeof(IReadStoreManager) &&
+                descriptor.ImplementationType is { IsGenericType: true } implType &&
+                implType.GetGenericTypeDefinition() == typeof(SingleAggregateReadStoreManager<,,,>))
+            {
+                var customType = typeof(MySingleAggregateReadStoreManager<,,,>)
+                    .MakeGenericType(implType.GetGenericArguments());
+                services[i] = ServiceDescriptor.Describe(typeof(IReadStoreManager), customType, descriptor.Lifetime);
+            }
+        }
+
+        return eventFlowOptions;
     }
 }
 
