@@ -10,6 +10,7 @@ public class DeleteExpiredRpcResultBackgroundService(ICommandBus commandBus,
 {
     private readonly int _pageSize = 5000;
     private static readonly int IntervalSeconds = 300;
+    private const int MaxConcurrentDeletes = 16;
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(IntervalSeconds));
@@ -25,11 +26,15 @@ public class DeleteExpiredRpcResultBackgroundService(ICommandBus commandBus,
         {
             var minDate = DateTime.UtcNow.AddMinutes(-options.CurrentValue.RpcResultExpirationMinutes).ToTimestamp();
             var items = await queryProcessor.ProcessAsync(new GetRpcResultListQuery(minDate, _pageSize), cancellationToken);
-            foreach (var item in items)
-            {
-                var command = new DeleteRpcResultCommand(RpcResultId.Create(item.UserId, item.ReqMsgId));
-                await commandBus.PublishAsync(command, cancellationToken);
-            }
+            // Concurrent commands (each one is an aggregate of its own): 5000 sequential commands took minutes and
+            // delayed the shutdown
+            await Parallel.ForEachAsync(items,
+                new ParallelOptions { MaxDegreeOfParallelism = MaxConcurrentDeletes, CancellationToken = cancellationToken },
+                async (item, ct) =>
+                {
+                    var command = new DeleteRpcResultCommand(RpcResultId.Create(item.UserId, item.ReqMsgId));
+                    await commandBus.PublishAsync(command, ct);
+                });
 
             if (items.Count > 0)
             {
