@@ -7,7 +7,8 @@ public class DomainEventCacheHelper<TDomainEvent> : IDomainEventCacheHelper<TDom
     public void Add(long key,
         TDomainEvent domainEvent)
     {
-        _cache.TryAdd(key, domainEvent);
+        // The latest event wins: an entry left by an earlier event with the same key must not be used again
+        _cache[key] = domainEvent;
     }
 
     public bool TryRemoveDomainEvent(long key, out TDomainEvent? domainEvent)

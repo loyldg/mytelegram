@@ -35,6 +35,7 @@ public sealed class SentRandomIdAppService(
         }
 
         var reservedInThisCall = new List<long>(randomIds.Count);
+        var pendingSetInThisCall = false;
         try
         {
             foreach (var randomId in randomIds)
@@ -44,65 +45,91 @@ public sealed class SentRandomIdAppService(
                     continue;
                 }
 
-                var key = (senderUserId, randomId);
-                if (!TryReserveLocalPending(key, now))
+                if (!TryReserveLocalPending((senderUserId, randomId), now))
                 {
                     RpcErrors.RpcErrors500.RandomIdDuplicate.ThrowRpcError();
                 }
 
                 reservedInThisCall.Add(randomId);
+            }
 
-                byte[]? value;
+            if (reservedInThisCall.Count == 0)
+            {
+                return;
+            }
+
+            // One concurrent round trip per id instead of 2N sequential ones (a forward has up to 100 ids)
+            var existing = await Task.WhenAll(reservedInThisCall.Select(async randomId =>
+            {
                 try
                 {
-                    value = await distributedCache.GetAsync(GetCacheKey(senderUserId, randomId)).ConfigureAwait(false);
+                    return await distributedCache.GetAsync(GetCacheKey(senderUserId, randomId)).ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
                     logger.GetSentRandomIdFailed(ex, senderUserId, randomId);
-                    continue;
+                    return null;
                 }
+            })).ConfigureAwait(false);
 
-                if (value != null)
-                {
-                    RpcErrors.RpcErrors500.RandomIdDuplicate.ThrowRpcError();
-                }
+            if (existing.Any(p => p != null))
+            {
+                RpcErrors.RpcErrors500.RandomIdDuplicate.ThrowRpcError();
+            }
 
+            pendingSetInThisCall = true;
+            var pendingOptions = new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = PendingLifetime };
+            await Task.WhenAll(reservedInThisCall.Select(async randomId =>
+            {
                 try
                 {
-                    await distributedCache.SetAsync(
-                        GetCacheKey(senderUserId, randomId),
-                        PendingValue,
-                        new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = PendingLifetime }).ConfigureAwait(false);
+                    await distributedCache.SetAsync(GetCacheKey(senderUserId, randomId), PendingValue, pendingOptions)
+                        .ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
                     logger.ReservePendingRandomIdFailed(ex, senderUserId, randomId);
                 }
-            }
+            })).ConfigureAwait(false);
         }
         catch
         {
-            // Roll back any reservations acquired in this call so a partial batch failure does not poison unused ids.
+            // Roll back the reservations of this call so a failed batch does not poison its ids: the local ones, and
+            // the pending markers in the distributed cache (a retry would otherwise get RANDOM_ID_DUPLICATE).
             foreach (var reservedId in reservedInThisCall)
             {
                 _pendingRandomIds.TryRemove((senderUserId, reservedId), out _);
+            }
+
+            if (pendingSetInThisCall)
+            {
+                await ReleaseDistributedPendingAsync(senderUserId, reservedInThisCall).ConfigureAwait(false);
             }
 
             throw;
         }
     }
 
+    private Task ReleaseDistributedPendingAsync(long senderUserId, IReadOnlyCollection<long> randomIds)
+    {
+        return Task.WhenAll(randomIds.Select(async randomId =>
+        {
+            try
+            {
+                await distributedCache.RemoveAsync(GetCacheKey(senderUserId, randomId)).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                logger.ReleasePendingRandomIdFailed(ex, senderUserId, randomId);
+            }
+        }));
+    }
+
     public async Task SaveRandomIdsAsync(long senderUserId, IReadOnlyCollection<long> randomIds)
     {
         var options = new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = CacheLifetime };
-        foreach (var randomId in randomIds)
+        await Task.WhenAll(randomIds.Where(p => p != 0).Select(async randomId =>
         {
-            if (randomId == 0)
-            {
-                continue;
-            }
-
             try
             {
                 await distributedCache.SetAsync(GetCacheKey(senderUserId, randomId), CompletedValue, options).ConfigureAwait(false);
@@ -115,28 +142,18 @@ public sealed class SentRandomIdAppService(
             {
                 _pendingRandomIds.TryRemove((senderUserId, randomId), out _);
             }
-        }
+        })).ConfigureAwait(false);
     }
 
     public async Task ReleaseRandomIdsAsync(long senderUserId, IReadOnlyCollection<long> randomIds)
     {
-        foreach (var randomId in randomIds)
+        var ids = randomIds.Where(p => p != 0).ToList();
+        foreach (var randomId in ids)
         {
-            if (randomId == 0)
-            {
-                continue;
-            }
-
             _pendingRandomIds.TryRemove((senderUserId, randomId), out _);
-            try
-            {
-                await distributedCache.RemoveAsync(GetCacheKey(senderUserId, randomId)).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                logger.ReleasePendingRandomIdFailed(ex, senderUserId, randomId);
-            }
         }
+
+        await ReleaseDistributedPendingAsync(senderUserId, ids).ConfigureAwait(false);
     }
 
     private bool TryReserveLocalPending((long SenderUserId, long RandomId) key, long now)

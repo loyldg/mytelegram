@@ -60,7 +60,7 @@ public class QueuedObjectMessageSender(
         {
             DataObject = data
         },
-            requestInfo.PermAuthKeyId);
+            GetQueueKey(requestInfo.PermAuthKeyId, requestInfo.AuthKeyId));
 
         return Task.CompletedTask;
     }
@@ -73,7 +73,7 @@ public class QueuedObjectMessageSender(
         sessionMessageQueueProcessor.Enqueue(new FileDataResultResponseReceivedEvent(requestInfo.ConnectionId,
                 requestInfo.PermAuthKeyId,
                 requestInfo.AuthKeyId, requestInfo.SessionId, requestInfo.ReqMsgId, data.ToBytes()),
-            requestInfo.PermAuthKeyId);
+            GetQueueKey(requestInfo.PermAuthKeyId, requestInfo.AuthKeyId));
 
         return Task.CompletedTask;
     }
@@ -99,7 +99,7 @@ public class QueuedObjectMessageSender(
         {
             DataObject = rpcResult
         },
-            permAuthKeyId);
+            GetQueueKey(permAuthKeyId, tempAuthKeyId));
 
         return Task.CompletedTask;
     }
@@ -114,10 +114,14 @@ public class QueuedObjectMessageSender(
         sessionMessageQueueProcessor.Enqueue(
             new DataResultResponseWithUserIdReceivedEvent(requestInfo.ConnectionId, requestInfo.AuthKeyId, requestInfo.SessionId, requestInfo.ReqMsgId, rpcResult.ToBytes(), userId, authKeyId,
                 permAuthKeyId),
-            requestInfo.PermAuthKeyId);
+            GetQueueKey(requestInfo.PermAuthKeyId, requestInfo.AuthKeyId));
 
         return Task.CompletedTask;
     }
+
+    // Keys not bound to a perm auth key have PermAuthKeyId 0: their responses must not all share queue 0
+    private static long GetQueueKey(long permAuthKeyId, long authKeyId) =>
+        permAuthKeyId != 0 ? permAuthKeyId : authKeyId;
 
     private TRpcResult CreateRpcResult<TData>(long reqMsgId, TData data) where TData : IObject
     {

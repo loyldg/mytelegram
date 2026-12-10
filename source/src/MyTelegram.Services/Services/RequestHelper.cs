@@ -3,12 +3,17 @@
 namespace MyTelegram.Services.Services;
 
 public class RequestHelper(
-    IScheduleAppService scheduleAppService,
     IEventBus eventBus
 ) : IRequestHelper, ISingletonDependency
 {
-    private readonly ConcurrentDictionary<(long AuthKeyId, long ReqMsgId), byte> _requestMessageIds = [];
-    private readonly int _duplicateRequestIntervalSeconds = 300;
+    // Request key -> Environment.TickCount64 when the duplicate check of the request ends.
+    // Expired entries are removed by a sweep: a timer closure per request (kept for 300 seconds, also after the
+    // request was released) cost an allocation and a timer slot for every command.
+    private readonly ConcurrentDictionary<(long AuthKeyId, long ReqMsgId), long> _requestMessageIds = [];
+    private const long DuplicateRequestIntervalMilliseconds = 300_000;
+    private const long SweepIntervalMilliseconds = 10_000;
+    private long _lastSweepAt = Environment.TickCount64;
+
     /// <summary>
     ///     Check for duplicate requests within 300 seconds
     /// </summary>
@@ -20,22 +25,19 @@ public class RequestHelper(
         // The perm auth key stays the same when the client binds a new temp auth key and resends the request.
         var authKeyId = requestInfo.PermAuthKeyId != 0 ? requestInfo.PermAuthKeyId : requestInfo.AuthKeyId;
         var key = (authKeyId, requestInfo.ReqMsgId);
-        if (_requestMessageIds.ContainsKey(key))
-        {
-            await eventBus.PublishAsync(new DuplicateCommandEvent(requestInfo.PermAuthKeyId, requestInfo.UserId,
-                requestInfo.ReqMsgId));
+        var now = Environment.TickCount64;
+        SweepIfNeeded(now);
 
-            return false;
+        var expiresAt = now + DuplicateRequestIntervalMilliseconds;
+        if (_requestMessageIds.TryAdd(key, expiresAt))
+        {
+            return true;
         }
 
-        if (_requestMessageIds.TryAdd(key, 0))
+        // An expired entry not swept yet is not a duplicate
+        if (_requestMessageIds.TryGetValue(key, out var existingExpiresAt) && existingExpiresAt <= now &&
+            _requestMessageIds.TryUpdate(key, expiresAt, existingExpiresAt))
         {
-            scheduleAppService.Execute(() =>
-                {
-                    _requestMessageIds.TryRemove(key, out _);
-                },
-                TimeSpan.FromSeconds(_duplicateRequestIntervalSeconds));
-
             return true;
         }
 
@@ -49,5 +51,23 @@ public class RequestHelper(
     {
         var authKeyId = requestInfo.PermAuthKeyId != 0 ? requestInfo.PermAuthKeyId : requestInfo.AuthKeyId;
         _requestMessageIds.TryRemove((authKeyId, requestInfo.ReqMsgId), out _);
+    }
+
+    private void SweepIfNeeded(long now)
+    {
+        var lastSweepAt = Interlocked.Read(ref _lastSweepAt);
+        if (now - lastSweepAt < SweepIntervalMilliseconds ||
+            Interlocked.CompareExchange(ref _lastSweepAt, now, lastSweepAt) != lastSweepAt)
+        {
+            return;
+        }
+
+        foreach (var kv in _requestMessageIds)
+        {
+            if (kv.Value <= now)
+            {
+                _requestMessageIds.TryRemove(kv);
+            }
+        }
     }
 }

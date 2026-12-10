@@ -37,7 +37,13 @@ public interface ILanguageCacheService
 public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<LanguageCacheService> logger) : ILanguageCacheService, ISingletonDependency
 {
     private FrozenDictionary<string, FrozenDictionary<string, ILanguageReadModel>> _languageReadModels = new Dictionary<string, FrozenDictionary<string, ILanguageReadModel>>().ToFrozenDictionary();
-    private FrozenDictionary<string, Dictionary<string, LanguageTextItem>> _languageTexts = new Dictionary<string, Dictionary<string, LanguageTextItem>>().ToFrozenDictionary();
+    // Immutable snapshots replaced as a whole: requests read and enumerate them without locks while an admin
+    // deletes a text.
+    private volatile FrozenDictionary<string, FrozenDictionary<string, LanguageTextItem>> _languageTexts =
+        FrozenDictionary<string, FrozenDictionary<string, LanguageTextItem>>.Empty;
+    private readonly SemaphoreSlim _loadLanguagesLock = new(1, 1);
+    private readonly SemaphoreSlim _loadLanguageTextsLock = new(1, 1);
+    private readonly Lock _languageTextsWriteLock = new();
 
     public async Task LoadAllLanguagesAsync()
     {
@@ -64,7 +70,7 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
                     OtherValue = v.OtherValue
                 })
             .ToFrozenDictionary(k => GetLanguageTextKey(k.Key.LanguageCode, k.Key.Platform, false),
-                v => v.ToDictionary(k1 => k1.Key, v1 => v1));
+                v => v.ToFrozenDictionary(k1 => k1.Key, v1 => v1));
         sw.Stop();
         logger.LanguageTextsLoaded(languageTexts.Count, sw.Elapsed);
     }
@@ -108,7 +114,19 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
     {
         if (_languageReadModels.Count == 0)
         {
-            await LoadAllLanguagesAsync();
+            // Concurrent first requests load the languages once
+            await _loadLanguagesLock.WaitAsync();
+            try
+            {
+                if (_languageReadModels.Count == 0)
+                {
+                    await LoadAllLanguagesAsync();
+                }
+            }
+            finally
+            {
+                _loadLanguagesLock.Release();
+            }
         }
 
         if (_languageReadModels.TryGetValue(languagePack, out var languages))
@@ -124,7 +142,19 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
     {
         if (_languageTexts.Count == 0)
         {
-            await LoadAllLanguageTextAsync();
+            // Concurrent first requests load the texts once
+            await _loadLanguageTextsLock.WaitAsync();
+            try
+            {
+                if (_languageTexts.Count == 0)
+                {
+                    await LoadAllLanguageTextAsync();
+                }
+            }
+            finally
+            {
+                _loadLanguageTextsLock.Release();
+            }
         }
         var key = GetLanguageTextKey(languageCode, languagePack);
 
@@ -154,10 +184,19 @@ public class LanguageCacheService(IQueryProcessor queryProcessor, ILogger<Langua
     public Task DeleteLanguageTextAsync(string languageCode, string languagePack, string key)
     {
         var languageKey = GetLanguageTextKey(languageCode, languagePack);
-        if (_languageTexts.TryGetValue(languageKey, out var texts))
+        lock (_languageTextsWriteLock)
         {
-            texts.Remove(key);
-            logger.LogInformation("Language text deleted, languageCode: {Code}, platform: {Platform}, key: {Key}", languageCode, languagePack, key);
+            var languageTexts = _languageTexts;
+            if (languageTexts.TryGetValue(languageKey, out var texts) && texts.ContainsKey(key))
+            {
+                var newTexts = texts.Where(p => p.Key != key).ToFrozenDictionary();
+                _languageTexts = languageTexts
+                    .Select(p => p.Key == languageKey
+                        ? new KeyValuePair<string, FrozenDictionary<string, LanguageTextItem>>(p.Key, newTexts)
+                        : p)
+                    .ToFrozenDictionary();
+                logger.LogInformation("Language text deleted, languageCode: {Code}, platform: {Platform}, key: {Key}", languageCode, languagePack, key);
+            }
         }
 
         return Task.CompletedTask;
