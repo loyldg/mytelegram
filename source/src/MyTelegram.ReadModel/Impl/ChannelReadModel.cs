@@ -87,7 +87,8 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
     {
         if (domainEvent.AggregateEvent.IsNewAdmin)
         {
-            AdminList.Add(new ChatAdmin(domainEvent.AggregateEvent.PromotedBy, domainEvent.AggregateEvent.CanEdit, domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.AdminRights, domainEvent.AggregateEvent.Rank));
+            // Replaced instead of changed in place: cached instances are read concurrently
+            AdminList = [.. AdminList, new ChatAdmin(domainEvent.AggregateEvent.PromotedBy, domainEvent.AggregateEvent.CanEdit, domainEvent.AggregateEvent.UserId, domainEvent.AggregateEvent.AdminRights, domainEvent.AggregateEvent.Rank)];
         }
         else
         {
@@ -100,7 +101,7 @@ public class ChannelReadModel : ReadModelBase, IChannelReadModel,
 
         if (domainEvent.AggregateEvent.RemoveAdminFromList)
         {
-            AdminList.RemoveAll(p => p.UserId == domainEvent.AggregateEvent.UserId);
+            AdminList = AdminList.Where(p => p.UserId != domainEvent.AggregateEvent.UserId).ToList();
         }
 
         //var admin = AdminList.FirstOrDefault(p => p.UserId == domainEvent.AggregateEvent.UserId);

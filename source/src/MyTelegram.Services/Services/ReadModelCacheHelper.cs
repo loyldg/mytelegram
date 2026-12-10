@@ -16,14 +16,17 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
 
     private static readonly ConcurrentDictionary<string, HashSet<TKey>> SharedReadModelIds = new(StringComparer.Ordinal);
     private static readonly object SharedSyncLock = new();
+    private static readonly Dictionary<TKey, string> SharedKeyToReadModelId = new();
 
     private readonly MemoryCache _cache;
     private readonly ConcurrentDictionary<string, HashSet<TKey>> _readModelIds;
+    private readonly Dictionary<TKey, string> _keyToReadModelId;
+    private readonly ConcurrentDictionary<TKey, Lazy<Task<TReadModel?>>> _loading = new();
     private readonly object _syncLock;
     private readonly TimeSpan _slidingExpiration;
 
     public ReadModelCacheHelper()
-        : this(SharedCache, SharedReadModelIds, SharedSyncLock, DefaultSlidingExpiration)
+        : this(SharedCache, SharedReadModelIds, SharedKeyToReadModelId, SharedSyncLock, DefaultSlidingExpiration)
     {
     }
 
@@ -35,6 +38,7 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
                 CompactionPercentage = 0.2
             }),
             new ConcurrentDictionary<string, HashSet<TKey>>(StringComparer.Ordinal),
+            new Dictionary<TKey, string>(),
             new object(),
             slidingExpiration ?? DefaultSlidingExpiration)
     {
@@ -43,11 +47,13 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
     private ReadModelCacheHelper(
         MemoryCache cache,
         ConcurrentDictionary<string, HashSet<TKey>> readModelIds,
+        Dictionary<TKey, string> keyToReadModelId,
         object syncLock,
         TimeSpan slidingExpiration)
     {
         _cache = cache;
         _readModelIds = readModelIds;
+        _keyToReadModelId = keyToReadModelId;
         _syncLock = syncLock;
         _slidingExpiration = slidingExpiration;
     }
@@ -59,7 +65,18 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
             return readModel;
         }
 
-        readModel = await createFactory().ConfigureAwait(false);
+        // Single flight: concurrent misses of the same key (a popular channel after it expired) share one load
+        var load = new Lazy<Task<TReadModel?>>(createFactory, LazyThreadSafetyMode.ExecutionAndPublication);
+        var sharedLoad = _loading.GetOrAdd(id, load);
+        try
+        {
+            readModel = await sharedLoad.Value.ConfigureAwait(false);
+        }
+        finally
+        {
+            _loading.TryRemove(new KeyValuePair<TKey, Lazy<Task<TReadModel?>>>(id, sharedLoad));
+        }
+
         if (readModel == null)
         {
             return readModel;
@@ -112,6 +129,20 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
         }
     }
 
+    public TReadModel AddIfNotExists(TKey id, string readModelId, TReadModel readModel)
+    {
+        lock (_syncLock)
+        {
+            if (_cache.TryGetValue(id, out TReadModel? existing) && existing != null)
+            {
+                return existing;
+            }
+
+            AddCore(id, readModelId, readModel);
+            return readModel;
+        }
+    }
+
     public void Remove(string readModelId)
     {
         lock (_syncLock)
@@ -120,6 +151,7 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
             {
                 foreach (var key in keys)
                 {
+                    _keyToReadModelId.Remove(key);
                     _cache.Remove(key);
                 }
             }
@@ -138,6 +170,21 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
 
     private void AddCore(TKey id, string readModelId, TReadModel readModel)
     {
+        // Replacing an entry does not run the eviction callback (EvictionReason.Replaced): when the key was indexed
+        // under another read model id, that index entry is removed here, otherwise it would never be removed.
+        if (_keyToReadModelId.TryGetValue(id, out var previousReadModelId) &&
+            !string.Equals(previousReadModelId, readModelId, StringComparison.Ordinal) &&
+            _readModelIds.TryGetValue(previousReadModelId, out var previousKeys))
+        {
+            previousKeys.Remove(id);
+            if (previousKeys.Count == 0)
+            {
+                _readModelIds.TryRemove(previousReadModelId, out _);
+            }
+        }
+
+        _keyToReadModelId[id] = readModelId;
+
         var entryOptions = new MemoryCacheEntryOptions
         {
             Size = 1,
@@ -156,6 +203,12 @@ public class ReadModelCacheHelper<TReadModel, TKey> : IReadModelCacheHelper<TRea
                 if (_cache.TryGetValue(typedKey, out _))
                 {
                     return;
+                }
+
+                if (_keyToReadModelId.TryGetValue(typedKey, out var indexedReadModelId) &&
+                    string.Equals(indexedReadModelId, readModelId, StringComparison.Ordinal))
+                {
+                    _keyToReadModelId.Remove(typedKey);
                 }
 
                 if (_readModelIds.TryGetValue(readModelId, out var existingKeys))

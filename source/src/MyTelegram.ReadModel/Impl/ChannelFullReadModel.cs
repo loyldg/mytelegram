@@ -81,11 +81,14 @@ public class ChannelFullReadModel : ReadModelBase, IChannelFullReadModel,
         if (domainEvent.AggregateEvent.Pinned)
         {
             PinnedMsgId = domainEvent.AggregateEvent.PinnedMsgId;
-            PinnedMsgIdList.Add(PinnedMsgId.Value);
+            // Replaced instead of changed in place: cached instances are read concurrently
+            PinnedMsgIdList = [.. PinnedMsgIdList, PinnedMsgId.Value];
         }
         else
         {
-            PinnedMsgIdList.Remove(domainEvent.AggregateEvent.PinnedMsgId);
+            var pinnedMsgIdList = PinnedMsgIdList.ToList();
+            pinnedMsgIdList.Remove(domainEvent.AggregateEvent.PinnedMsgId);
+            PinnedMsgIdList = pinnedMsgIdList;
             PinnedMsgId = PinnedMsgIdList.LastOrDefault();
         }
 

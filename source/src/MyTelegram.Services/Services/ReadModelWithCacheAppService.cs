@@ -66,8 +66,9 @@ public abstract class ReadModelWithCacheAppService<TReadModel, TKey>(IReadModelC
                 {
                     continue;
                 }
-                readModels.TryAdd(GetReadModelKey(readModel), readModel);
-                cacheHelper.Add(GetReadModelKey(readModel), GetReadModelId(readModel), readModel);
+                // A concurrently cached instance may already contain newer updates than the database result
+                var cachedReadModel = cacheHelper.AddIfNotExists(GetReadModelKey(readModel), GetReadModelId(readModel), readModel);
+                readModels.TryAdd(GetReadModelKey(readModel), cachedReadModel);
                 idsNotExistInCache.Remove(GetReadModelKey(readModel));
             }
 

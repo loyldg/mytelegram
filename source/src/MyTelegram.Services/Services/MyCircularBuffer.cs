@@ -30,9 +30,12 @@ public class MyCircularBuffer<T> : IEnumerable<T>
         }
     }
 
-    public T GetFirstItem()
+    /// <summary>
+    /// The oldest item, default when the buffer is empty.
+    /// </summary>
+    public T? GetFirstItem()
     {
-        return _buffer[0];
+        return _start == _end ? default : _buffer[_start];
     }
 
     public void Put(T item)

@@ -1,7 +1,6 @@
 ﻿using EventFlow.Configuration;
 using EventFlow.Configuration.Cancellation;
 using EventFlow.Core;
-using EventFlow.Jobs;
 using EventFlow.ReadStores;
 using EventFlow.Subscribers;
 
@@ -9,7 +8,7 @@ namespace MyTelegram.Services.Services;
 
 public class MyDomainEventPublisher(
     IDispatchToEventSubscribers dispatchToEventSubscribers,
-    IJobScheduler jobScheduler,
+    ILogger<MyDomainEventPublisher> logger,
     IServiceProvider serviceProvider,
     IEventFlowConfiguration eventFlowConfiguration,
     IEnumerable<ISubscribeSynchronousToAll> subscribeSynchronousToAlls,
@@ -124,15 +123,42 @@ public class MyDomainEventPublisher(
     }
 
     private async Task PublishToAsynchronousSubscribersAsync(
-        IEnumerable<IDomainEvent> domainEvents,
+        IReadOnlyCollection<IDomainEvent> domainEvents,
         CancellationToken cancellationToken)
     {
-        if (eventFlowConfiguration.IsAsynchronousSubscribersEnabled)
+        if (!eventFlowConfiguration.IsAsynchronousSubscribersEnabled || domainEvents.Count == 0)
         {
-            await Task.WhenAll(domainEvents.Select(
-                    d => jobScheduler.ScheduleNowAsync(
-                        DispatchToAsynchronousEventSubscribersJob.Create(d, serviceProvider), cancellationToken)))
+            return;
+        }
+
+        // The subscribers are dispatched in process. Scheduling a DispatchToAsynchronousEventSubscribersJob on the
+        // InstantJobScheduler did the same after serializing the event and the job to JSON and deserializing both
+        // again, for every committed event even without asynchronous subscribers.
+        if (domainEvents.Count == 1)
+        {
+            await DispatchToAsynchronousSubscribersAsync(domainEvents.First(), cancellationToken).ConfigureAwait(false);
+            return;
+        }
+
+        await Task.WhenAll(domainEvents.Select(d => DispatchToAsynchronousSubscribersAsync(d, cancellationToken)))
+            .ConfigureAwait(false);
+    }
+
+    private async Task DispatchToAsynchronousSubscribersAsync(IDomainEvent domainEvent,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await dispatchToEventSubscribers.DispatchToAsynchronousSubscribersAsync(domainEvent, cancellationToken)
                 .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Same contract as the job scheduler: a failing asynchronous subscriber does not fail the command.
+            if (!ex.IsLogged())
+            {
+                logger.LogError(ex, "Asynchronous subscribers of {EventType} failed", domainEvent.EventType.Name);
+            }
         }
     }
 }
