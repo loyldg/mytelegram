@@ -55,6 +55,17 @@ public sealed class EventBusRedisOptions
 
     public int RetryCount { get; set; } = 3;
 
+    /// <summary>
+    /// Events handled at the same time. A slow handler holds one worker instead of the whole consumer.
+    /// </summary>
+    public int ConsumerConcurrency { get; set; } = 16;
+
+    /// <summary>
+    /// Deliveries (first delivery and reclaims) of a failing event before it is moved to the dead letter stream
+    /// ({stream}:dlq) and acknowledged.
+    /// </summary>
+    public int MaxDeliveryAttempts { get; set; } = 5;
+
     public int ClaimIntervalMilliseconds { get; set; } = 10000;
 
     public int ClaimMinIdleMilliseconds { get; set; } = 30000;

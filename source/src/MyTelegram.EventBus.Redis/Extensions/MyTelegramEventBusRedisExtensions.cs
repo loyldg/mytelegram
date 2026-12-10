@@ -7,7 +7,9 @@ public static class MyTelegramEventBusRedisExtensions
 {
     public static IServiceCollection AddMyTelegramRedisEventBus(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<EventBusRedisOptions>();
+        // Settings are read from EventBus:Redis (all optional, the defaults of EventBusRedisOptions apply)
+        services.AddOptions<EventBusRedisOptions>()
+            .Bind(configuration.GetSection("EventBus:Redis"));
         services.AddOptions<EventBusOptions>()
             .Bind(configuration.GetRequiredSection("EventBus"))
             ;

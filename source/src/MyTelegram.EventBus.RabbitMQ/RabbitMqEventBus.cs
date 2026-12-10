@@ -26,6 +26,12 @@ public sealed class RabbitMqEventBus(
     private static readonly CreateChannelOptions PublishChannelOptions = new(
         publisherConfirmationsEnabled: true,
         publisherConfirmationTrackingEnabled: true);
+
+    // Transient messages (requests, responses, file chunks) are not persisted either: waiting for the broker
+    // confirmation of each of them only adds a round trip while a pooled channel is held.
+    private static readonly CreateChannelOptions TransientPublishChannelOptions = new(
+        publisherConfirmationsEnabled: false,
+        publisherConfirmationTrackingEnabled: false);
     private static readonly BasicProperties PersistentProperties = new()
     {
         DeliveryMode = DeliveryModes.Persistent
@@ -51,8 +57,8 @@ public sealed class RabbitMqEventBus(
         "UploadDataReceivedEvent"
     ], StringComparer.Ordinal);
 
-    private readonly ConcurrentBag<IChannel> _publishChannels = new();
-    private readonly SemaphoreSlim _publishChannelPoolLimiter = new(MaxPooledPublishChannels, MaxPooledPublishChannels);
+    private readonly PublishChannelPool _confirmedPool = new(PublishChannelOptions);
+    private readonly PublishChannelPool _transientPool = new(TransientPublishChannelOptions);
     private readonly SemaphoreSlim _consumerAckLock = new(1, 1);
 
     private readonly ResiliencePipeline _pipeline = CreateResiliencePipeline(Math.Max(options.Value.RetryCount, 3));
@@ -80,13 +86,15 @@ public sealed class RabbitMqEventBus(
         rabbitMqSerializer.Serialize(writer, eventData);
         var body = writer.WrittenMemory;
 
-        var properties = TransientRoutingKeys.Contains(routingKey)
+        var isTransient = TransientRoutingKeys.Contains(routingKey);
+        var properties = isTransient
             ? TransientProperties
             : PersistentProperties;
+        var pool = isTransient ? _transientPool : _confirmedPool;
 
         await _pipeline.ExecuteAsync(async ct =>
         {
-            var channel = await RentPublishChannelAsync(ct).ConfigureAwait(false);
+            var channel = await RentPublishChannelAsync(pool, ct).ConfigureAwait(false);
             var channelUsable = false;
             try
             {
@@ -107,17 +115,17 @@ public sealed class RabbitMqEventBus(
             }
             finally
             {
-                await ReturnPublishChannelAsync(channel, channelUsable).ConfigureAwait(false);
+                await ReturnPublishChannelAsync(pool, channel, channelUsable).ConfigureAwait(false);
             }
         }).ConfigureAwait(false);
     }
 
-    private async Task<IChannel> RentPublishChannelAsync(CancellationToken cancellationToken)
+    private async Task<IChannel> RentPublishChannelAsync(PublishChannelPool pool, CancellationToken cancellationToken)
     {
-        await _publishChannelPoolLimiter.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await pool.Limiter.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            while (_publishChannels.TryTake(out var pooledChannel))
+            while (pool.Channels.TryTake(out var pooledChannel))
             {
                 if (pooledChannel.IsOpen)
                 {
@@ -133,7 +141,7 @@ public sealed class RabbitMqEventBus(
                 throw new BrokerUnreachableException(new InvalidOperationException("RabbitMQ connection is not open"));
             }
 
-            var channel = await connection.CreateChannelAsync(PublishChannelOptions, cancellationToken).ConfigureAwait(false);
+            var channel = await connection.CreateChannelAsync(pool.Options, cancellationToken).ConfigureAwait(false);
             await channel.ExchangeDeclareAsync(
                 exchange: ExchangeName,
                 type: "direct",
@@ -144,19 +152,19 @@ public sealed class RabbitMqEventBus(
         }
         catch
         {
-            _publishChannelPoolLimiter.Release();
+            pool.Limiter.Release();
             throw;
         }
     }
 
-    private async Task ReturnPublishChannelAsync(IChannel channel, bool usable)
+    private static async Task ReturnPublishChannelAsync(PublishChannelPool pool, IChannel channel, bool usable)
     {
         try
         {
             // A channel is not thread safe; it is used by one publish at a time and returned afterwards.
             if (usable && channel.IsOpen)
             {
-                _publishChannels.Add(channel);
+                pool.Channels.Add(channel);
                 return;
             }
 
@@ -164,8 +172,15 @@ public sealed class RabbitMqEventBus(
         }
         finally
         {
-            _publishChannelPoolLimiter.Release();
+            pool.Limiter.Release();
         }
+    }
+
+    private sealed class PublishChannelPool(CreateChannelOptions options)
+    {
+        public CreateChannelOptions Options { get; } = options;
+        public ConcurrentBag<IChannel> Channels { get; } = new();
+        public SemaphoreSlim Limiter { get; } = new(MaxPooledPublishChannels, MaxPooledPublishChannels);
     }
 
     public void Dispose()
@@ -173,12 +188,17 @@ public sealed class RabbitMqEventBus(
         _startupCts?.Cancel();
         _startupCts?.Dispose();
         _consumerChannel?.Dispose();
-        while (_publishChannels.TryTake(out var ch))
+        foreach (var pool in new[] { _confirmedPool, _transientPool })
         {
-            ch.Dispose();
+            while (pool.Channels.TryTake(out var ch))
+            {
+                ch.Dispose();
+            }
+
+            pool.Limiter.Dispose();
         }
+
         _rabbitMQConnection?.Dispose();
-        _publishChannelPoolLimiter.Dispose();
         _consumerAckLock.Dispose();
     }
 
@@ -350,6 +370,7 @@ public sealed class RabbitMqEventBus(
                 _rabbitMQConnection = await connectionFactory.CreateConnectionAsync(ct).ConfigureAwait(false);
                 if (!_rabbitMQConnection.IsOpen)
                 {
+                    await CleanupFailedStartAsync().ConfigureAwait(false);
                     await Task.Delay(2000, ct).ConfigureAwait(false);
                     continue;
                 }
@@ -455,7 +476,46 @@ public sealed class RabbitMqEventBus(
             catch (Exception ex)
             {
                 logger.RabbitMqConnectionStartFailed(ex);
+                // The next attempt creates a new connection: release what this attempt created, otherwise every
+                // retry leaks a connection, a channel and the delivery workers waiting on the old queue.
+                await CleanupFailedStartAsync().ConfigureAwait(false);
                 await Task.Delay(2000, ct).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task CleanupFailedStartAsync()
+    {
+        _deliveryChannel?.Writer.TryComplete();
+        _deliveryChannel = null;
+        _workerTasks = [];
+        _consumerTag = null;
+
+        var consumerChannel = _consumerChannel;
+        _consumerChannel = null;
+        if (consumerChannel != null)
+        {
+            try
+            {
+                await consumerChannel.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                logger.RabbitMqConsumerChannelError(ex);
+            }
+        }
+
+        var connection = _rabbitMQConnection;
+        _rabbitMQConnection = null;
+        if (connection != null)
+        {
+            try
+            {
+                await connection.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                logger.RabbitMqConsumerChannelError(ex);
             }
         }
     }

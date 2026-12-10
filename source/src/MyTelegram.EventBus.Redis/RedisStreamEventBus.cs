@@ -43,6 +43,13 @@ public sealed class RedisStreamEventBus(
 
     private bool _started;
 
+    // Bounds the events handled concurrently; the read loop waits for a free worker before dispatching an entry.
+    private SemaphoreSlim? _workerLimiter;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Task, byte> _inFlightTasks = new();
+    // Failed deliveries per message id (this consumer), used to dead-letter poison messages.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _failedDeliveries =
+        new(StringComparer.Ordinal);
+
     private IReadOnlyDictionary<string, string> _streamToEventType =
         new Dictionary<string, string>();
 
@@ -127,6 +134,8 @@ public sealed class RedisStreamEventBus(
         }
 
         BuildStreamMap();
+        var concurrency = Math.Clamp(_options.ConsumerConcurrency, 1, 256);
+        _workerLimiter = new SemaphoreSlim(concurrency, concurrency);
 
         if (_subscriptionInfo.EventTypes.Count == 0)
         {
@@ -577,20 +586,36 @@ public sealed class RedisStreamEventBus(
                 continue;
             }
 
-            var success = false;
+            // Handled by a worker: one slow handler no longer stops the consumption of every stream.
+            // The entry is acknowledged by its worker as soon as it was handled.
+            var limiter = _workerLimiter!;
+            await limiter.WaitAsync(cancellationToken);
+            var task = HandleEntryAsync(streamName, eventType, entry, limiter, cancellationToken);
+            _inFlightTasks.TryAdd(task, 0);
+            _ = task.ContinueWith(
+                static (t, state) => ((System.Collections.Concurrent.ConcurrentDictionary<Task, byte>)state!).TryRemove(t, out _),
+                _inFlightTasks, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        }
+    }
 
+    private async Task HandleEntryAsync(string streamName,
+        string eventType,
+        StreamEntry entry,
+        SemaphoreSlim limiter,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Yield();
+            var success = false;
             try
             {
-                success =
-                    await ProcessEventAsync(
-                        eventType,
-                        entry,
-                        cancellationToken);
+                success = await ProcessEventAsync(eventType, entry, cancellationToken);
             }
             catch (OperationCanceledException)
                 when (cancellationToken.IsCancellationRequested)
             {
-                throw;
+                return;
             }
             catch (Exception ex)
             {
@@ -601,23 +626,56 @@ public sealed class RedisStreamEventBus(
                     entry.Id);
             }
 
-            if (!success)
+            if (success)
             {
-                continue;
+                _failedDeliveries.TryRemove(entry.Id.ToString(), out _);
+                await AcknowledgeAsync(streamName, [entry.Id]);
             }
-
-            if (!acknowledgements.TryGetValue(
-                    streamName,
-                    out var ids))
+            else
             {
-                ids = [];
-                acknowledgements.Add(
-                    streamName,
-                    ids);
+                // Left pending, reclaimed later (and dead-lettered after MaxDeliveryAttempts)
+                _failedDeliveries.AddOrUpdate(entry.Id.ToString(), 1, static (_, count) => count + 1);
             }
-
-            ids.Add(entry.Id);
         }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                ex,
+                "Failed to acknowledge Redis Stream event. Stream={Stream}, MessageId={MessageId}",
+                streamName,
+                entry.Id);
+        }
+        finally
+        {
+            limiter.Release();
+        }
+    }
+
+    /// <summary>
+    /// Returns true when the entry failed too often: it is copied to the dead letter stream and acknowledged.
+    /// </summary>
+    private async Task<bool> DeadLetterIfExhaustedAsync(IDatabase database, string streamName, StreamEntry entry)
+    {
+        var id = entry.Id.ToString();
+        if (!_failedDeliveries.TryGetValue(id, out var failures) ||
+            failures < Math.Max(_options.MaxDeliveryAttempts, 1))
+        {
+            return false;
+        }
+
+        await database.StreamAddAsync($"{streamName}:dlq", entry.Values,
+            maxLength: _options.MaxStreamLength > 0 ? _options.MaxStreamLength : null,
+            useApproximateMaxLength: true);
+        await AcknowledgeAsync(streamName, [entry.Id]);
+        _failedDeliveries.TryRemove(id, out _);
+
+        logger.LogError(
+            "Redis Stream event moved to the dead letter stream after {Attempts} failed deliveries. Stream={Stream}, MessageId={MessageId}",
+            failures,
+            streamName,
+            entry.Id);
+
+        return true;
     }
 
     private async Task<bool> ProcessEventAsync(
@@ -955,6 +1013,11 @@ public sealed class RedisStreamEventBus(
                     continue;
                 }
 
+                if (await DeadLetterIfExhaustedAsync(database, streamName, entry))
+                {
+                    continue;
+                }
+
                 var success = false;
 
                 try
@@ -981,8 +1044,13 @@ public sealed class RedisStreamEventBus(
 
                 if (success)
                 {
+                    _failedDeliveries.TryRemove(entry.Id.ToString(), out _);
                     acknowledgementIds.Add(
                         entry.Id);
+                }
+                else
+                {
+                    _failedDeliveries.AddOrUpdate(entry.Id.ToString(), 1, static (_, count) => count + 1);
                 }
             }
 
@@ -1245,7 +1313,7 @@ public sealed class RedisStreamEventBus(
                 _cleanupTask
             };
 
-        foreach (var task in tasks)
+        foreach (var task in tasks.Concat(_inFlightTasks.Keys))
         {
             if (task is null)
             {
