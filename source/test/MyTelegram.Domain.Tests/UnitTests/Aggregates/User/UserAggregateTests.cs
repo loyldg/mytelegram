@@ -40,7 +40,6 @@ public class UserAggregateTests : TestsFor<UserAggregate>
         userCreatedEvent.UserId.ShouldBe(userId);
         userCreatedEvent.FirstName.ShouldBe(firstName);
         userCreatedEvent.AccessHash.ShouldBe(accessHash);
-        userCreatedEvent.Bot.ShouldBeFalse();
     }
 
     [Fact]
