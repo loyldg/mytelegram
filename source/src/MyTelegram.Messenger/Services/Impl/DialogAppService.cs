@@ -182,12 +182,26 @@ public class DialogAppService(
             {
                 case PeerType.Channel:
                     channelIds.Add(messageReadModel.ToPeerId);
-                    channelIds.Add(messageReadModel.SenderPeerId);
+                    // The sender of a channel message is a user, or a channel when sent as a channel
+                    if (peerHelper.IsChannelPeer(messageReadModel.SenderPeerId))
+                    {
+                        channelIds.Add(messageReadModel.SenderPeerId);
+                    }
+                    else if (messageReadModel.SenderPeerId != 0)
+                    {
+                        userIds.Add(messageReadModel.SenderPeerId);
+                    }
+
+                    if (messageReadModel.SenderUserId != 0)
+                    {
+                        userIds.Add(messageReadModel.SenderUserId);
+                    }
                     break;
 
                 case PeerType.User:
                     userIds.Add(messageReadModel.ToPeerId);
-                    channelIds.Add(messageReadModel.SenderUserId);
+                    // The sender is a user: it was added to the channel ids, so its user was never loaded
+                    userIds.Add(messageReadModel.SenderUserId);
                     break;
             }
 
