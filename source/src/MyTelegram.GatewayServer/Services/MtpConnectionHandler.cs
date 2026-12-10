@@ -13,6 +13,12 @@ public sealed class MtpConnectionHandler(
     private static readonly TimeSpan FirstPacketTimeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan HalfCloseDrainTimeout = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan WorkerStopTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// MTProto clients send pings (ping_delay_disconnect is at most a few minutes), a connection without any
+    /// received byte for this long is considered dead.
+    /// </summary>
+    internal static readonly TimeSpan IdleReadTimeout = TimeSpan.FromMinutes(5);
     private const int OutboundFlushBatchThresholdBytes = 64 * 1024;
 
     public override async Task OnConnectedAsync(
@@ -76,16 +82,9 @@ public sealed class MtpConnectionHandler(
             connection.ConnectionId,
             clientData);
 
-        var connectionClosedRegistration =
-            connection.ConnectionClosed.Register(() =>
-            {
-                OnConnectionClosed(
-                    connection,
-                    clientData,
-                    connectionTypeFeature,
-                    remoteEndPoint);
-            });
-
+        // ConnectionClosed only cancels the workers (linked token below). The client is removed after the workers
+        // stopped: removing it from the ConnectionClosed callback raced with the receive loop, which could still
+        // register an auth key id that was then never reported as disconnected.
         try
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(
@@ -139,8 +138,6 @@ public sealed class MtpConnectionHandler(
         }
         finally
         {
-            await connectionClosedRegistration.DisposeAsync();
-            // Ensure deterministic cleanup even if Kestrel fires ConnectionClosed after registration disposal.
             OnConnectionClosed(
                 connection,
                 clientData,
@@ -193,11 +190,13 @@ public sealed class MtpConnectionHandler(
     {
         // The workers are cancelled already. The pipes are completed only after they stopped: a PipeReader/PipeWriter
         // must not be completed while another thread is still reading from or writing to it.
+        var workersStopped = false;
         try
         {
             await Task.WhenAll(tasks)
                 .WaitAsync(WorkerStopTimeout)
                 .ConfigureAwait(false);
+            workersStopped = true;
         }
         catch (TimeoutException)
         {
@@ -222,8 +221,24 @@ public sealed class MtpConnectionHandler(
         }
         finally
         {
-            await CompletePipesAsync(connection).ConfigureAwait(false);
-            clientData.CompleteAndDrainOutboundQueue();
+            workersStopped |= tasks.All(t => t.IsCompleted);
+            if (workersStopped)
+            {
+                await CompletePipesAsync(connection).ConfigureAwait(false);
+                clientData.CompleteAndDrainOutboundQueue();
+            }
+            else
+            {
+                // The outbound queue has a single reader (the send loop) and the pipes must not be completed while
+                // a worker still uses them: no new items are accepted now, the rest is cleaned up once they stopped.
+                clientData.OutboundQueue.Writer.TryComplete();
+                connection.Abort();
+                _ = Task.WhenAll(tasks).ContinueWith(async _ =>
+                {
+                    await CompletePipesAsync(connection).ConfigureAwait(false);
+                    clientData.CompleteAndDrainOutboundQueue();
+                }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default).Unwrap();
+            }
         }
     }
 
@@ -261,6 +276,8 @@ public sealed class MtpConnectionHandler(
         var input = connection.Transport.Input;
         var firstPacketDeadlineTicks = Environment.TickCount64 + (long)FirstPacketTimeout.TotalMilliseconds;
         var peerCompleted = false;
+        // One token for all reads: CancelAfter restarts the timer before each read.
+        using var readTimeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         try
         {
@@ -278,16 +295,16 @@ public sealed class MtpConnectionHandler(
                             break;
                         }
 
-                        using var handshakeTimeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                        handshakeTimeoutCts.CancelAfter(TimeSpan.FromMilliseconds(remainingMs));
-                        result = await input.ReadAsync(handshakeTimeoutCts.Token).ConfigureAwait(false);
+                        readTimeoutCts.CancelAfter(TimeSpan.FromMilliseconds(remainingMs));
                     }
                     else
                     {
-                        result = await input.ReadAsync(
-                                cancellationToken)
-                            .ConfigureAwait(false);
+                        // A connection that sends nothing (not even pings) for this long is closed: it would otherwise
+                        // keep its socket and client data forever, for example after sending only the transport header.
+                        readTimeoutCts.CancelAfter(IdleReadTimeout);
                     }
+
+                    result = await input.ReadAsync(readTimeoutCts.Token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException)
                 {

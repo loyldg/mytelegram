@@ -39,6 +39,13 @@ public class ClientManager : IClientManager, ISingletonDependency
         if (clientData.AuthKeyIds.TryAdd(authKeyId, 0))
         {
             _authKeyIdToConnectionIds[authKeyId] = connectionId;
+
+            // The connection may have been removed while this message was processed: RemoveClient enumerated the
+            // auth key ids before this one was added, so the mapping would point to a closed connection forever.
+            if (!_clients.ContainsKey(connectionId))
+            {
+                _authKeyIdToConnectionIds.TryRemove(new KeyValuePair<long, string>(authKeyId, connectionId));
+            }
         }
     }
 

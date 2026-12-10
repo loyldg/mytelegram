@@ -103,7 +103,12 @@ public class WebSocketMiddleware(
         using var localCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var linkedToken = localCts.Token;
 
-        var pipe = new Pipe();
+        // The reader only consumes complete frames. With the default pause threshold (64 KB) a single larger frame
+        // (for example a 512 KB upload part) would pause the writer forever while the reader waits for the rest of it.
+        var pipe = new Pipe(new PipeOptions(
+            pauseWriterThreshold: MtpMessageParser.MaxBufferedFrameBytes,
+            resumeWriterThreshold: MtpMessageParser.MaxBufferedFrameBytes / 2,
+            useSynchronizationContext: false));
         var writeTask = WritePipeAsync(webSocket, pipe.Writer, linkedToken);
         var readTask = ReadPipeAsync(pipe.Reader, clientData, linkedToken);
         var processOutboundTask = ProcessOutboundQueueAsync(clientData, linkedToken);
@@ -111,8 +116,17 @@ public class WebSocketMiddleware(
 
         try
         {
-            // The receive side ends when the client disconnects or sends invalid data.
-            await Task.WhenAll(writeTask, readTask);
+            // The receive side ends when the client disconnects or sends invalid data. If the send loop stops
+            // (for example the socket failed while sending), the connection is closed as well instead of
+            // accepting requests whose responses can never be delivered.
+            var receiveTask = Task.WhenAll(writeTask, readTask);
+            var completedTask = await Task.WhenAny(receiveTask, processOutboundTask);
+            if (completedTask == processOutboundTask)
+            {
+                webSocket.Abort();
+            }
+
+            await receiveTask;
         }
         catch (Exception ex)
         {
@@ -120,7 +134,6 @@ public class WebSocketMiddleware(
         }
 
         _isWebSocketConnected = false;
-        clientManager.RemoveClient(clientData.ConnectionId);
         await localCts.CancelAsync();
         clientData.OutboundQueue.Writer.TryComplete();
 
@@ -140,6 +153,9 @@ public class WebSocketMiddleware(
             clientData.CompleteAndDrainOutboundQueue();
         }
 
+        // Removed only after the send loop stopped: the send loop registers auth key ids of responses, a mapping
+        // added after the removal would point to this closed connection forever.
+        clientManager.RemoveClient(clientData.ConnectionId);
         clientData.TransportState.QuickAck.Reset();
         // Connections that never sent an encrypted message are unknown to the session server and are not reported.
         foreach (var authKeyId in clientData.GetAuthKeyIdsToNotifyOnClose())
@@ -308,12 +324,15 @@ public class WebSocketMiddleware(
         CancellationToken cancellationToken)
     {
         const int minimumBufferSize = 8192 * 2;
+        // Same idle limit as the TCP transport, restarted before every receive.
+        using var idleCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         try
         {
             while (webSocket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
             {
                 var memory = writer.GetMemory(minimumBufferSize);
-                var receiveResult = await webSocket.ReceiveAsync(memory, cancellationToken);
+                idleCts.CancelAfter(MtpConnectionHandler.IdleReadTimeout);
+                var receiveResult = await webSocket.ReceiveAsync(memory, idleCts.Token);
                 if (receiveResult.MessageType == WebSocketMessageType.Close)
                 {
                     break;

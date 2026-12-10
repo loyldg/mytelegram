@@ -72,13 +72,26 @@ builder.Services.AddTransient<WebSocketMiddleware>();
 
 builder.WebHost.UseSockets(socketOptions =>
 {
+    // The MTProto parser consumes only complete frames: the transport pipe must buffer the largest accepted frame,
+    // with the default (1 MB) a larger frame pauses the socket reader while the parser waits for the rest of it.
+    socketOptions.MaxReadBufferSize = MtpMessageParser.MaxBufferedFrameBytes;
     socketOptions.CreateBoundListenSocket = endpoint =>
     {
         var socket = Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions.CreateDefaultBoundListenSocket(endpoint);
-        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Socket, System.Net.Sockets.SocketOptionName.KeepAlive, true);
-        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveTime, 60);
-        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveInterval, 10);
-        //socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveRetryCount, 3);
+        // Accepted sockets inherit the keep-alive settings of the listen socket: dead peers (no FIN/RST) are
+        // detected by the OS instead of keeping the connection open forever.
+        socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Socket, System.Net.Sockets.SocketOptionName.KeepAlive, true);
+        try
+        {
+            socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveTime, 60);
+            socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveInterval, 10);
+            socket.SetSocketOption(System.Net.Sockets.SocketOptionLevel.Tcp, System.Net.Sockets.SocketOptionName.TcpKeepAliveRetryCount, 3);
+        }
+        catch (System.Net.Sockets.SocketException)
+        {
+            // Not supported on every platform, the OS defaults are used then.
+        }
+
         return socket;
     };
 });

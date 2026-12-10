@@ -19,6 +19,13 @@ public class MtpMessageParser(
     /// </summary>
     public const int MaxPacketLength = 1024 * 1024 * 10;
 
+    /// <summary>
+    /// The number of unconsumed bytes a transport pipe must be able to buffer: the parser consumes only complete
+    /// frames, so the pipe must hold the largest frame (payload, transport header and padding) without pausing
+    /// the writer, otherwise reader and writer wait for each other forever.
+    /// </summary>
+    public const int MaxBufferedFrameBytes = MaxPacketLength + 64 * 1024;
+
     public const int FullTransportOverhead = 12; // len + seqno + crc
     public const int MaxPaddingLength = 15;
 
