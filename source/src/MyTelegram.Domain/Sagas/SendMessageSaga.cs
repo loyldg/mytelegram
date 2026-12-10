@@ -255,10 +255,14 @@ public class SendMessageSaga : MyInMemoryAggregateSaga<SendMessageSaga, SendMess
         }
 
         var defaultHistoryTtl = outboxMessageItem.IsTtlFromDefaultSetting ? outboxMessageItem.TtlPeriod : null;
+        // A message forwarded to Saved Messages keeps the original author as sender, the dialog belongs to the owner of Saved Messages
+        var dialogOwnerUserId = outboxMessageItem.ToPeer.PeerType == PeerType.Self
+            ? outboxMessageItem.OwnerPeer.PeerId
+            : outboxMessageItem.SenderUserId;
         var command = new UpdateDialogCommand(
-            DialogId.Create(outboxMessageItem.SenderUserId, outboxMessageItem.ToPeer),
+            DialogId.Create(dialogOwnerUserId, outboxMessageItem.ToPeer),
             _state.RequestInfo with { RequestId = Guid.NewGuid() },
-            outboxMessageItem.SenderUserId,
+            dialogOwnerUserId,
             outboxMessageItem.ToPeer,
             outboxMessageItem.MessageId,
             pts,

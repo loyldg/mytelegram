@@ -406,8 +406,7 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
             ownerPeer,
             toPeer,
             senderPeer,
-              // A forwarded suggested post is a new offer made by the forwarder, not by the author of the original message
-              item.SenderUserId,
+            item.SenderUserId,
             outMessageId,
             message,
             DateTime.UtcNow.ToTimestamp(),
