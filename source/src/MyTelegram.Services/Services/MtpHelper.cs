@@ -130,21 +130,13 @@ public class MtpHelper(IAesHelper aesHelper) : IMtpHelper, ITransientDependency
     /// <param name="messageKey">16 bytes message key</param>
     private void CalcMessageKey(ReadOnlySpan<byte> authKey, ReadOnlySpan<byte> data, bool toServer, Span<byte> messageKey)
     {
+        // Hashed incrementally: the message (up to 1 MB) is not copied into a second buffer
         var x = toServer ? 8 : 0;
-        var bytes = ArrayPool<byte>.Shared.Rent(32 + data.Length + 32);
-        var tempSpan = bytes.AsSpan();
-        try
-        {
-            var span = tempSpan[..(32 + data.Length)];
-            authKey.Slice(88 + x, 32).CopyTo(span);
-            data.CopyTo(span.Slice(32));
-            var messageKeyHash = tempSpan.Slice(32 + data.Length, 32);
-            SHA256.HashData(span, messageKeyHash);
-            messageKeyHash.Slice(8, 16).CopyTo(messageKey);
-        }
-        finally
-        {
-            ArrayPool<byte>.Shared.Return(bytes);
-        }
+        using var sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        sha256.AppendData(authKey.Slice(88 + x, 32));
+        sha256.AppendData(data);
+        Span<byte> messageKeyHash = stackalloc byte[32];
+        sha256.GetHashAndReset(messageKeyHash);
+        messageKeyHash.Slice(8, 16).CopyTo(messageKey);
     }
 }

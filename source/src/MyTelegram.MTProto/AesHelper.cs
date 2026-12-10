@@ -34,35 +34,18 @@ public class AesHelper : IAesHelper, ITransientDependency
         byte[] iv,
         bool encrypt)
     {
-        if (input.Length % 16 != 0)
+        if (encrypt)
         {
-            throw new ArgumentException("Aes ige input size not divisible by 16");
+            AesIge.Transform(input, outputBytes, key, iv, true);
+            return;
         }
 
-        var aes = Aes.Create();
-        aes.Mode = CipherMode.ECB;
-        aes.Padding = PaddingMode.Zeros;
-        using var cryptor = encrypt ? aes.CreateEncryptor(key, null) : aes.CreateDecryptor(key, null);
-        Span<byte> ivBytes = stackalloc byte[iv.Length];
-        iv.CopyTo(ivBytes);
-        var prevBytes = ivBytes;
-        var inputSpan = MemoryMarshal.Cast<byte, long>(input);
-        var outputSpan = MemoryMarshal.Cast<byte, long>(outputBytes.AsSpan());
-        var prev = MemoryMarshal.Cast<byte, long>(prevBytes);
-        for (int i = 0, count = input.Length / 8; i < count;)
-        {
-            outputSpan[i] = inputSpan[i] ^ prev[0];
-            outputSpan[i + 1] = inputSpan[i + 1] ^ prev[1];
-            cryptor.TransformBlock(outputBytes,
-                i * 8,
-                16,
-                outputBytes,
-                i * 8);
-            prev[0] = outputSpan[i] ^= prev[2];
-            prev[1] = outputSpan[i + 1] ^= prev[3];
-            prev[2] = inputSpan[i++];
-            prev[3] = inputSpan[i++];
-        }
+        // The callers of this helper pass the decryption iv already ordered as (m_0 | c_0): it is swapped back to the
+        // MTProto (c_0 | m_0) order AesIge.Transform expects.
+        Span<byte> swappedIv = stackalloc byte[32];
+        iv.AsSpan(16, 16).CopyTo(swappedIv);
+        iv.AsSpan(0, 16).CopyTo(swappedIv[16..]);
+        AesIge.Transform(input, outputBytes, key, swappedIv, false);
     }
 
     private static void Xor(Span<byte> dest,

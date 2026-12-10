@@ -26,68 +26,20 @@ public class AesHelper : IAesHelper, ISingletonDependency
         aes.Decrypt(nonce, cipherText, tag, plainText, associatedData);
     }
 
+    // AES-NI block chain, no ECB transform per 16 bytes; source and destination may be the same buffer
     public void EncryptIge(ReadOnlySpan<byte> source, byte[] key, ReadOnlySpan<byte> iv, Span<byte> destination)
     {
-        var outputBytes = ArrayPool<byte>.Shared.Rent(source.Length);
-        AesIgeEncryptDecrypt(source, key, iv, outputBytes, true);
-        outputBytes.AsSpan(0, source.Length).CopyTo(destination);
-        ArrayPool<byte>.Shared.Return(outputBytes);
+        AesIge.Transform(source, destination, key, iv, true);
     }
 
     public void DecryptIge(ReadOnlySpan<byte> source, byte[] key, ReadOnlySpan<byte> iv, Span<byte> destination)
     {
-        var outputBytes = ArrayPool<byte>.Shared.Rent(source.Length);
-        AesIgeEncryptDecrypt(source, key, iv, outputBytes, false);
-        outputBytes.AsSpan(0, source.Length).CopyTo(destination);
-        ArrayPool<byte>.Shared.Return(outputBytes);
+        AesIge.Transform(source, destination, key, iv, false);
     }
 
     public void Ctr256Encrypt(Memory<byte> source, byte[] key, byte[] iv, long offset)
     {
         Ctr256Encrypt(source, source, key, iv, offset);
-    }
-
-    private void AesIgeEncryptDecrypt(ReadOnlySpan<byte> source, byte[] key, ReadOnlySpan<byte> iv, byte[] destination,
-        bool encrypt)
-    {
-        if (source.Length % 16 != 0)
-        {
-            throw new ArgumentException("Aes ige input size not divisible by 16");
-        }
-
-        var aes = Aes.Create();
-        aes.Mode = CipherMode.ECB;
-        aes.Padding = PaddingMode.Zeros;
-
-        using var cryptor = encrypt ? aes.CreateEncryptor(key, null) : aes.CreateDecryptor(key, null);
-        //var ivBytes = iv.AsSpan();
-        Span<byte> ivBytes = stackalloc byte[32];
-        iv.CopyTo(ivBytes);
-
-        var prevBytes = ivBytes;
-        var inputSpan = MemoryMarshal.Cast<byte, long>(source);
-        var outputSpan = MemoryMarshal.Cast<byte, long>(destination.AsSpan(0, source.Length));
-        var prev = MemoryMarshal.Cast<byte, long>(prevBytes);
-        if (!encrypt)
-        {
-            (prev[2], prev[0]) = (prev[0], prev[2]);
-            (prev[3], prev[1]) = (prev[1], prev[3]);
-        }
-
-        for (int i = 0, count = source.Length / 8; i < count;)
-        {
-            outputSpan[i] = inputSpan[i] ^ prev[0];
-            outputSpan[i + 1] = inputSpan[i + 1] ^ prev[1];
-            cryptor.TransformBlock(destination,
-                i * 8,
-                16,
-                destination,
-                i * 8);
-            prev[0] = outputSpan[i] ^= prev[2];
-            prev[1] = outputSpan[i + 1] ^= prev[3];
-            prev[2] = inputSpan[i++];
-            prev[3] = inputSpan[i++];
-        }
     }
 
     public void Ctr256Encrypt(Memory<byte> source, Memory<byte> encryptedData, byte[] key, byte[] iv, long offset)
