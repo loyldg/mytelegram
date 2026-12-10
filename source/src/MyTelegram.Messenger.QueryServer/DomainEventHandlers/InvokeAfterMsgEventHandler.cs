@@ -27,8 +27,8 @@ public class InvokeAfterMsgEventHandler(IInvokeAfterMsgProcessor invokeAfterMsgP
                 if (reqMsgId != 0)
                 {
                     var authKeyId = hasRequestInfo.RequestInfo.AuthKeyId;
-                    invokeAfterMsgProcessor.AddToRecentMessageIdList(authKeyId, reqMsgId);
-                    _ = invokeAfterMsgProcessor.HandleAsync(authKeyId, reqMsgId);
+                    // Handed to the processor loop (concurrency limit, logged failures)
+                    await invokeAfterMsgProcessor.AddCompletedReqMsgIdAsync(authKeyId, reqMsgId);
                 }
             }
 

@@ -39,8 +39,9 @@ public class InvokeAfterMsgEventHandler(
                 continue;
             }
 
-            invokeAfterMsgProcessor.AddToRecentMessageIdList(authKeyId, reqMsgId);
-            _ = invokeAfterMsgProcessor.HandleAsync(authKeyId, reqMsgId);
+            // Handed to the processor loop: it runs the waiting requests with its concurrency limit and logs their
+            // failures (a fire-and-forget HandleAsync bypassed both)
+            await invokeAfterMsgProcessor.AddCompletedReqMsgIdAsync(authKeyId, reqMsgId);
         }
     }
 }

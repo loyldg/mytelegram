@@ -13,9 +13,11 @@ public class InvokeAfterMsgProcessor(
     private const int MaxRecentMessageIds = 100_000;
     private const int MaxConcurrentHandlers = 64;
     private static readonly long PendingRequestTtlMs = (long)TimeSpan.FromMinutes(5).TotalMilliseconds;
-    private readonly Lock _recentLock = new();
-    private readonly Queue<(long AuthKeyId, long MessageId)> _recentQueue = new(1024);
-    private readonly HashSet<(long AuthKeyId, long MessageId)> _recentSet = new(1024);
+    // Striped by key: every completed RPC is added, one lock for all of them was a contention point
+    private const int RecentStripeCount = 16;
+    private const int MaxRecentMessageIdsPerStripe = MaxRecentMessageIds / RecentStripeCount;
+    private readonly RecentStripe[] _recentStripes =
+        [.. Enumerable.Range(0, RecentStripeCount).Select(_ => new RecentStripe())];
     private readonly ConcurrentDictionary<(long AuthKeyId, long MessageId), ConcurrentQueue<InvokeAfterMsgItem>> _pendingRequests = new();
     private readonly Channel<(long AuthKeyId, long MessageId)> _completedReqMsgIds = Channel.CreateBounded<(long AuthKeyId, long MessageId)>(
         new BoundedChannelOptions(MaxRecentMessageIds)
@@ -30,15 +32,16 @@ public class InvokeAfterMsgProcessor(
     public void AddToRecentMessageIdList(long authKeyId, long messageId)
     {
         var key = (authKeyId, messageId);
-        lock (_recentLock)
+        var stripe = GetStripe(key);
+        lock (stripe.Sync)
         {
-            if (_recentSet.Add(key))
+            if (stripe.Set.Add(key))
             {
-                _recentQueue.Enqueue(key);
-                while (_recentQueue.Count > MaxRecentMessageIds)
+                stripe.Queue.Enqueue(key);
+                while (stripe.Queue.Count > MaxRecentMessageIdsPerStripe)
                 {
-                    var evicted = _recentQueue.Dequeue();
-                    _recentSet.Remove(evicted);
+                    var evicted = stripe.Queue.Dequeue();
+                    stripe.Set.Remove(evicted);
                 }
             }
         }
@@ -46,10 +49,22 @@ public class InvokeAfterMsgProcessor(
 
     public bool ExistsInRecentMessageId(long authKeyId, long messageId)
     {
-        lock (_recentLock)
+        var key = (authKeyId, messageId);
+        var stripe = GetStripe(key);
+        lock (stripe.Sync)
         {
-            return _recentSet.Contains((authKeyId, messageId));
+            return stripe.Set.Contains(key);
         }
+    }
+
+    private RecentStripe GetStripe((long AuthKeyId, long MessageId) key) =>
+        _recentStripes[(int)((uint)key.GetHashCode() % RecentStripeCount)];
+
+    private sealed class RecentStripe
+    {
+        public readonly Lock Sync = new();
+        public readonly Queue<(long AuthKeyId, long MessageId)> Queue = new(256);
+        public readonly HashSet<(long AuthKeyId, long MessageId)> Set = new(256);
     }
 
     public void Enqueue(long invokeAfterMsgId,
