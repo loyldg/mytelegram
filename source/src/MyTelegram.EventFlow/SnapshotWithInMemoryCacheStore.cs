@@ -38,6 +38,11 @@ public class SnapshotWithInMemoryCacheStore(
                 cancellationToken)
             ;
 
+        // Kept in memory: aggregates that are loaded but not changed (validation, read-only commands) would
+        // otherwise read the snapshot from MongoDB on every load. Events committed after the snapshot are still
+        // loaded from the event store, an older in-memory snapshot never replaces a newer one.
+        await inMemorySnapshotPersistence.SetSnapshotAsync<TAggregate>(identity, snapshotContainer, cancellationToken);
+
         return snapshotContainer;
     }
 

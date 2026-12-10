@@ -149,6 +149,12 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
                 id.Value,
                 out var stream))
         {
+            // A commit holding the removed stream starts over with a new stream
+            using (stream.Lock.EnterScope())
+            {
+                stream.Removed = true;
+            }
+
             _logger.InMemoryAggregateEventsDeleted(id.Value, stream.Events.Count, _eventStore.Count);
         }
 
@@ -159,65 +165,51 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
         IReadOnlyCollection<IUncommittedEvent> events) where TAggregate : IAggregateRoot<TIdentity>
         where TIdentity : IIdentity
     {
-        var stream =
-            _eventStore.GetOrAdd(
-                id.Value,
-                static _ => new EventStream());
-
+        // The domain events are created before the stream lock is taken: the lock only guards the version check
+        // and the append (it was held during the metadata LINQ and the event factory before).
         var committed =
             new IDomainEvent<TAggregate, TIdentity>[events.Count];
 
         var index = 0;
-
-        var lockTaken = false;
-
-        try
+        foreach (var e in events)
         {
-            stream.Lock.Enter(ref lockTaken);
-            if (stream.Version !=
-                events.First().Metadata.AggregateSequenceNumber - 1)
-            {
-                throw new OptimisticConcurrencyException(string.Empty);
-            }
+            // In-memory aggregates/sagas are deleted shortly after completion, so (id, version) is not globally unique.
+            var metadata = new Metadata(e.Metadata
+                .Where(kv => kv.Key != MetadataKeys.EventName &&
+                             kv.Key != MetadataKeys.EventVersion &&
+                             kv.Key != MetadataKeys.EventId)
+                .Concat([
+                    new KeyValuePair<string, string>(MetadataKeys.EventName, e.AggregateEvent.GetType().Name),
+                    new KeyValuePair<string, string>(MetadataKeys.EventVersion, "1"),
+                    new KeyValuePair<string, string>(MetadataKeys.EventId, global::EventFlow.Aggregates.EventId.New.Value)
+                ]));
 
-            foreach (var e in events)
-            {
-                //var eventDefinition = _eventDefinitionService.GetDefinition(e.AggregateEvent.GetType());
-                //var metadata = new Metadata(e.Metadata
-                //    .Where(kv => kv.Key != MetadataKeys.EventName && kv.Key != MetadataKeys.EventVersion)
-                //    .Concat([
-                //        new KeyValuePair<string, string>(MetadataKeys.EventName, eventDefinition.Name),
-                //        new KeyValuePair<string, string>(MetadataKeys.EventVersion, eventDefinition.Version.ToString(CultureInfo.InvariantCulture)),
-                //    ]));
-                //sw.Stop();
-                // In-memory aggregates/sagas are deleted shortly after completion, so (id, version) is not globally unique.
-                var metadata = new Metadata(e.Metadata
-                    .Where(kv => kv.Key != MetadataKeys.EventName &&
-                                 kv.Key != MetadataKeys.EventVersion &&
-                                 kv.Key != MetadataKeys.EventId)
-                    .Concat([
-                        new KeyValuePair<string, string>(MetadataKeys.EventName, e.AggregateEvent.GetType().Name),
-                        new KeyValuePair<string, string>(MetadataKeys.EventVersion, "1"),
-                        new KeyValuePair<string, string>(MetadataKeys.EventId, global::EventFlow.Aggregates.EventId.New.Value)
-                    ]));
-
-                var domainEvent = _domainEventFactory.Create<TAggregate, TIdentity>(e.AggregateEvent, metadata, id, e.Metadata.AggregateSequenceNumber);
-                committed[index++] = domainEvent;
-
-                stream.Version =
-                    e.Metadata.AggregateSequenceNumber;
-            }
-
-            var old =
-                stream.Events;
-            old.AddRange(committed);
-            stream.ExpiresAt = (int)DateTimeOffset.UtcNow.AddSeconds(StreamExpirationSeconds).ToUnixTimeSeconds();
+            committed[index++] = _domainEventFactory.Create<TAggregate, TIdentity>(e.AggregateEvent, metadata, id,
+                e.Metadata.AggregateSequenceNumber);
         }
-        finally
+
+        var firstSequenceNumber = events.First().Metadata.AggregateSequenceNumber;
+        var lastSequenceNumber = events.Last().Metadata.AggregateSequenceNumber;
+        while (true)
         {
-            if (lockTaken)
+            var stream = _eventStore.GetOrAdd(id.Value, static _ => new EventStream());
+            using (stream.Lock.EnterScope())
             {
-                stream.Lock.Exit();
+                if (stream.Removed)
+                {
+                    // Removed by the expiry cleanup after GetOrAdd returned it: events appended to it would be lost
+                    continue;
+                }
+
+                if (stream.Version != firstSequenceNumber - 1)
+                {
+                    throw new OptimisticConcurrencyException(string.Empty);
+                }
+
+                stream.Events.AddRange(committed);
+                stream.Version = lastSequenceNumber;
+                stream.ExpiresAt = (int)DateTimeOffset.UtcNow.AddSeconds(StreamExpirationSeconds).ToUnixTimeSeconds();
+                break;
             }
         }
 
@@ -234,9 +226,20 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
         var now = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         foreach (var kv in _eventStore)
         {
-            if (kv.Value.ExpiresAt <= now)
+            if (kv.Value.ExpiresAt > now)
             {
-                _eventStore.TryRemove(kv.Key, out _);
+                continue;
+            }
+
+            // Checked again under the stream lock: a commit running now extends the expiry, and a stream marked as
+            // removed is never written again (CommitEvents takes a new stream instead).
+            var stream = kv.Value;
+            using (stream.Lock.EnterScope())
+            {
+                if (stream.ExpiresAt <= now && _eventStore.TryRemove(kv))
+                {
+                    stream.Removed = true;
+                }
             }
         }
     }
@@ -254,10 +257,8 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
                 Array.Empty<IDomainEvent<TAggregate, TIdentity>>());
         }
 
-        var lockTaken = false;
-        try
+        using (stream.Lock.EnterScope())
         {
-            stream.Lock.Enter(ref lockTaken);
             var events = stream.Events;
 
             if (fromEventSequenceNumber <= 1)
@@ -282,13 +283,6 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
 
             return Task.FromResult<IReadOnlyCollection<IDomainEvent<TAggregate, TIdentity>>>(result);
         }
-        finally
-        {
-            if (lockTaken)
-            {
-                stream.Lock.Exit();
-            }
-        }
     }
 
     public Task<IReadOnlyCollection<IDomainEvent<TAggregate, TIdentity>>> LoadEventsAsync<TAggregate, TIdentity>(TIdentity id, int fromEventSequenceNumber, int toEventSequenceNumber,
@@ -302,8 +296,9 @@ public sealed class MyInMemoryEventPersistence : IInMemoryEventPersistence
         //public List<InMemoryCommittedDomainEvent> Events = new(8);
         public List<IDomainEvent> Events = new();
         public int ExpiresAt = (int)DateTimeOffset.UtcNow.AddSeconds(StreamExpirationSeconds).ToUnixTimeSeconds();
-        public SpinLock Lock = new(false);
+        public readonly Lock Lock = new();
         public int Version;
+        public bool Removed;
     }
 
     private sealed class InMemoryCommittedDomainEvent : ICommittedDomainEvent

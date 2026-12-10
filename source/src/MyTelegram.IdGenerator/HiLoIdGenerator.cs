@@ -141,10 +141,11 @@ public sealed class HiLoIdGenerator(
     /// </summary>
     public async Task ReleaseAllSegmentsAsync(CancellationToken cancellationToken = default)
     {
-        foreach (var (key, segment) in _segments)
-        {
-            await RetireSegmentAsync(key, segment, null, cancellationToken);
-        }
+        // Concurrent releases (one conditional update per segment): released one by one, thousands of segments
+        // (one per channel pts) did not finish within the shutdown timeout and their ranges were lost.
+        await Parallel.ForEachAsync(_segments.ToArray(),
+            new ParallelOptions { MaxDegreeOfParallelism = 32, CancellationToken = cancellationToken },
+            async (kv, ct) => await RetireSegmentAsync(kv.Key, kv.Value, null, ct));
     }
 
     private async Task ReserveSegmentAsync(SegmentKey key, Segment segment, int count, CancellationToken cancellationToken)

@@ -138,7 +138,9 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
     public async Task<TReadModel?> FirstOrDefaultAsync(Expression<Func<TReadModel, bool>> filter,
         CancellationToken cancellationToken = default)
     {
-        var cursor = await FindCoreAsync<TReadModel>(filter, cancellationToken: cancellationToken);
+        // limit 1: without it the server returns a whole batch of matching documents for one result
+        using var cursor = await FindCoreAsync(filter, new FindOptions<TReadModel, TReadModel> { Limit = 1 },
+            cancellationToken);
         return await cursor.FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -147,9 +149,9 @@ public class MongoDbQueryOnlyReadModelStore<TReadModel, TDbContext>(
         SortOptions<TReadModel>? sort = null,
         CancellationToken cancellationToken = default)
     {
-        var findOptions = CreateFindOptions(createResult, 0, 0, sort);
+        var findOptions = CreateFindOptions(createResult, 0, 1, sort);
 
-        var cursor = await FindCoreAsync(filter, findOptions, cancellationToken);
+        using var cursor = await FindCoreAsync(filter, findOptions, cancellationToken);
         return await cursor.FirstOrDefaultAsync(cancellationToken);
     }
 
