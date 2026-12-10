@@ -119,6 +119,12 @@ public static partial class LoggerExtensions
     public static partial void SerializedDataLengthExceeded(this ILogger logger, int allocatedLength,
         int writtenLength, string dataType, long authKeyId, long messageId);
 
+    [LoggerMessage(LogLevel.Warning,
+        "A command queue shard is full ({Capacity} commands), commands wait for the executor. AggregateType: {AggregateType}, Waiting: {WaitingCount}",
+        EventName = "QueuedCommandShardFull")]
+    public static partial void QueuedCommandShardFull(this ILogger logger, string aggregateType, int capacity,
+        long waitingCount);
+
     [LoggerMessage(LogLevel.Error,
         "Failed to execute the queued command. CommandType: {CommandType}, AggregateId: {AggregateId}, UserId: {UserId}, ReqMsgId: {ReqMsgId}",
         EventName = "QueuedCommandFailed")]

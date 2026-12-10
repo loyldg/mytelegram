@@ -11,6 +11,14 @@ public class ShardedMessageQueueProcessor<TData> : IShardedMessageQueueProcessor
     private const int QueueCount = 128;
     private const int Mask = QueueCount - 1;
 
+    // Items per shard. The producers include the consumers of the queue (a saga publishes commands whose events
+    // are queued again), so a producer never waits: an item that does not fit waits as a pending write (in order)
+    // and the overflow is logged, instead of the queues growing without any sign.
+    internal const int ShardCapacity = 10_000;
+    private static readonly long FullLogIntervalMilliseconds = 10_000;
+    private long _waitingWrites;
+    private long _lastFullLoggedAt;
+
     public ShardedMessageQueueProcessor(IDataProcessor<TData> dataProcessor, ILogger<ShardedMessageQueueProcessor<TData>> logger)
     {
         _dataProcessor = dataProcessor;
@@ -18,23 +26,70 @@ public class ShardedMessageQueueProcessor<TData> : IShardedMessageQueueProcessor
         _channels = new Channel<TData>[QueueCount];
         for (int i = 0; i < QueueCount; i++)
         {
-            _channels[i] = Channel.CreateUnbounded<TData>(new UnboundedChannelOptions
+            _channels[i] = Channel.CreateBounded<TData>(new BoundedChannelOptions(ShardCapacity)
             {
                 SingleReader = true,
-                SingleWriter = false
+                SingleWriter = false,
+                FullMode = BoundedChannelFullMode.Wait
             });
         }
     }
 
     public void Enqueue(TData data, long key)
     {
-        var queue = _channels[GetShard(key)];
-        queue.Writer.TryWrite(data);
+        Write(_channels[GetShard(key)], data);
     }
+
     public void Enqueue(TData data, string key)
     {
-        var queue = _channels[GetShard(key)];
-        queue.Writer.TryWrite(data);
+        Write(_channels[GetShard(key)], data);
+    }
+
+    /// <summary>
+    /// Number of items waiting for space in a full shard.
+    /// </summary>
+    public long WaitingWriteCount => Interlocked.Read(ref _waitingWrites);
+
+    private void Write(Channel<TData> queue, TData data)
+    {
+        if (queue.Writer.TryWrite(data))
+        {
+            return;
+        }
+
+        // A bounded channel keeps the blocked writes in order and moves them into the queue before any later write
+        var waiting = Interlocked.Increment(ref _waitingWrites);
+        LogFullShard(waiting);
+        _ = WriteWhenSpaceAvailableAsync(queue, data);
+    }
+
+    private async Task WriteWhenSpaceAvailableAsync(Channel<TData> queue, TData data)
+    {
+        try
+        {
+            await queue.Writer.WriteAsync(data).ConfigureAwait(false);
+        }
+        catch (ChannelClosedException)
+        {
+            // Shutting down
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _waitingWrites);
+        }
+    }
+
+    private void LogFullShard(long waiting)
+    {
+        var now = Environment.TickCount64;
+        var lastLoggedAt = Interlocked.Read(ref _lastFullLoggedAt);
+        if ((lastLoggedAt != 0 && now - lastLoggedAt < FullLogIntervalMilliseconds) ||
+            Interlocked.CompareExchange(ref _lastFullLoggedAt, now, lastLoggedAt) != lastLoggedAt)
+        {
+            return;
+        }
+
+        _logger.QueueShardFull(typeof(TData).Name, ShardCapacity, waiting);
     }
     public async Task ProcessAsync(
         CancellationToken cancellationToken = default)
