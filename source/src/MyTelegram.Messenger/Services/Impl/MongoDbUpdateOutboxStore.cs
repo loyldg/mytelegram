@@ -53,8 +53,10 @@ public sealed class MongoDbUpdateOutboxStore : IUpdateOutboxStore
         CancellationToken cancellationToken = default)
     {
         await EnsureIndexesAsync();
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var documents = await _records
-            .Find(p => p.Status == UpdateOutboxStatus.Pending && p.CreatedAt < createdBefore)
+            .Find(p => p.Status == UpdateOutboxStatus.Pending && p.CreatedAt < createdBefore &&
+                       (p.LeaseUntil == null || p.LeaseUntil <= now))
             .SortBy(p => p.CreatedAt)
             .Limit(limit)
             .ToListAsync(cancellationToken);
@@ -63,10 +65,19 @@ public sealed class MongoDbUpdateOutboxStore : IUpdateOutboxStore
     }
 
     public async Task<UpdateOutboxRecord?> AddAttemptAsync(string eventId, int maxAttempts,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, TimeSpan? lease = null)
     {
-        var document = await _records.FindOneAndUpdateAsync<UpdateOutboxDocument>(p => p.Id == eventId,
-            Builders<UpdateOutboxDocument>.Update.Inc(p => p.Attempts, 1),
+        // Claimed atomically: a record leased by another delivery is not claimed (null is returned)
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var update = Builders<UpdateOutboxDocument>.Update.Inc(p => p.Attempts, 1);
+        if (lease.HasValue)
+        {
+            update = update.Set(p => p.LeaseUntil, now + (long)lease.Value.TotalMilliseconds);
+        }
+
+        var document = await _records.FindOneAndUpdateAsync<UpdateOutboxDocument>(
+            p => p.Id == eventId && (p.LeaseUntil == null || p.LeaseUntil <= now),
+            update,
             new FindOneAndUpdateOptions<UpdateOutboxDocument> { ReturnDocument = ReturnDocument.After },
             cancellationToken);
         if (document == null)
@@ -148,6 +159,11 @@ public sealed class MongoDbUpdateOutboxStore : IUpdateOutboxStore
         public UpdateOutboxStatus Status { get; set; }
 
         public long? OwnerPeerId { get; set; }
+
+        /// <summary>
+        /// Unix time in milliseconds until which a redelivery holds the record.
+        /// </summary>
+        public long? LeaseUntil { get; set; }
 
         public static UpdateOutboxDocument FromRecord(UpdateOutboxRecord record)
         {

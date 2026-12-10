@@ -28,6 +28,20 @@ public class DomainEventDataProcessor(IDispatchToEventSubscribers dispatchToEven
         using var sourceScope = UpdateLogSourceContext.Begin(domainEvent.Metadata.EventId.Value);
         try
         {
+            await ProcessCoreAsync(domainEvent, aggregateEvent, sourceScope, sw, maxMillSeconds, cancellationToken);
+        }
+        finally
+        {
+            // Started by DistributedDomainEventHandler, the redelivery skips the event until it ends
+            UpdateOutboxInFlightTracker.End(sourceScope.EventId);
+        }
+    }
+
+    private async Task ProcessCoreAsync(IDomainEvent domainEvent, IAggregateEvent aggregateEvent,
+        UpdateLogSourceContext.Scope sourceScope, Stopwatch sw, int maxMillSeconds, CancellationToken cancellationToken)
+    {
+        try
+        {
             await cachedReadModelUpdater.UpdateAsync([domainEvent], cancellationToken);
             await dispatchToEventSubscribers.DispatchToSynchronousSubscribersAsync([domainEvent],
                 cancellationToken);

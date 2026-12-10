@@ -37,13 +37,22 @@ public class UpdateOutboxRedeliveryBackgroundService(
         var createdBefore = DateTimeOffset.UtcNow.Add(-value.RedeliveryDelay).ToUnixTimeMilliseconds();
         var records = await updateOutboxStore.GetPendingAsync(createdBefore, Math.Max(value.RedeliveryBatchSize, 1),
             cancellationToken);
+        UpdateOutboxInFlightTracker.RemoveExpired();
         var count = 0;
         foreach (var record in records)
         {
-            var updatedRecord = await updateOutboxStore.AddAttemptAsync(record.EventId, value.MaxAttempts, cancellationToken);
+            if (UpdateOutboxInFlightTracker.IsInFlight(record.EventId))
+            {
+                // Waiting in the queue or handled now: not lost, only late
+                continue;
+            }
+
+            // The lease keeps other query servers (and the next rounds) from delivering it again while it is handled
+            var updatedRecord = await updateOutboxStore.AddAttemptAsync(record.EventId, value.MaxAttempts,
+                cancellationToken, value.RedeliveryDelay);
             if (updatedRecord == null)
             {
-                // Handled meanwhile
+                // Handled meanwhile, or delivered by another query server
                 continue;
             }
 

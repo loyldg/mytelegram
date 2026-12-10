@@ -40,9 +40,14 @@ public interface IUpdateOutboxStore
 
     /// <summary>
     /// Counts a delivery attempt, the record becomes a dead letter after <paramref name="maxAttempts"/> attempts.
-    /// Returns the updated record, null when it was handled meanwhile.
+    /// Returns the updated record, null when it was handled meanwhile or another delivery holds its lease.
     /// </summary>
-    Task<UpdateOutboxRecord?> AddAttemptAsync(string eventId, int maxAttempts, CancellationToken cancellationToken = default);
+    /// <param name="lease">
+    /// The record is not claimed again (by this or another query server) for this time, while the redelivered event
+    /// is handled.
+    /// </param>
+    Task<UpdateOutboxRecord?> AddAttemptAsync(string eventId, int maxAttempts, CancellationToken cancellationToken = default,
+        TimeSpan? lease = null);
 
     /// <summary>
     /// Whether a pending record was created at or before <paramref name="createdAt"/>, optionally scoped to a single owner peer.

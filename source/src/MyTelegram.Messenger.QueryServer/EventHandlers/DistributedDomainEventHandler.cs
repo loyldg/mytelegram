@@ -42,6 +42,8 @@ public class DistributedDomainEventHandler(
             queueKey = ((uint)StringComparer.Ordinal.GetHashCode(domainEvent.GetIdentity().Value) % 128) + 1;
         }
 
+        // Not delivered again by the outbox while it waits in the queue or is handled
+        UpdateOutboxInFlightTracker.Begin(domainEvent.Metadata.EventId.Value);
         messageQueueProcessor.Enqueue(domainEvent, queueKey);
 
         return Task.CompletedTask;
