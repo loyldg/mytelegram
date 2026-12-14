@@ -218,7 +218,6 @@ public class ForwardMessageSaga : MyInMemoryAggregateSaga<ForwardMessageSaga, Fo
 
             postChannelId = item.ToPeer.PeerId;
             postMessageId = item.MessageId;
-            savedPeerId = _state.FromPeer;
             isOut = false;
         }
         else

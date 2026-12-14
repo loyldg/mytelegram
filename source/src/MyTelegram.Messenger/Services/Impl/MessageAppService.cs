@@ -707,7 +707,7 @@ public class MessageAppService(
         MessageReply? reply = null;
         if (post && linkedChannelId.HasValue)
         {
-            reply = new MessageReply(linkedChannelId, 0, 0, 0, []);
+            reply = new MessageReply(linkedChannelId, 0, 0, null, null);
         }
 
         var messageId = input.MessageId ?? await idGenerator.NextIdAsync(idType, ownerPeerId);
